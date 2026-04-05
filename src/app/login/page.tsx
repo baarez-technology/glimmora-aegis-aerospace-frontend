@@ -7,7 +7,6 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Plane, Shield, Lock, Eye, EyeOff, AlertTriangle } from 'lucide-react';
-import { cn } from '@/lib/utils';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -50,11 +49,6 @@ export default function LoginPage() {
     }
   };
 
-  const demoAccounts = [
-    { role: 'Trainee', email: 'arjun.singh@iaf.gov.in', password: 'password' },
-    { role: 'Instructor', email: 'vikram.rao@iaf.gov.in', password: 'password' },
-    { role: 'Admin', email: 'priya.sharma@iaf.gov.in', password: 'password' },
-  ];
 
   return (
     <div className="min-h-screen bg-iaf-navy-dark iaf-grid-pattern flex items-center justify-center p-4">
@@ -143,6 +137,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
+                  autoComplete="off"
                   className="bg-iaf-navy-light/50 border-iaf-navy-light text-iaf-sky placeholder:text-iaf-sky/40 focus:border-iaf-gold focus:ring-iaf-gold/20"
                 />
               </div>
@@ -159,6 +154,7 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
+                    autoComplete="off"
                     className="bg-iaf-navy-light/50 border-iaf-navy-light text-iaf-sky placeholder:text-iaf-sky/40 focus:border-iaf-gold focus:ring-iaf-gold/20 pr-10"
                   />
                   <button
@@ -193,29 +189,6 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            {/* Demo Accounts */}
-            <div className="pt-4 border-t border-iaf-navy-light/30">
-              <p className="text-xs text-iaf-sky/50 text-center mb-3">Demo Accounts (Password: "password")</p>
-              <div className="grid grid-cols-3 gap-2">
-                {demoAccounts.map((account) => (
-                  <button
-                    key={account.email}
-                    onClick={() => {
-                      setEmail(account.email);
-                      setPassword(account.password);
-                    }}
-                    className={cn(
-                      'px-2 py-1.5 text-xs rounded border transition-colors',
-                      email === account.email
-                        ? 'bg-iaf-gold/20 border-iaf-gold text-iaf-gold'
-                        : 'bg-iaf-navy-light/30 border-iaf-navy-light/50 text-iaf-sky/60 hover:text-iaf-sky hover:border-iaf-sky/30'
-                    )}
-                  >
-                    {account.role}
-                  </button>
-                ))}
-              </div>
-            </div>
           </CardContent>
         </Card>
       </div>
