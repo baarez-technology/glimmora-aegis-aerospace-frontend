@@ -1,0 +1,57 @@
+import { apiFetch } from './api';
+import type { Role, AuditLog, SystemStatus, AnalyticsData } from '@/types';
+
+export interface AdminDashboardData {
+  totalUsers: number;
+  totalTrainees: number;
+  totalInstructors: number;
+  recentAuditLogs: AuditLog[];
+  systemStatus: SystemStatus[];
+  charts: AnalyticsData;
+}
+
+export async function getAdminDashboard(): Promise<AdminDashboardData> {
+  return apiFetch<AdminDashboardData>('/admin/dashboard');
+}
+
+export async function getRoles(): Promise<Role[]> {
+  return apiFetch<Role[]>('/admin/roles');
+}
+
+export async function createRole(data: { name: string; permissions?: any[] }): Promise<Role> {
+  return apiFetch<Role>('/admin/roles', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function updateRole(id: string, data: Partial<Role>): Promise<Role> {
+  return apiFetch<Role>(`/admin/roles/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteRole(id: string): Promise<{ message: string }> {
+  return apiFetch<{ message: string }>(`/admin/roles/${id}`, { method: 'DELETE' });
+}
+
+export async function getAuditLogs(params?: { module?: string; userId?: string; limit?: number; offset?: number }): Promise<{ total: number; logs: AuditLog[] }> {
+  const query = new URLSearchParams(params as any).toString();
+  return apiFetch<{ total: number; logs: AuditLog[] }>(`/admin/audit-logs${query ? `?${query}` : ''}`);
+}
+
+export async function getSystemStatus(): Promise<SystemStatus[]> {
+  return apiFetch<SystemStatus[]>('/admin/system-status');
+}
+
+export async function updateSystemStatus(service: string, data: Partial<SystemStatus>): Promise<SystemStatus> {
+  return apiFetch<SystemStatus>(`/admin/system-status/${encodeURIComponent(service)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function getAdminAnalytics(): Promise<AnalyticsData> {
+  return apiFetch<AnalyticsData>('/admin/analytics');
+}

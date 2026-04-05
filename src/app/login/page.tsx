@@ -23,7 +23,7 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      const result = login({ email, password });
+      const result = await login({ email, password });
       
       if (result.success && result.user) {
         // Redirect based on role

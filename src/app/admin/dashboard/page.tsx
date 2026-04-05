@@ -1,11 +1,14 @@
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { DashboardCard } from '@/components/ui/DashboardCard';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { users, roles, systemStatus, auditLogs } from '@/data/mockData';
+import { getAdminDashboard, getSystemStatus, type AdminDashboardData } from '@/lib/admin';
+import { getRoles } from '@/lib/admin';
 import { formatRelativeTime } from '@/lib/utils';
+import type { Role, SystemStatus } from '@/types';
 import {
   LayoutDashboard,
   Users,
@@ -19,13 +22,45 @@ import {
   Clock,
   ChevronRight,
   Terminal,
+  Loader2,
 } from 'lucide-react';
 
 export default function AdminDashboardPage() {
   const navigate = useNavigate();
-  
-  const totalUsers = users.length;
-  const totalRoles = roles.length;
+  const [isLoading, setIsLoading] = useState(true);
+  const [dashboardData, setDashboardData] = useState<AdminDashboardData | null>(null);
+  const [roles, setRoles] = useState<Role[]>([]);
+  const [systemStatus, setSystemStatus] = useState<SystemStatus[]>([]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [dash, rolesData, statusData] = await Promise.all([
+          getAdminDashboard(),
+          getRoles(),
+          getSystemStatus(),
+        ]);
+        setDashboardData(dash);
+        setRoles(rolesData);
+        setSystemStatus(statusData);
+      } catch (error) {
+        console.error('Failed to fetch admin data:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-iaf-sky">
+        <Loader2 className="w-12 h-12 animate-spin text-iaf-gold mb-4" />
+        <p className="text-lg font-medium">Loading Security Console...</p>
+      </div>
+    );
+  }
+
   const activeServices = systemStatus.filter(s => s.status === 'operational').length;
   const degradedServices = systemStatus.filter(s => s.status === 'degraded').length;
 
@@ -41,13 +76,13 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <DashboardCard
           title="Total Users"
-          value={totalUsers}
+          value={dashboardData?.totalUsers ?? 0}
           subtitle="Active platform users"
           icon={Users}
         />
         <DashboardCard
           title="Roles Configured"
-          value={totalRoles}
+          value={roles.length}
           subtitle="Access control roles"
           icon={Shield}
         />
@@ -131,7 +166,7 @@ export default function AdminDashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
-                {auditLogs.slice(0, 5).map((log) => (
+                {dashboardData?.recentAuditLogs.slice(0, 5).map((log) => (
                   <div
                     key={log.id}
                     className="flex items-center gap-4 p-3 rounded-lg bg-iaf-navy-light/30 hover:bg-iaf-navy-light/50 transition-colors"

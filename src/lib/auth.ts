@@ -1,5 +1,5 @@
 import type { User, Session } from '@/types';
-import { users } from '@/data/mockData';
+import { apiFetch } from './api';
 
 const SESSION_KEY = 'iaf_training_session';
 
@@ -8,27 +8,28 @@ export interface LoginCredentials {
   password: string;
 }
 
-export function login(credentials: LoginCredentials): { success: boolean; user?: User; error?: string } {
-  // Mock authentication - in production, this would validate against a backend
-  const user = users.find(u => u.email === credentials.email);
-  
-  if (!user) {
-    return { success: false, error: 'Invalid credentials' };
+export async function login(credentials: LoginCredentials): Promise<{ success: boolean; user?: User; error?: string }> {
+  try {
+    const response = await apiFetch<{ success: boolean; token: string; user: User }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(credentials),
+    });
+    
+    if (response.success) {
+      const session: Session & { token: string } = {
+        user: response.user,
+        isAuthenticated: true,
+        token: response.token,
+      };
+      
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      return { success: true, user: response.user };
+    }
+    
+    return { success: false, error: 'Invalid response from server' };
+  } catch (error: any) {
+    return { success: false, error: error.message || 'Login failed' };
   }
-  
-  // Mock password check (password is 'password' for all demo accounts)
-  if (credentials.password !== 'password') {
-    return { success: false, error: 'Invalid credentials' };
-  }
-  
-  const session: Session = {
-    user,
-    isAuthenticated: true,
-  };
-  
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  
-  return { success: true, user };
 }
 
 export function logout(): void {

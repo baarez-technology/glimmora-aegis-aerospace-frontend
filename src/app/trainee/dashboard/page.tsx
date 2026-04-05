@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { requireAuth } from '@/lib/auth';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -6,8 +7,12 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { traineeProgress, courses, simulations, alerts } from '@/data/mockData';
+import { getProgress } from '@/lib/progress';
+import { getCourses } from '@/lib/courses';
+import { getSimulations } from '@/lib/simulations';
+import { getAlerts } from '@/lib/alerts';
 import { formatRelativeTime } from '@/lib/utils';
+import type { Course, Simulation, Alert, TraineeProgress } from '@/types';
 import {
   LayoutDashboard,
   BookOpen,
@@ -20,13 +25,56 @@ import {
   Plane,
   Cpu,
   Bot,
+  Loader2,
 } from 'lucide-react';
 
 export default function TraineeDashboardPage() {
   const navigate = useNavigate();
   const user = requireAuth();
 
+  const [isLoading, setIsLoading] = useState(true);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [simulations, setSimulations] = useState<Simulation[]>([]);
+  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [progress, setProgress] = useState<TraineeProgress | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+
+    const fetchData = async () => {
+      try {
+        const [coursesData, simulationsData, alertsData, progressData] = await Promise.all([
+          getCourses(),
+          getSimulations(),
+          getAlerts({ unread: true }),
+          getProgress(),
+        ]);
+
+        setCourses(coursesData);
+        setSimulations(simulationsData);
+        setAlerts(alertsData);
+        // getProgress returns TraineeProgress for trainee
+        setProgress(progressData as TraineeProgress);
+      } catch (error) {
+        console.error('Failed to fetch dashboard data:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [user]);
+
   if (!user) return null;
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-iaf-sky">
+        <Loader2 className="w-12 h-12 animate-spin text-iaf-gold mb-4" />
+        <p className="text-lg font-medium">Synchronizing Mission Data...</p>
+      </div>
+    );
+  }
 
   const inProgressCourses = courses.filter(c => c.status === 'in-progress').slice(0, 3);
   const availableSimulations = simulations.filter(s => s.status === 'available').slice(0, 3);
@@ -44,27 +92,27 @@ export default function TraineeDashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <DashboardCard
           title="Overall Progress"
-          value={`${traineeProgress.overallProgress}%`}
-          subtitle={`${traineeProgress.completedModules} of ${traineeProgress.totalModules} modules`}
+          value={`${progress?.overallProgress ?? 0}%`}
+          subtitle={`${progress?.completedModules ?? 0} of ${progress?.totalModules ?? 0} modules`}
           icon={TrendingUp}
           trend={{ value: 12, isPositive: true }}
         />
         <DashboardCard
           title="Readiness Score"
-          value={traineeProgress.readinessScore}
+          value={progress?.readinessScore ?? 0}
           subtitle="Based on assessments & simulations"
           icon={Target}
           variant="glow"
         />
         <DashboardCard
           title="Simulation Hours"
-          value={traineeProgress.simulationHours}
+          value={progress?.simulationHours ?? 0}
           subtitle="Total training time"
           icon={Clock}
         />
         <DashboardCard
           title="Courses Completed"
-          value={`${traineeProgress.completedCourses}/${traineeProgress.totalCourses}`}
+          value={`${progress?.completedCourses ?? 0}/${progress?.totalCourses ?? 0}`}
           subtitle="Active learning path"
           icon={BookOpen}
         />
@@ -91,29 +139,33 @@ export default function TraineeDashboardPage() {
               </Button>
             </CardHeader>
             <CardContent className="space-y-4">
-              {inProgressCourses.map((course) => (
-                <div
-                  key={course.id}
-                  className="flex items-center gap-4 p-3 rounded-lg bg-iaf-navy-light/30 hover:bg-iaf-navy-light/50 transition-colors cursor-pointer"
-                  onClick={() => navigate(`/trainee/module/${course.id}`)}
-                >
-                  <img
-                    src={course.thumbnail}
-                    alt={course.title}
-                    className="w-20 h-14 object-cover rounded-md"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <h4 className="text-sm font-medium text-iaf-sky truncate">{course.title}</h4>
-                    <p className="text-xs text-iaf-sky/50">{course.category}</p>
-                    <div className="mt-2">
-                      <ProgressBar value={course.progress} size="sm" showLabel={false} />
+              {inProgressCourses.length > 0 ? (
+                inProgressCourses.map((course) => (
+                  <div
+                    key={course.id}
+                    className="flex items-center gap-4 p-3 rounded-lg bg-iaf-navy-light/30 hover:bg-iaf-navy-light/50 transition-colors cursor-pointer"
+                    onClick={() => navigate(`/trainee/module/${course.id}`)}
+                  >
+                    <img
+                      src={course.thumbnail}
+                      alt={course.title}
+                      className="w-20 h-14 object-cover rounded-md"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <h4 className="text-sm font-medium text-iaf-sky truncate">{course.title}</h4>
+                      <p className="text-xs text-iaf-sky/50">{course.category}</p>
+                      <div className="mt-2">
+                        <ProgressBar value={course.progress} size="sm" showLabel={false} />
+                      </div>
                     </div>
+                    <Button size="sm" className="bg-iaf-gold hover:bg-iaf-gold-light text-iaf-navy-dark">
+                      <Play className="w-4 h-4" />
+                    </Button>
                   </div>
-                  <Button size="sm" className="bg-iaf-gold hover:bg-iaf-gold-light text-iaf-navy-dark">
-                    <Play className="w-4 h-4" />
-                  </Button>
-                </div>
-              ))}
+                ))
+              ) : (
+                <p className="text-sm text-iaf-sky/40 text-center py-4">No courses currently in progress.</p>
+              )}
             </CardContent>
           </Card>
 
@@ -134,33 +186,37 @@ export default function TraineeDashboardPage() {
               </Button>
             </CardHeader>
             <CardContent className="space-y-3">
-              {availableSimulations.map((sim) => (
-                <div
-                  key={sim.id}
-                  className="flex items-center justify-between p-3 rounded-lg bg-iaf-navy-light/30 hover:bg-iaf-navy-light/50 transition-colors cursor-pointer"
-                  onClick={() => navigate('/trainee/simulation')}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-iaf-cyan/20 flex items-center justify-center">
-                      <Plane className="w-5 h-5 text-iaf-cyan" />
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-medium text-iaf-sky">{sim.title}</h4>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <StatusBadge status={sim.difficulty} size="sm" showDot={false} />
-                        <span className="text-xs text-iaf-sky/50">{sim.duration}</span>
+              {availableSimulations.length > 0 ? (
+                availableSimulations.map((sim) => (
+                  <div
+                    key={sim.id}
+                    className="flex items-center justify-between p-3 rounded-lg bg-iaf-navy-light/30 hover:bg-iaf-navy-light/50 transition-colors cursor-pointer"
+                    onClick={() => navigate('/trainee/simulation')}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-lg bg-iaf-cyan/20 flex items-center justify-center">
+                        <Plane className="w-5 h-5 text-iaf-cyan" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-medium text-iaf-sky">{sim.title}</h4>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <StatusBadge status={sim.difficulty} size="sm" showDot={false} />
+                          <span className="text-xs text-iaf-sky/50">{sim.duration}</span>
+                        </div>
                       </div>
                     </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="border-iaf-cyan/50 text-iaf-cyan hover:bg-iaf-cyan/10"
+                    >
+                      Launch
+                    </Button>
                   </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="border-iaf-cyan/50 text-iaf-cyan hover:bg-iaf-cyan/10"
-                  >
-                    Launch
-                  </Button>
-                </div>
-              ))}
+                ))
+              ) : (
+                <p className="text-sm text-iaf-sky/40 text-center py-4">No simulations currently available.</p>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -206,7 +262,7 @@ export default function TraineeDashboardPage() {
               <CardTitle className="text-lg text-iaf-sky">Skill Progress</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              {traineeProgress.skills.slice(0, 4).map((skill) => (
+              {progress?.skills.slice(0, 4).map((skill) => (
                 <div key={skill.name}>
                   <div className="flex justify-between items-center mb-1">
                     <span className="text-xs text-iaf-sky/70">{skill.name}</span>
@@ -254,6 +310,9 @@ export default function TraineeDashboardPage() {
                   </div>
                 </div>
               ))}
+              {alerts.length === 0 && (
+                <p className="text-xs text-iaf-sky/40 text-center py-2">No active alerts.</p>
+              )}
             </CardContent>
           </Card>
 
@@ -263,7 +322,7 @@ export default function TraineeDashboardPage() {
               <CardTitle className="text-lg text-iaf-sky">Recent Activity</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              {traineeProgress.recentActivity.slice(0, 4).map((activity) => (
+              {progress?.recentActivity.slice(0, 4).map((activity) => (
                 <div key={activity.id} className="flex items-start gap-3">
                   <div className="w-2 h-2 rounded-full bg-iaf-gold mt-1.5 flex-shrink-0" />
                   <div className="flex-1 min-w-0">
@@ -274,6 +333,9 @@ export default function TraineeDashboardPage() {
                   </div>
                 </div>
               ))}
+              {!progress?.recentActivity.length && (
+                <p className="text-xs text-iaf-sky/40 text-center py-2">No recent activity.</p>
+              )}
             </CardContent>
           </Card>
         </div>
