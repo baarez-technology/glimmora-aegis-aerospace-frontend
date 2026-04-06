@@ -7,7 +7,6 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Plane, Shield, Lock, Eye, EyeOff, AlertTriangle } from 'lucide-react';
-import { cn } from '@/lib/utils';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -49,11 +48,6 @@ export default function LoginPage() {
       setIsLoading(false);
     }
   };
-  const demoAccounts = [
-    { role: 'Trainee', email: 'arjun.singh@iaf.gov.in', password: 'password' },
-    { role: 'Instructor', email: 'vikram.rao@iaf.gov.in', password: 'password' },
-    { role: 'Admin', email: 'priya.sharma@iaf.gov.in', password: 'password' },
-  ];
 
 
   return (
@@ -195,29 +189,7 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            {/* Quick Access Roles */}
-            <div className="pt-4 border-t border-iaf-navy-light/30">
-              <p className="text-xs text-iaf-sky/50 text-center mb-3">Quick Login (Production Demo)</p>
-              <div className="grid grid-cols-3 gap-2">
-                {demoAccounts.map((account) => (
-                  <button
-                    key={account.email}
-                    onClick={() => {
-                      setEmail(account.email);
-                      setPassword(account.password);
-                    }}
-                    className={cn(
-                      'px-2 py-2 text-xs rounded border transition-all duration-200',
-                      email === account.email
-                        ? 'bg-iaf-gold/20 border-iaf-gold text-iaf-gold shadow-lg shadow-iaf-gold/10'
-                        : 'bg-iaf-navy-light/20 border-iaf-navy-light/50 text-iaf-sky/60 hover:border-iaf-sky/30 hover:text-iaf-sky'
-                    )}
-                  >
-                    {account.role}
-                  </button>
-                ))}
-              </div>
-            </div>
+
           </CardContent>
         </Card>
       </div>
