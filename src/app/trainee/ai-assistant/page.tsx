@@ -17,13 +17,37 @@ import {
   Cpu,
   Lightbulb,
   RotateCcw,
+  AlertCircle,
 } from 'lucide-react';
+
+// ─── Groq API Config ─────────────────────────────────────────────────────────
+// Get your FREE API key at: https://console.groq.com
+// Add to your .env file:  VITE_GROQ_API_KEY=gsk_xxxxxxxxxxxxxxxxxxxx
+const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY as string;
+const GROQ_MODEL = 'llama-3.1-8b-instant'; // Free & fast. Alternatives: llama-3.3-70b-versatile, gemma2-9b-it
+const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+
+// System prompt — customise to your IAF training context
+const SYSTEM_PROMPT = `You are an expert AI training assistant for the Indian Air Force (IAF).
+You specialise in:
+- Su-30MKI, MiG-29, Tejas, and other IAF aircraft systems
+- Engine procedures (AL-31FP, R-29B, Kaveri)
+- Hydraulics, avionics, radar, and weapons systems
+- Pre-flight / post-flight checklists
+- Emergency and abnormal procedures
+- Maintenance and troubleshooting
+
+Always provide structured, step-by-step answers where applicable.
+Use **bold** for critical parameters and warnings.
+Cite sources like "IAF Technical Manual", "NATOPS", or "OEM documentation" when relevant.
+If you are unsure, say so — never fabricate safety-critical procedures.`;
+// ─────────────────────────────────────────────────────────────────────────────
 
 const quickQuestions = [
   { icon: BookOpen, label: 'Engine start procedure', query: 'What is the engine start procedure for AL-31FP?' },
-  { icon: Wrench, label: 'Hydraulic system check', query: 'How do I check hydraulic system pressure?' },
-  { icon: Plane, label: 'Pre-flight checklist', query: 'What is the pre-flight checklist for Su-30MKI?' },
-  { icon: Cpu, label: 'Avionics troubleshooting', query: 'How to troubleshoot radar system issues?' },
+  { icon: Wrench,   label: 'Hydraulic system check',  query: 'How do I check hydraulic system pressure?' },
+  { icon: Plane,    label: 'Pre-flight checklist',     query: 'What is the pre-flight checklist for Su-30MKI?' },
+  { icon: Cpu,      label: 'Avionics troubleshooting', query: 'How to troubleshoot radar system issues?' },
 ];
 
 interface Message {
@@ -32,12 +56,20 @@ interface Message {
   content: string;
   timestamp: string;
   sources?: string[];
+  error?: boolean;
 }
+
+// Convert our Message[] to the format Groq expects
+const toGroqHistory = (msgs: Message[]) =>
+  msgs
+    .filter((m) => !m.error)           // skip error messages
+    .map(({ role, content }) => ({ role, content }));
 
 export default function AIAssistantPage() {
   const [messages, setMessages] = useState<Message[]>(chatMessages);
-  const [input, setInput] = useState('');
+  const [input, setInput]       = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -46,8 +78,44 @@ export default function AIAssistantPage() {
     }
   }, [messages]);
 
+  // ── Core: call Groq API ────────────────────────────────────────────────────
+  const callGroq = async (userText: string, history: Message[]): Promise<string> => {
+    if (!GROQ_API_KEY) {
+      throw new Error('VITE_GROQ_API_KEY is not set. Add it to your .env file.');
+    }
+
+    const response = await fetch(GROQ_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${GROQ_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model: GROQ_MODEL,
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          ...toGroqHistory(history),
+          { role: 'user', content: userText },
+        ],
+        temperature: 0.4,       // lower = more factual
+        max_tokens: 1024,
+        stream: false,
+      }),
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err?.error?.message ?? `Groq API error ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data.choices?.[0]?.message?.content ?? 'No response received.';
+  };
+  // ──────────────────────────────────────────────────────────────────────────
+
   const handleSend = async () => {
-    if (!input.trim()) return;
+    if (!input.trim() || isTyping) return;
+    setApiError(null);
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -56,121 +124,46 @@ export default function AIAssistantPage() {
       timestamp: new Date().toISOString(),
     };
 
-    setMessages(prev => [...prev, userMessage]);
+    setMessages((prev) => [...prev, userMessage]);
     setInput('');
     setIsTyping(true);
 
-    // Simulate AI response
-    setTimeout(() => {
+    try {
+      // Pass existing messages as conversation history
+      const aiText = await callGroq(userMessage.content, messages);
+
       const aiResponse: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: generateResponse(input),
+        content: aiText,
         timestamp: new Date().toISOString(),
-        sources: ['IAF Training Manual', 'Technical Documentation'],
+        sources: ['Groq · Llama 3 · IAF Training Context'],
       };
-      setMessages(prev => [...prev, aiResponse]);
+      setMessages((prev) => [...prev, aiResponse]);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unknown error';
+      setApiError(msg);
+      const errorMsg: Message = {
+        id: (Date.now() + 1).toString(),
+        role: 'assistant',
+        content: `⚠️ Could not get a response: ${msg}`,
+        timestamp: new Date().toISOString(),
+        error: true,
+      };
+      setMessages((prev) => [...prev, errorMsg]);
+    } finally {
       setIsTyping(false);
-    }, 1500);
+    }
   };
 
-  const generateResponse = (query: string): string => {
-    const lowerQuery = query.toLowerCase();
-    
-    if (lowerQuery.includes('engine') && lowerQuery.includes('start')) {
-      return `The AL-31FP engine start procedure involves the following steps:
-
-1. **Pre-start Checklist**: Verify all engine parameters are within normal range
-2. **APU Start**: Start the Auxiliary Power Unit and verify bleed air pressure
-3. **Engine Crank**: Engage the starter and monitor N2 rotation
-4. **Fuel Introduction**: Introduce fuel at 15% N2 and monitor EGT closely
-5. **Light-off**: Confirm engine light-off at rising EGT
-6. **Stabilization**: Allow engine to stabilize at idle RPM
-
-**Critical Parameters to Monitor:**
-- N1 and N2 rotation speeds
-- EGT (must not exceed 750°C during start)
-- Fuel pressure
-- Oil pressure
-
-Would you like me to elaborate on any specific step?`;
-    }
-    
-    if (lowerQuery.includes('hydraulic')) {
-      return `Hydraulic System Check Procedure:
-
-**Normal Operating Parameters:**
-- Pressure: 3000 ± 200 PSI
-- Temperature: 70-120°C
-- Fluid Level: Between MIN and MAX marks
-
-**Check Procedure:**
-1. Verify hydraulic pump operation (listen for normal sound)
-2. Check pressure gauge readings on all three systems
-3. Inspect for leaks around actuators and lines
-4. Verify accumulator pressure
-5. Test emergency hydraulic system
-
-**Warning Indications:**
-- HYD 1/2/3 warnings on caution panel
-- Low pressure indications
-- High temperature warnings
-
-If any abnormalities are detected, refer to the emergency procedures manual.`;
-    }
-    
-    if (lowerQuery.includes('pre-flight') || lowerQuery.includes('checklist')) {
-      return `Su-30MKI Pre-Flight Checklist:
-
-**Exterior Inspection:**
-- ✓ Control surfaces - free movement, no damage
-- ✓ Landing gear - tires, struts, doors
-- ✓ Engine intakes - clear of debris
-- ✓ Fuel caps - secure, no leaks
-- ✓ Pitot tubes - clear, covers removed
-- ✓ Static ports - clear
-
-**Cockpit Checks:**
-- ✓ Ejection seat - armed, pins removed
-- ✓ Canopy - clean, secure
-- ✓ Instruments - all functioning
-- ✓ Radios - operational
-- ✓ Navigation systems - aligned
-- ✓ Weapons systems - safe
-
-**Engine Start:**
-- ✓ Fuel pumps - ON
-- ✓ Battery - ON
-- ✓ APU - START
-
-This is a simplified checklist. Always refer to the complete checklist in your flight manual.`;
-    }
-
-    return `I understand you're asking about "${query}". As your AI training assistant, I can help you with:
-
-- Aircraft systems and procedures
-- Maintenance protocols
-- Emergency procedures
-- Technical documentation
-- Training module guidance
-
-Could you please be more specific about what aspect you'd like to learn about? For example:
-- Specific system (engine, hydraulics, avionics)
-- Procedure type (startup, shutdown, emergency)
-- Aircraft type (Su-30MKI, MiG-29, etc.)
-
-I'm here to help make your training more effective!`;
-  };
-
-  const handleQuickQuestion = (query: string) => {
-    setInput(query);
-  };
+  const handleQuickQuestion = (query: string) => setInput(query);
 
   const clearChat = () => {
+    setApiError(null);
     setMessages([{
       id: 'welcome',
       role: 'assistant',
-      content: 'Welcome to the IAF Training Intelligence Platform. I am your AI training assistant. How can I help you today?',
+      content: 'Welcome to the IAF Training Intelligence Platform. I am your AI training assistant powered by Llama 3. How can I help you today?',
       timestamp: new Date().toISOString(),
     }]);
   };
@@ -193,6 +186,28 @@ I'm here to help make your training more effective!`;
           </Button>
         }
       />
+
+      {/* API key missing banner */}
+      {!GROQ_API_KEY && (
+        <div className="mb-4 flex items-center gap-2 rounded-lg border border-yellow-500/40 bg-yellow-500/10 px-4 py-3 text-sm text-yellow-300">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>
+            <strong>VITE_GROQ_API_KEY</strong> is not set. Get a free key at{' '}
+            <a href="https://console.groq.com" target="_blank" rel="noreferrer" className="underline">
+              console.groq.com
+            </a>{' '}
+            and add it to your <code>.env</code> file.
+          </span>
+        </div>
+      )}
+
+      {/* General API error banner */}
+      {apiError && GROQ_API_KEY && (
+        <div className="mb-4 flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          {apiError}
+        </div>
+      )}
 
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-4 gap-6 min-h-0">
         {/* Quick Questions Sidebar */}
@@ -225,23 +240,22 @@ I'm here to help make your training more effective!`;
                 <h3 className="text-sm font-medium text-iaf-sky">AI Capabilities</h3>
               </div>
               <ul className="space-y-2 text-sm text-iaf-sky/60">
-                <li className="flex items-start gap-2">
-                  <span className="text-iaf-cyan">•</span>
-                  Answer technical questions
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-iaf-cyan">•</span>
-                  Explain procedures step-by-step
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-iaf-cyan">•</span>
-                  Reference training materials
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-iaf-cyan">•</span>
-                  Provide troubleshooting guidance
-                </li>
+                {[
+                  'Answer technical questions',
+                  'Explain procedures step-by-step',
+                  'Reference training materials',
+                  'Provide troubleshooting guidance',
+                  'Multi-turn conversation memory',
+                ].map((cap) => (
+                  <li key={cap} className="flex items-start gap-2">
+                    <span className="text-iaf-cyan">•</span>
+                    {cap}
+                  </li>
+                ))}
               </ul>
+              <p className="mt-3 text-[10px] text-iaf-sky/30">
+                Powered by Groq · Llama 3
+              </p>
             </CardContent>
           </Card>
         </div>
@@ -255,29 +269,30 @@ I'm here to help make your training more effective!`;
                 {messages.map((message) => (
                   <div
                     key={message.id}
-                    className={cn(
-                      'flex gap-3',
-                      message.role === 'user' && 'flex-row-reverse'
-                    )}
+                    className={cn('flex gap-3', message.role === 'user' && 'flex-row-reverse')}
                   >
-                    <div className={cn(
-                      'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0',
-                      message.role === 'assistant'
-                        ? 'bg-iaf-gold/20'
-                        : 'bg-iaf-cyan/20'
-                    )}>
+                    <div
+                      className={cn(
+                        'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0',
+                        message.role === 'assistant' ? 'bg-iaf-gold/20' : 'bg-iaf-cyan/20',
+                      )}
+                    >
                       {message.role === 'assistant' ? (
                         <Bot className="w-4 h-4 text-iaf-gold" />
                       ) : (
                         <User className="w-4 h-4 text-iaf-cyan" />
                       )}
                     </div>
-                    <div className={cn(
-                      'max-w-[80%] rounded-lg p-3',
-                      message.role === 'assistant'
-                        ? 'bg-iaf-navy-light/50'
-                        : 'bg-iaf-cyan/10 border border-iaf-cyan/30'
-                    )}>
+                    <div
+                      className={cn(
+                        'max-w-[80%] rounded-lg p-3',
+                        message.role === 'assistant'
+                          ? message.error
+                            ? 'bg-red-900/30 border border-red-500/30'
+                            : 'bg-iaf-navy-light/50'
+                          : 'bg-iaf-cyan/10 border border-iaf-cyan/30',
+                      )}
+                    >
                       <div className="text-sm text-iaf-sky whitespace-pre-line">
                         {message.content}
                       </div>
@@ -302,6 +317,8 @@ I'm here to help make your training more effective!`;
                     </div>
                   </div>
                 ))}
+
+                {/* Typing indicator */}
                 {isTyping && (
                   <div className="flex gap-3">
                     <div className="w-8 h-8 rounded-full bg-iaf-gold/20 flex items-center justify-center">
@@ -325,9 +342,10 @@ I'm here to help make your training more effective!`;
                 <Input
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                  onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
                   placeholder="Ask about aircraft systems, procedures, or training materials..."
                   className="flex-1 bg-iaf-navy-light/50 border-iaf-navy-light text-iaf-sky placeholder:text-iaf-sky/40"
+                  disabled={isTyping}
                 />
                 <Button
                   onClick={handleSend}
@@ -338,7 +356,7 @@ I'm here to help make your training more effective!`;
                 </Button>
               </div>
               <p className="text-xs text-iaf-sky/40 mt-2 text-center">
-                AI responses are based on IAF training materials and technical documentation
+                Powered by Groq · Llama 3 · Free tier · Responses based on IAF training context
               </p>
             </div>
           </Card>
