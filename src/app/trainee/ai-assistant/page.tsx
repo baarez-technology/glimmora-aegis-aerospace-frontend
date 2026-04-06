@@ -20,14 +20,11 @@ import {
   AlertCircle,
 } from 'lucide-react';
 
-// ─── Groq API Config ─────────────────────────────────────────────────────────
-// Get your FREE API key at: https://console.groq.com
-// Add to your .env file:  VITE_GROQ_API_KEY=gsk_xxxxxxxxxxxxxxxxxxxx
+// ─── Groq API Config ──────────────────────────────────────────────────────────
 const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY as string;
-const GROQ_MODEL = 'llama-3.1-8b-instant'; // Free & fast. Alternatives: llama-3.3-70b-versatile, gemma2-9b-it
+const GROQ_MODEL   = 'llama-3.1-8b-instant';
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
-// System prompt — customise to your IAF training context
 const SYSTEM_PROMPT = `You are an expert AI training assistant for the Indian Air Force (IAF).
 You specialise in:
 - Su-30MKI, MiG-29, Tejas, and other IAF aircraft systems
@@ -39,7 +36,7 @@ You specialise in:
 
 Always provide structured, step-by-step answers where applicable.
 Use **bold** for critical parameters and warnings.
-Cite sources like "IAF Technical Manual", "NATOPS", or "OEM documentation" when relevant.
+Cite sources like "IAF Technical Manual" or "OEM documentation" when relevant.
 If you are unsure, say so — never fabricate safety-critical procedures.`;
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -59,30 +56,59 @@ interface Message {
   error?: boolean;
 }
 
-// Convert our Message[] to the format Groq expects
+// ── Markdown renderer: **bold**, numbered lists, bullet lists ─────────────────
+function renderMarkdown(text: string) {
+  return text.split('\n').map((line, i) => {
+    const numbered = line.match(/^(\d+)\.\s+(.*)/);
+    const bullet   = line.match(/^[-•✓]\s+(.*)/);
+
+    const renderInline = (raw: string) => {
+      const parts = raw.split(/\*\*(.*?)\*\*/g);
+      return parts.map((part, j) =>
+        j % 2 === 1
+          ? <strong key={j} className="text-white font-semibold">{part}</strong>
+          : <span key={j}>{part}</span>
+      );
+    };
+
+    if (numbered) {
+      return (
+        <div key={i} className="flex gap-2 mb-1">
+          <span className="text-iaf-gold font-semibold shrink-0">{numbered[1]}.</span>
+          <span>{renderInline(numbered[2])}</span>
+        </div>
+      );
+    }
+    if (bullet) {
+      return (
+        <div key={i} className="flex gap-2 mb-1">
+          <span className="text-iaf-cyan shrink-0">•</span>
+          <span>{renderInline(bullet[1])}</span>
+        </div>
+      );
+    }
+    if (line.trim() === '') return <div key={i} className="h-2" />;
+    return <div key={i} className="mb-1">{renderInline(line)}</div>;
+  });
+}
+// ─────────────────────────────────────────────────────────────────────────────
+
 const toGroqHistory = (msgs: Message[]) =>
-  msgs
-    .filter((m) => !m.error)           // skip error messages
-    .map(({ role, content }) => ({ role, content }));
+  msgs.filter((m) => !m.error).map(({ role, content }) => ({ role, content }));
 
 export default function AIAssistantPage() {
   const [messages, setMessages] = useState<Message[]>(chatMessages);
   const [input, setInput]       = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [messages]);
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, isTyping]);
 
-  // ── Core: call Groq API ────────────────────────────────────────────────────
   const callGroq = async (userText: string, history: Message[]): Promise<string> => {
-    if (!GROQ_API_KEY) {
-      throw new Error('VITE_GROQ_API_KEY is not set. Add it to your .env file.');
-    }
+    if (!GROQ_API_KEY) throw new Error('VITE_GROQ_API_KEY is not set. Add it to your app/.env file.');
 
     const response = await fetch(GROQ_API_URL, {
       method: 'POST',
@@ -97,7 +123,7 @@ export default function AIAssistantPage() {
           ...toGroqHistory(history),
           { role: 'user', content: userText },
         ],
-        temperature: 0.4,       // lower = more factual
+        temperature: 0.4,
         max_tokens: 1024,
         stream: false,
       }),
@@ -107,11 +133,9 @@ export default function AIAssistantPage() {
       const err = await response.json().catch(() => ({}));
       throw new Error(err?.error?.message ?? `Groq API error ${response.status}`);
     }
-
     const data = await response.json();
     return data.choices?.[0]?.message?.content ?? 'No response received.';
   };
-  // ──────────────────────────────────────────────────────────────────────────
 
   const handleSend = async () => {
     if (!input.trim() || isTyping) return;
@@ -129,89 +153,85 @@ export default function AIAssistantPage() {
     setIsTyping(true);
 
     try {
-      // Pass existing messages as conversation history
       const aiText = await callGroq(userMessage.content, messages);
-
-      const aiResponse: Message = {
+      setMessages((prev) => [...prev, {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
         content: aiText,
         timestamp: new Date().toISOString(),
-        sources: ['Groq · Llama 3 · IAF Training Context'],
-      };
-      setMessages((prev) => [...prev, aiResponse]);
+        sources: ['Groq · Llama 3.1 · IAF Training Context'],
+      }]);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Unknown error';
       setApiError(msg);
-      const errorMsg: Message = {
+      setMessages((prev) => [...prev, {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
         content: `⚠️ Could not get a response: ${msg}`,
         timestamp: new Date().toISOString(),
         error: true,
-      };
-      setMessages((prev) => [...prev, errorMsg]);
+      }]);
     } finally {
       setIsTyping(false);
     }
   };
-
-  const handleQuickQuestion = (query: string) => setInput(query);
 
   const clearChat = () => {
     setApiError(null);
     setMessages([{
       id: 'welcome',
       role: 'assistant',
-      content: 'Welcome to the IAF Training Intelligence Platform. I am your AI training assistant powered by Llama 3. How can I help you today?',
+      content: 'Welcome to the IAF Training Intelligence Platform. I am your AI training assistant powered by Llama 3.1. How can I help you today?',
       timestamp: new Date().toISOString(),
     }]);
   };
 
   return (
-    <div className="p-6 h-[calc(100vh-4rem)] flex flex-col">
-      <PageHeader
-        title="AI Training Assistant"
-        subtitle="Ask questions about aircraft systems, procedures, and training materials"
-        icon={Bot}
-        actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={clearChat}
-            className="border-iaf-navy-light text-iaf-sky hover:bg-iaf-navy-light/50"
-          >
-            <RotateCcw className="w-4 h-4 mr-2" />
-            Clear Chat
-          </Button>
-        }
-      />
+    // Outer wrapper: full remaining viewport height, no overflow
+    <div className="flex flex-col h-[calc(100vh-4rem)] p-4 gap-3 overflow-hidden">
+
+      {/* Header */}
+      <div className="shrink-0">
+        <PageHeader
+          title="AI Training Assistant"
+          subtitle="Ask questions about aircraft systems, procedures, and training materials"
+          icon={Bot}
+          actions={
+            <Button variant="outline" size="sm" onClick={clearChat}
+              className="border-iaf-navy-light text-iaf-sky hover:bg-iaf-navy-light/50">
+              <RotateCcw className="w-4 h-4 mr-2" />
+              Clear Chat
+            </Button>
+          }
+        />
+      </div>
 
       {/* API key missing banner */}
       {!GROQ_API_KEY && (
-        <div className="mb-4 flex items-center gap-2 rounded-lg border border-yellow-500/40 bg-yellow-500/10 px-4 py-3 text-sm text-yellow-300">
+        <div className="shrink-0 flex items-center gap-2 rounded-lg border border-yellow-500/40 bg-yellow-500/10 px-4 py-2 text-sm text-yellow-300">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>
             <strong>VITE_GROQ_API_KEY</strong> is not set. Get a free key at{' '}
             <a href="https://console.groq.com" target="_blank" rel="noreferrer" className="underline">
               console.groq.com
             </a>{' '}
-            and add it to your <code>.env</code> file.
+            and add it to your <code>app/.env</code> file, then restart the dev server.
           </span>
         </div>
       )}
 
-      {/* General API error banner */}
       {apiError && GROQ_API_KEY && (
-        <div className="mb-4 flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <div className="shrink-0 flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm text-red-300">
           <AlertCircle className="w-4 h-4 shrink-0" />
           {apiError}
         </div>
       )}
 
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-4 gap-6 min-h-0">
-        {/* Quick Questions Sidebar */}
-        <div className="hidden lg:block space-y-4">
+      {/* Body: sidebar + chat — fills all remaining space */}
+      <div className="flex flex-1 gap-4 min-h-0 overflow-hidden">
+
+        {/* ── Left sidebar ─────────────────────────────────────────── */}
+        <div className="hidden lg:flex flex-col gap-4 w-60 shrink-0 overflow-y-auto">
           <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-4">
@@ -220,13 +240,10 @@ export default function AIAssistantPage() {
               </div>
               <div className="space-y-2">
                 {quickQuestions.map((item, index) => (
-                  <button
-                    key={index}
-                    onClick={() => handleQuickQuestion(item.query)}
-                    className="w-full flex items-center gap-3 p-3 rounded-lg bg-iaf-navy-light/30 hover:bg-iaf-navy-light/50 transition-colors text-left"
-                  >
-                    <item.icon className="w-4 h-4 text-iaf-sky/60" />
-                    <span className="text-sm text-iaf-sky/80">{item.label}</span>
+                  <button key={index} onClick={() => setInput(item.query)}
+                    className="w-full flex items-center gap-3 p-3 rounded-lg bg-iaf-navy-light/30 hover:bg-iaf-navy-light/50 transition-colors text-left">
+                    <item.icon className="w-4 h-4 text-iaf-sky/60 shrink-0" />
+                    <span className="text-sm text-iaf-sky/80 leading-tight">{item.label}</span>
                   </button>
                 ))}
               </div>
@@ -248,119 +265,113 @@ export default function AIAssistantPage() {
                   'Multi-turn conversation memory',
                 ].map((cap) => (
                   <li key={cap} className="flex items-start gap-2">
-                    <span className="text-iaf-cyan">•</span>
-                    {cap}
+                    <span className="text-iaf-cyan shrink-0 mt-0.5">•</span>
+                    <span>{cap}</span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-[10px] text-iaf-sky/30">
-                Powered by Groq · Llama 3
-              </p>
+              <p className="mt-3 text-[10px] text-iaf-sky/30">Powered by Groq · Llama 3.1</p>
             </CardContent>
           </Card>
         </div>
 
-        {/* Chat Area */}
-        <div className="lg:col-span-3 flex flex-col min-h-0">
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30 flex-1 flex flex-col min-h-0">
-            {/* Messages */}
-            <ScrollArea className="flex-1 p-4" ref={scrollRef}>
-              <div className="space-y-4">
-                {messages.map((message) => (
-                  <div
-                    key={message.id}
-                    className={cn('flex gap-3', message.role === 'user' && 'flex-row-reverse')}
-                  >
-                    <div
-                      className={cn(
-                        'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0',
-                        message.role === 'assistant' ? 'bg-iaf-gold/20' : 'bg-iaf-cyan/20',
-                      )}
-                    >
-                      {message.role === 'assistant' ? (
-                        <Bot className="w-4 h-4 text-iaf-gold" />
-                      ) : (
-                        <User className="w-4 h-4 text-iaf-cyan" />
-                      )}
-                    </div>
-                    <div
-                      className={cn(
-                        'max-w-[80%] rounded-lg p-3',
-                        message.role === 'assistant'
-                          ? message.error
-                            ? 'bg-red-900/30 border border-red-500/30'
-                            : 'bg-iaf-navy-light/50'
-                          : 'bg-iaf-cyan/10 border border-iaf-cyan/30',
-                      )}
-                    >
-                      <div className="text-sm text-iaf-sky whitespace-pre-line">
-                        {message.content}
-                      </div>
-                      {message.sources && message.sources.length > 0 && (
-                        <div className="mt-3 pt-2 border-t border-iaf-navy-light/30">
-                          <p className="text-xs text-iaf-sky/50 mb-1">Sources:</p>
-                          <div className="flex flex-wrap gap-1">
-                            {message.sources.map((source, idx) => (
-                              <span
-                                key={idx}
-                                className="text-[10px] px-2 py-0.5 bg-iaf-navy-light rounded text-iaf-sky/60"
-                              >
-                                {source}
-                              </span>
-                            ))}
-                          </div>
+        {/* ── Chat panel ───────────────────────────────────────────── */}
+        <Card className="flex flex-col flex-1 min-w-0 min-h-0 bg-iaf-navy/60 border-iaf-navy-light/30 overflow-hidden">
+
+          {/* Scrollable message list */}
+          <ScrollArea className="flex-1 min-h-0 px-4 pt-4">
+            <div className="space-y-4 pb-2">
+              {messages.map((message) => (
+                <div key={message.id}
+                  className={cn('flex gap-3 items-start', message.role === 'user' && 'flex-row-reverse')}>
+
+                  {/* Avatar */}
+                  <div className={cn(
+                    'w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5',
+                    message.role === 'assistant' ? 'bg-iaf-gold/20' : 'bg-iaf-cyan/20',
+                  )}>
+                    {message.role === 'assistant'
+                      ? <Bot className="w-4 h-4 text-iaf-gold" />
+                      : <User className="w-4 h-4 text-iaf-cyan" />}
+                  </div>
+
+                  {/* Bubble */}
+                  <div className={cn(
+                    'max-w-[78%] rounded-lg p-3 text-sm text-iaf-sky',
+                    message.role === 'assistant'
+                      ? message.error
+                        ? 'bg-red-900/30 border border-red-500/30'
+                        : 'bg-iaf-navy-light/50'
+                      : 'bg-iaf-cyan/10 border border-iaf-cyan/30',
+                  )}>
+                    {message.role === 'assistant' && !message.error
+                      ? <div className="leading-relaxed">{renderMarkdown(message.content)}</div>
+                      : <p className="whitespace-pre-line leading-relaxed">{message.content}</p>
+                    }
+
+                    {message.sources && message.sources.length > 0 && (
+                      <div className="mt-3 pt-2 border-t border-iaf-navy-light/30">
+                        <p className="text-xs text-iaf-sky/50 mb-1">Sources:</p>
+                        <div className="flex flex-wrap gap-1">
+                          {message.sources.map((src, idx) => (
+                            <span key={idx}
+                              className="text-[10px] px-2 py-0.5 bg-iaf-navy-light rounded text-iaf-sky/60">
+                              {src}
+                            </span>
+                          ))}
                         </div>
-                      )}
-                      <p className="text-[10px] text-iaf-sky/40 mt-2">
-                        {new Date(message.timestamp).toLocaleTimeString()}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-
-                {/* Typing indicator */}
-                {isTyping && (
-                  <div className="flex gap-3">
-                    <div className="w-8 h-8 rounded-full bg-iaf-gold/20 flex items-center justify-center">
-                      <Bot className="w-4 h-4 text-iaf-gold" />
-                    </div>
-                    <div className="bg-iaf-navy-light/50 rounded-lg p-3">
-                      <div className="flex items-center gap-1">
-                        <span className="w-2 h-2 bg-iaf-sky/40 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                        <span className="w-2 h-2 bg-iaf-sky/40 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                        <span className="w-2 h-2 bg-iaf-sky/40 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                       </div>
-                    </div>
+                    )}
+                    <p className="text-[10px] text-iaf-sky/40 mt-2">
+                      {new Date(message.timestamp).toLocaleTimeString()}
+                    </p>
                   </div>
-                )}
-              </div>
-            </ScrollArea>
+                </div>
+              ))}
 
-            {/* Input Area */}
-            <div className="p-4 border-t border-iaf-navy-light/30">
-              <div className="flex gap-2">
-                <Input
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
-                  placeholder="Ask about aircraft systems, procedures, or training materials..."
-                  className="flex-1 bg-iaf-navy-light/50 border-iaf-navy-light text-iaf-sky placeholder:text-iaf-sky/40"
-                  disabled={isTyping}
-                />
-                <Button
-                  onClick={handleSend}
-                  disabled={!input.trim() || isTyping}
-                  className="bg-iaf-gold hover:bg-iaf-gold-light text-iaf-navy-dark disabled:opacity-50"
-                >
-                  <Send className="w-4 h-4" />
-                </Button>
-              </div>
-              <p className="text-xs text-iaf-sky/40 mt-2 text-center">
-                Powered by Groq · Llama 3 · Free tier · Responses based on IAF training context
-              </p>
+              {/* Typing indicator */}
+              {isTyping && (
+                <div className="flex gap-3 items-start">
+                  <div className="w-8 h-8 rounded-full bg-iaf-gold/20 flex items-center justify-center shrink-0">
+                    <Bot className="w-4 h-4 text-iaf-gold" />
+                  </div>
+                  <div className="bg-iaf-navy-light/50 rounded-lg p-3 flex items-center gap-1">
+                    <span className="w-2 h-2 bg-iaf-sky/40 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                    <span className="w-2 h-2 bg-iaf-sky/40 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                    <span className="w-2 h-2 bg-iaf-sky/40 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                  </div>
+                </div>
+              )}
+
+              {/* Auto-scroll anchor */}
+              <div ref={bottomRef} />
             </div>
-          </Card>
-        </div>
+          </ScrollArea>
+
+          {/* Input bar — pinned to bottom, never scrolls away */}
+          <div className="shrink-0 p-4 border-t border-iaf-navy-light/30">
+            <div className="flex gap-2">
+              <Input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
+                placeholder="Ask about aircraft systems, procedures, or training materials..."
+                className="flex-1 bg-iaf-navy-light/50 border-iaf-navy-light text-iaf-sky placeholder:text-iaf-sky/40"
+                disabled={isTyping}
+              />
+              <Button
+                onClick={handleSend}
+                disabled={!input.trim() || isTyping}
+                className="bg-iaf-gold hover:bg-iaf-gold-light text-iaf-navy-dark disabled:opacity-50 shrink-0"
+              >
+                <Send className="w-4 h-4" />
+              </Button>
+            </div>
+            <p className="text-xs text-iaf-sky/40 mt-2 text-center">
+              Powered by Groq · Llama 3.1 · Free tier · Responses based on IAF training context
+            </p>
+          </div>
+        </Card>
       </div>
     </div>
   );
