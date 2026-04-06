@@ -2,13 +2,11 @@ import { apiFetch } from './api';
 import type { Simulation } from '@/types';
 
 export async function getSimulations(): Promise<Simulation[]> {
-  const response = await apiFetch<{ success: boolean; data: Simulation[] }>('/simulations');
-  return response.data;
+  return apiFetch<Simulation[]>('/simulations');
 }
 
 export async function getSimulationById(id: string): Promise<Simulation> {
-  const response = await apiFetch<{ success: boolean; data: Simulation }>(`/simulations/${id}`);
-  return response.data;
+  return apiFetch<Simulation>(`/simulations/${id}`);
 }
 
 export async function startSimulation(id: string): Promise<{ success: boolean; message: string }> {

@@ -10,12 +10,13 @@ export interface LoginCredentials {
 
 export async function login(credentials: LoginCredentials): Promise<{ success: boolean; user?: User; error?: string }> {
   try {
-    const response = await apiFetch<{ success: boolean; token: string; user: User }>('/auth/login', {
+    const response = await apiFetch<{ token: string; user: User }>('/auth/login', {
       method: 'POST',
       body: JSON.stringify(credentials),
     });
     
-    if (response.success) {
+    // The server returns the token and user on success (HTTP 200)
+    if (response && response.token) {
       const session: Session & { token: string } = {
         user: response.user,
         isAuthenticated: true,

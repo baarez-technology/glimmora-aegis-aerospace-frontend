@@ -76,9 +76,9 @@ export default function TraineeDashboardPage() {
     );
   }
 
-  const inProgressCourses = courses.filter(c => c.status === 'in-progress').slice(0, 3);
-  const availableSimulations = simulations.filter(s => s.status === 'available').slice(0, 3);
-  const unreadAlerts = alerts.filter(a => !a.isRead);
+  const inProgressCourses = (courses || []).filter(c => c.status === 'in-progress').slice(0, 3);
+  const availableSimulations = (simulations || []).filter(s => s.status === 'available').slice(0, 3);
+  const unreadAlerts = (alerts || []).filter(a => !a.isRead);
 
   return (
     <div className="p-6 space-y-6">
