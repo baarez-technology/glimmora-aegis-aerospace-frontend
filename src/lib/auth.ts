@@ -37,14 +37,27 @@ export function logout(): void {
   localStorage.removeItem(SESSION_KEY);
 }
 
+let cachedSession: Session | null = null;
+let cachedRawSession: string | null = null;
+
 export function getSession(): Session | null {
   if (typeof window === 'undefined') return null;
   
-  const sessionData = localStorage.getItem(SESSION_KEY);
-  if (!sessionData) return null;
+  const rawSession = localStorage.getItem(SESSION_KEY);
+  if (!rawSession) {
+    cachedSession = null;
+    cachedRawSession = null;
+    return null;
+  }
+  
+  if (rawSession === cachedRawSession) {
+    return cachedSession;
+  }
   
   try {
-    return JSON.parse(sessionData) as Session;
+    cachedSession = JSON.parse(rawSession) as Session;
+    cachedRawSession = rawSession;
+    return cachedSession;
   } catch {
     return null;
   }

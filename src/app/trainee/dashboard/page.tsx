@@ -63,7 +63,7 @@ export default function TraineeDashboardPage() {
     };
 
     fetchData();
-  }, [user]);
+  }, [user?.id]);
 
   if (!user) return null;
 
