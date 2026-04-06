@@ -23,6 +23,11 @@ import InstructorDashboard from '@/app/instructor/dashboard/page';
 
 // Admin Pages
 import AdminDashboard from '@/app/admin/dashboard/page';
+import AdminUsers from '@/app/admin/users/page';
+import AdminRoles from '@/app/admin/roles/page';
+import AdminSecurity from '@/app/admin/security/page';
+import AdminSystem from '@/app/admin/system/page';
+import AdminAuditLogs from '@/app/admin/audit/page';
 
 // Protected Route Component
 function ProtectedRoute({ allowedRoles }: { allowedRoles?: string[] }) {
@@ -162,11 +167,11 @@ function App() {
             {/* Admin Routes */}
             <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
-              <Route path="/admin/users" element={<AdminDashboard />} />
-              <Route path="/admin/roles" element={<AdminDashboard />} />
-              <Route path="/admin/security" element={<AdminDashboard />} />
-              <Route path="/admin/system" element={<AdminDashboard />} />
-              <Route path="/admin/audit" element={<AdminDashboard />} />
+              <Route path="/admin/users" element={<AdminUsers />} />
+              <Route path="/admin/roles" element={<AdminRoles />} />
+              <Route path="/admin/security" element={<AdminSecurity />} />
+              <Route path="/admin/system" element={<AdminSystem />} />
+              <Route path="/admin/audit" element={<AdminAuditLogs />} />
             </Route>
           </Route>
         </Route>
