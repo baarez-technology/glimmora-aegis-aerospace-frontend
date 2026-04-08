@@ -9,10 +9,8 @@ import {
   Plus, 
   Edit2, 
   Trash2, 
-  Check, 
   AlertTriangle, 
   Loader2,
-  X,
   Lock,
   ChevronRight
 } from 'lucide-react';
