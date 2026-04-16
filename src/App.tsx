@@ -20,6 +20,10 @@ import TraineeAIAssistant from '@/app/trainee/ai-assistant/page';
 
 // Instructor Pages
 import InstructorDashboard from '@/app/instructor/dashboard/page';
+import InstructorContentUpload from '@/app/instructor/content-upload/page';
+
+// Trainee Extra Pages
+import TraineeAssignments from '@/app/trainee/assignments/page';
 
 // Admin Pages
 import AdminDashboard from '@/app/admin/dashboard/page';
@@ -152,13 +156,14 @@ function App() {
               <Route path="/trainee/digital-twin" element={<TraineeDigitalTwin />} />
               <Route path="/trainee/simulation" element={<TraineeSimulation />} />
               <Route path="/trainee/ai-assistant" element={<TraineeAIAssistant />} />
+              <Route path="/trainee/assignments" element={<TraineeAssignments />} />
             </Route>
             
             {/* Instructor Routes */}
             <Route element={<ProtectedRoute allowedRoles={['instructor', 'admin']} />}>
               <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
               <Route path="/instructor/trainees" element={<InstructorDashboard />} />
-              <Route path="/instructor/content" element={<InstructorDashboard />} />
+              <Route path="/instructor/content" element={<InstructorContentUpload />} />
               <Route path="/instructor/sessions" element={<InstructorDashboard />} />
               <Route path="/instructor/scenarios" element={<InstructorDashboard />} />
               <Route path="/instructor/analytics" element={<InstructorDashboard />} />

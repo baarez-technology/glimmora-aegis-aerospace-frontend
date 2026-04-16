@@ -12,6 +12,7 @@ import { getCourses } from '@/lib/courses';
 import { getSimulations } from '@/lib/simulations';
 import { getAlerts } from '@/lib/alerts';
 import { formatRelativeTime } from '@/lib/utils';
+import { traineeAssignments } from '@/data/mockData';
 import type { Course, Simulation, Alert, TraineeProgress } from '@/types';
 import {
   LayoutDashboard,
@@ -26,6 +27,8 @@ import {
   Cpu,
   Bot,
   Loader2,
+  ClipboardList,
+  Video,
 } from 'lucide-react';
 
 export default function TraineeDashboardPage() {
@@ -169,6 +172,57 @@ export default function TraineeDashboardPage() {
             </CardContent>
           </Card>
 
+          {/* Assigned Training */}
+          {traineeAssignments.length > 0 && (
+            <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
+                  <ClipboardList className="w-5 h-5 text-iaf-warning" />
+                  Assigned Training
+                </CardTitle>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate('/trainee/assignments')}
+                  className="text-iaf-warning hover:text-iaf-warning hover:bg-iaf-warning/10"
+                >
+                  View All <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {traineeAssignments.slice(0, 2).map((assignment) => (
+                  <div
+                    key={assignment.id}
+                    className="p-3 rounded-lg bg-iaf-navy-light/30 hover:bg-iaf-navy-light/50 transition-colors cursor-pointer"
+                    onClick={() => navigate('/trainee/assignments')}
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <div>
+                        <h4 className="text-sm font-medium text-iaf-sky">{assignment.title}</h4>
+                        <p className="text-xs text-iaf-sky/40 mt-0.5">
+                          By {assignment.instructorName} &bull; {assignment.videos.length} videos
+                        </p>
+                      </div>
+                      <StatusBadge status={assignment.status} size="sm" showDot={false} />
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <ProgressBar value={assignment.progress} size="sm" showLabel={false} />
+                      <span className="text-xs text-iaf-sky/50 shrink-0">{assignment.progress}%</span>
+                    </div>
+                    <div className="flex gap-2 mt-2">
+                      {assignment.videos.slice(0, 3).map((video) => (
+                        <div key={video.id} className="flex items-center gap-1 px-2 py-0.5 rounded bg-iaf-navy-light/50">
+                          <Video className="w-3 h-3 text-iaf-cyan" />
+                          <span className="text-[10px] text-iaf-sky/50 truncate max-w-[100px]">{video.title}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
+
           {/* Available Simulations */}
           <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -252,6 +306,14 @@ export default function TraineeDashboardPage() {
               >
                 <BookOpen className="w-4 h-4 text-iaf-success group-hover:text-iaf-success" />
                 Browse Course Catalog
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full justify-start gap-3 border-iaf-navy-light text-iaf-sky hover:bg-iaf-warning/20 hover:border-iaf-warning hover:text-iaf-warning transition-all duration-200 group"
+                onClick={() => navigate('/trainee/assignments')}
+              >
+                <ClipboardList className="w-4 h-4 text-iaf-warning group-hover:text-iaf-warning" />
+                My Assignments
               </Button>
             </CardContent>
           </Card>

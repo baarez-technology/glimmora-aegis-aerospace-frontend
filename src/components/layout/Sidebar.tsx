@@ -11,7 +11,6 @@ import {
   Plane,
   Bot,
   Users,
-  FileText,
   Calendar,
   Target,
   BarChart3,
@@ -22,6 +21,7 @@ import {
   ChevronLeft,
   ChevronRight,
   LogOut,
+  Upload,
 } from 'lucide-react';
 
 interface NavItem {
@@ -39,11 +39,12 @@ const navItems: NavItem[] = [
   { label: 'Digital Twin', href: '/trainee/digital-twin', icon: Cpu, roles: ['trainee'] },
   { label: 'Simulation', href: '/trainee/simulation', icon: Plane, roles: ['trainee'] },
   { label: 'AI Assistant', href: '/trainee/ai-assistant', icon: Bot, roles: ['trainee'] },
-  
+  { label: 'Assignments', href: '/trainee/assignments', icon: ClipboardList, roles: ['trainee'] },
+
   // Instructor Navigation
   { label: 'Dashboard', href: '/instructor/dashboard', icon: LayoutDashboard, roles: ['instructor'] },
   { label: 'Trainees', href: '/instructor/trainees', icon: Users, roles: ['instructor'] },
-  { label: 'Content', href: '/instructor/content', icon: FileText, roles: ['instructor'] },
+  { label: 'Upload & Assign', href: '/instructor/content', icon: Upload, roles: ['instructor'] },
   { label: 'Sessions', href: '/instructor/sessions', icon: Calendar, roles: ['instructor'] },
   { label: 'Scenarios', href: '/instructor/scenarios', icon: Target, roles: ['instructor'] },
   { label: 'Analytics', href: '/instructor/analytics', icon: BarChart3, roles: ['instructor'] },

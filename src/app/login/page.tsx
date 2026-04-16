@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Plane, Shield, Lock, Eye, EyeOff, AlertTriangle } from 'lucide-react';
 
+
 export default function LoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
