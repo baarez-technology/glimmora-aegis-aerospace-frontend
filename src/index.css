@@ -6,35 +6,40 @@
 
 @layer base {
   :root {
-    /* IAF Dark Navy Theme */
-    --background: 230 35% 12%;
-    --foreground: 195 60% 85%;
-    --card: 230 30% 15%;
-    --card-foreground: 195 60% 85%;
-    --popover: 230 30% 15%;
-    --popover-foreground: 195 60% 85%;
-    --primary: 45 80% 52%;
-    --primary-foreground: 230 35% 12%;
-    --secondary: 230 25% 20%;
-    --secondary-foreground: 195 60% 85%;
-    --muted: 230 25% 20%;
-    --muted-foreground: 195 30% 60%;
-    --accent: 195 100% 50%;
-    --accent-foreground: 230 35% 12%;
-    --destructive: 0 84% 60%;
+    /* Air Force Theme - Light Mode */
+    --background: 210 40% 98%;      /* #F9FAFB - Cool White */
+    --foreground: 216 65% 11%;      /* #0A192F - Dark Navy Text */
+    --card: 0 0% 100%;             /* #FFFFFF - White Card */
+    --card-foreground: 216 65% 11%; /* #0A192F */
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 65% 11%;
+    --primary: 220 100% 28%;        /* #00308F - Air Force Blue */
+    --primary-foreground: 0 0% 100%; /* White */
+    --secondary: 214 32% 91%;       /* #E5E7EB - Light Gray */
+    --secondary-foreground: 216 65% 11%;
+    --muted: 214 32% 91%;
+    --muted-foreground: 215 14% 46%;  /* #6B7280 - Steel Gray */
+    --accent: 220 100% 28%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 24 95% 52%;      /* #F97316 - Signal Orange/Error */
     --destructive-foreground: 0 0% 98%;
-    --border: 230 25% 22%;
-    --input: 230 25% 20%;
-    --ring: 45 80% 52%;
+    --border: 214 32% 91%;         /* #E5E7EB - Light Border */
+    --input: 214 32% 91%;
+    --ring: 220 100% 28%;
     --radius: 0.5rem;
-    --sidebar-background: 230 35% 10%;
-    --sidebar-foreground: 195 60% 85%;
-    --sidebar-primary: 45 80% 52%;
-    --sidebar-primary-foreground: 230 35% 12%;
-    --sidebar-accent: 230 25% 18%;
-    --sidebar-accent-foreground: 195 60% 85%;
-    --sidebar-border: 230 25% 20%;
-    --sidebar-ring: 45 80% 52%;
+    --sidebar-background: 216 65% 11%; /* Keep Sidebar dark for professional look */
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 220 100% 28%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 218 41% 19%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 217 19% 27%;
+    --sidebar-ring: 220 100% 28%;
+
+    /* Extra status colors */
+    --success: 142 71% 45%;         /* #22C55E */
+    --warning: 47 95% 53%;         /* #FACC15 */
+    --error: 24 95% 53%;           /* #F97316 */
   }
 }
 
@@ -56,36 +61,36 @@
 }
 
 @layer components {
-  /* IAF Tactical Dashboard Styles */
+  /* Air Force Tactical Dashboard Styles - Light Mode */
   .iaf-panel {
-    @apply bg-iaf-navy/80 backdrop-blur-md border border-iaf-navy-light/50 rounded-lg;
+    @apply bg-white border border-af-gray-light rounded-lg shadow-sm;
   }
   
   .iaf-panel-glow {
-    @apply bg-iaf-navy/90 backdrop-blur-md border border-iaf-gold/30 rounded-lg shadow-lg shadow-iaf-gold/5;
+    @apply bg-white border border-af-blue/20 rounded-lg shadow-md shadow-af-blue/5;
   }
   
   .iaf-button-primary {
-    @apply bg-iaf-gold hover:bg-iaf-gold-light text-iaf-navy-dark font-semibold px-4 py-2 rounded-md transition-all duration-200;
+    @apply bg-af-blue hover:bg-af-midnight text-white font-semibold px-4 py-2 rounded-md transition-all duration-200 shadow-sm;
   }
   
   .iaf-button-secondary {
-    @apply bg-iaf-navy-light hover:bg-iaf-navy text-iaf-sky border border-iaf-navy-light/50 px-4 py-2 rounded-md transition-all duration-200;
+    @apply bg-af-gray-light hover:bg-af-midnight hover:text-white text-af-navy border border-af-gray-light px-4 py-2 rounded-md transition-all duration-200;
   }
   
   .iaf-text-glow {
-    text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+    text-shadow: 0 0 8px rgba(0, 48, 143, 0.15); /* Subtler blue glow for light mode */
   }
   
   .iaf-cyan-glow {
-    text-shadow: 0 0 10px rgba(0, 217, 255, 0.5);
+    text-shadow: 0 0 8px rgba(0, 48, 143, 0.15);
   }
   
   .iaf-grid-pattern {
     background-image: 
-      linear-gradient(rgba(186, 226, 238, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(186, 226, 238, 0.03) 1px, transparent 1px);
-    background-size: 20px 20px;
+      linear-gradient(rgba(0, 48, 143, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 48, 143, 0.03) 1px, transparent 1px);
+    background-size: 30px 30px;
   }
   
   .iaf-radar-pulse {
@@ -105,6 +110,7 @@
   
   .iaf-scan-line {
     animation: scan-line 3s linear infinite;
+    background: linear-gradient(to bottom, transparent, rgba(0, 48, 143, 0.05), transparent);
   }
   
   @keyframes scan-line {
@@ -123,16 +129,16 @@
   }
   
   ::-webkit-scrollbar-track {
-    background: #1D213C;
+    background: #F9FAFB;
   }
   
   ::-webkit-scrollbar-thumb {
-    background: #2A3050;
+    background: #E5E7EB;
     border-radius: 4px;
   }
   
   ::-webkit-scrollbar-thumb:hover {
-    background: #D4AF37;
+    background: #00308F;
   }
 }
 

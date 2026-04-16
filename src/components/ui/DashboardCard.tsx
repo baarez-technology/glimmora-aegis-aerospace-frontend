@@ -26,11 +26,11 @@ export function DashboardCard({
   onClick,
 }: DashboardCardProps) {
   const variantStyles = {
-    default: 'bg-iaf-navy/60 border-iaf-navy-light/30',
-    glow: 'bg-iaf-navy/80 border-iaf-gold/30 shadow-lg shadow-iaf-gold/5',
-    alert: 'bg-iaf-alert/10 border-iaf-alert/30',
-    success: 'bg-iaf-success/10 border-iaf-success/30',
-    warning: 'bg-iaf-warning/10 border-iaf-warning/30',
+    default: 'bg-white border-af-gray-light',
+    glow: 'bg-white border-af-blue/30 shadow-md shadow-af-blue/5',
+    alert: 'bg-af-orange/5 border-af-orange/20',
+    success: 'bg-af-green/5 border-af-green/20',
+    warning: 'bg-af-yellow/5 border-af-yellow/20',
   };
 
   return (
@@ -44,25 +44,25 @@ export function DashboardCard({
       onClick={onClick}
     >
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm font-medium text-iaf-sky/70">
+        <CardTitle className="text-sm font-medium text-af-midnight/70">
           {title}
         </CardTitle>
         {Icon && (
           <div className={cn(
             'p-2 rounded-md',
-            variant === 'glow' && 'bg-iaf-gold/20',
-            variant === 'alert' && 'bg-iaf-alert/20',
-            variant === 'success' && 'bg-iaf-success/20',
-            variant === 'warning' && 'bg-iaf-warning/20',
-            variant === 'default' && 'bg-iaf-navy-light/50'
+            variant === 'glow' && 'bg-af-blue/10',
+            variant === 'alert' && 'bg-af-orange/10',
+            variant === 'success' && 'bg-af-green/10',
+            variant === 'warning' && 'bg-af-yellow/10',
+            variant === 'default' && 'bg-af-gray-light/50'
           )}>
             <Icon className={cn(
               'w-4 h-4',
-              variant === 'glow' && 'text-iaf-gold',
-              variant === 'alert' && 'text-iaf-alert',
-              variant === 'success' && 'text-iaf-success',
-              variant === 'warning' && 'text-iaf-warning',
-              variant === 'default' && 'text-iaf-sky/60'
+              variant === 'glow' && 'text-af-blue',
+              variant === 'alert' && 'text-af-orange',
+              variant === 'success' && 'text-af-green',
+              variant === 'warning' && 'text-af-yellow',
+              variant === 'default' && 'text-af-midnight/60'
             )} />
           </div>
         )}
@@ -71,11 +71,11 @@ export function DashboardCard({
         <div className="flex items-baseline gap-2">
           <span className={cn(
             'text-3xl font-bold',
-            variant === 'glow' && 'text-iaf-gold iaf-text-glow',
-            variant === 'alert' && 'text-iaf-alert',
-            variant === 'success' && 'text-iaf-success',
-            variant === 'warning' && 'text-iaf-warning',
-            variant === 'default' && 'text-iaf-sky'
+            variant === 'glow' && 'text-af-blue iaf-text-glow',
+            variant === 'alert' && 'text-af-orange',
+            variant === 'success' && 'text-af-green',
+            variant === 'warning' && 'text-af-yellow',
+            variant === 'default' && 'text-af-navy'
           )}>
             {value}
           </span>
@@ -89,7 +89,7 @@ export function DashboardCard({
           )}
         </div>
         {subtitle && (
-          <p className="text-xs text-iaf-sky/50 mt-1">{subtitle}</p>
+          <p className="text-xs text-af-midnight/50 mt-1">{subtitle}</p>
         )}
       </CardContent>
     </Card>

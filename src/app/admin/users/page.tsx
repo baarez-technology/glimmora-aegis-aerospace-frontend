@@ -112,7 +112,7 @@ export default function AdminUsersPage() {
         icon={Users}
         actions={
           <Button 
-            className="bg-iaf-gold text-iaf-navy hover:bg-iaf-gold-light shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-all duration-300"
+            className="bg-af-blue text-white hover:bg-af-midnight transition-all duration-300"
             onClick={() => {
               setSelectedUser(null);
               setIsModalOpen(true);
@@ -125,24 +125,24 @@ export default function AdminUsersPage() {
       />
 
       {/* Filters & Search */}
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-iaf-navy/40 p-4 rounded-lg border border-iaf-navy-light/10 backdrop-blur-sm">
+      <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-af-gray-light/40 p-4 rounded-lg border border-af-gray-light">
         <div className="relative w-full md:w-96 group">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-iaf-sky/40 group-focus-within:text-iaf-gold transition-colors" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-af-midnight/40 group-focus-within:text-af-blue transition-colors" />
           <Input
             placeholder="Search by name, email, or rank..."
-            className="pl-10 bg-iaf-navy-dark/60 border-iaf-navy-light/30 text-iaf-sky placeholder:text-iaf-sky/30 focus:border-iaf-gold/50 transition-all"
+            className="pl-10 bg-white border-af-gray-light text-af-navy placeholder:text-af-midnight/30 focus:border-af-blue/50 transition-all"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        
+
         <div className="flex items-center gap-3 w-full md:w-auto">
-          <Filter className="w-4 h-4 text-iaf-sky/40" />
+          <Filter className="w-4 h-4 text-af-midnight/40" />
           <Select value={roleFilter} onValueChange={setRoleFilter}>
-            <SelectTrigger className="w-[180px] bg-iaf-navy-dark/60 border-iaf-navy-light/30 text-iaf-sky">
+            <SelectTrigger className="w-[180px] bg-white border-af-gray-light text-af-navy">
               <SelectValue placeholder="All Roles" />
             </SelectTrigger>
-            <SelectContent className="bg-iaf-navy-dark border-iaf-navy-light/30 text-iaf-sky">
+            <SelectContent className="bg-white border-af-gray-light text-af-navy">
               <SelectItem value="all">All Personnel</SelectItem>
               <SelectItem value="admin">Administrator</SelectItem>
               <SelectItem value="instructor">Instructor</SelectItem>
@@ -152,12 +152,12 @@ export default function AdminUsersPage() {
         </div>
       </div>
 
-      <Card className="bg-iaf-navy/60 border-iaf-navy-light/30 backdrop-blur-md overflow-hidden">
+      <Card className="bg-white border-af-gray-light overflow-hidden">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-iaf-navy-light/10 text-iaf-sky/60 text-xs uppercase tracking-widest font-bold">
+                <tr className="bg-af-gray-light/50 text-af-midnight/60 text-xs uppercase tracking-widest font-bold">
                   <th className="py-4 px-6">Personnel Info</th>
                   <th className="py-4 px-6">Service Record</th>
                   <th className="py-4 px-6">Authorized Role</th>
@@ -165,37 +165,37 @@ export default function AdminUsersPage() {
                   <th className="py-4 px-6 text-right">Operations</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-iaf-navy-light/10">
+              <tbody className="divide-y divide-af-gray-light">
                 {isLoading ? (
                   Array.from({ length: 5 }).map((_, i) => (
                     <tr key={i} className="animate-pulse">
-                      <td colSpan={5} className="py-8 px-6 text-center text-iaf-sky/30 font-mono tracking-tighter italic">
+                      <td colSpan={5} className="py-8 px-6 text-center text-af-midnight/30 font-mono tracking-tighter italic">
                         UPDATING ENCRYPTED PERSONNEL RECORDS...
                       </td>
                     </tr>
                   ))
                 ) : filteredUsers.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-12 px-6 text-center text-iaf-sky/40 italic">
+                    <td colSpan={5} className="py-12 px-6 text-center text-af-midnight/40 italic">
                       No personnel matching current search criteria.
                     </td>
                   </tr>
                 ) : (
                   filteredUsers.map((user) => (
-                    <tr key={user.id} className="hover:bg-iaf-gold/5 transition-all group relative border-l-2 border-transparent hover:border-iaf-gold">
+                    <tr key={user.id} className="hover:bg-af-blue/5 transition-all group relative border-l-2 border-transparent hover:border-af-blue">
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-4">
                           <div className="relative">
                             <img
                               src={user.avatar}
                               alt={user.name}
-                              className="w-12 h-12 rounded-full bg-iaf-navy-light border-2 border-iaf-gold/20 shadow-lg group-hover:border-iaf-gold/50 transition-colors"
+                              className="w-12 h-12 rounded-full bg-af-gray-light border-2 border-af-blue/20 shadow-lg group-hover:border-af-blue/50 transition-colors"
                             />
-                            <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-iaf-success border-2 border-iaf-navy shadow-sm" title="Synchronized" />
+                            <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-af-green border-2 border-white shadow-sm" title="Synchronized" />
                           </div>
                           <div>
-                            <p className="text-sm font-bold text-iaf-sky group-hover:text-iaf-gold transition-colors">{user.name}</p>
-                            <p className="text-xs text-iaf-sky/40 flex items-center gap-1 font-mono">
+                            <p className="text-sm font-bold text-af-navy group-hover:text-af-blue transition-colors">{user.name}</p>
+                            <p className="text-xs text-af-midnight/50 flex items-center gap-1 font-mono">
                               <Mail className="w-3 h-3" />
                               {user.email}
                             </p>
@@ -203,8 +203,8 @@ export default function AdminUsersPage() {
                         </div>
                       </td>
                       <td className="py-4 px-6">
-                        <p className="text-sm text-iaf-sky font-medium">{user.rank || 'N/A'}</p>
-                        <p className="text-[10px] text-iaf-sky/50 uppercase tracking-widest">{user.squadron || 'UNASSIGNED'}</p>
+                        <p className="text-sm text-af-navy font-medium">{user.rank || 'N/A'}</p>
+                        <p className="text-[10px] text-af-midnight/50 uppercase tracking-widest">{user.squadron || 'UNASSIGNED'}</p>
                       </td>
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-2">
@@ -223,8 +223,8 @@ export default function AdminUsersPage() {
                         </div>
                       </td>
                       <td className="py-4 px-6">
-                        <p className="text-xs text-iaf-sky/60 flex items-center gap-2 font-mono">
-                          <Clock className="w-3 h-3 text-iaf-gold/40" />
+                        <p className="text-xs text-af-midnight/60 flex items-center gap-2 font-mono">
+                          <Clock className="w-3 h-3 text-af-midnight/40" />
                           {formatRelativeTime(user.lastActive)}
                         </p>
                       </td>
@@ -233,7 +233,7 @@ export default function AdminUsersPage() {
                           <Button 
                             variant="ghost" 
                             size="sm" 
-                            className="h-8 w-8 p-0 text-iaf-sky/40 hover:text-iaf-cyan hover:bg-iaf-cyan/10"
+                            className="h-8 w-8 p-0 text-af-midnight/40 hover:text-af-blue hover:bg-af-blue/10"
                             onClick={() => {
                               setSelectedUser(user);
                               setIsModalOpen(true);
@@ -244,7 +244,7 @@ export default function AdminUsersPage() {
                           <Button 
                             variant="ghost" 
                             size="sm" 
-                            className="h-8 w-8 p-0 text-iaf-sky/40 hover:text-iaf-alert hover:bg-iaf-alert/10"
+                            className="h-8 w-8 p-0 text-af-midnight/40 hover:text-af-orange hover:bg-af-orange/10"
                             onClick={() => {
                               setSelectedUser(user);
                               setIsDeleteModalOpen(true);

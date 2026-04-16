@@ -33,11 +33,11 @@ export default function AdminAuditLogsPage() {
         icon={ClipboardList}
         actions={
           <div className="flex gap-3">
-            <Button variant="outline" className="border-iaf-navy-light/40 text-iaf-sky hover:bg-iaf-navy-light/20">
-              <Filter className="w-4 h-4 mr-2 text-iaf-gold" />
+            <Button variant="outline" className="border-af-gray-light text-af-navy hover:bg-af-gray-light/50">
+              <Filter className="w-4 h-4 mr-2 text-af-blue" />
               Filter Intelligence
             </Button>
-            <Button className="bg-iaf-sky/10 text-iaf-sky border border-iaf-sky/30 hover:bg-iaf-sky/20">
+            <Button className="bg-af-blue text-white hover:bg-af-midnight border border-af-blue">
               <Download className="w-4 h-4 mr-2" />
                Export Logs
             </Button>
@@ -45,16 +45,16 @@ export default function AdminAuditLogsPage() {
         }
       />
 
-      <Card className="bg-iaf-navy-dark/90 border-iaf-navy-light/20 backdrop-blur-md shadow-2xl">
-        <CardHeader className="flex flex-row items-center border-b border-iaf-navy-light/10 pb-4">
+      <Card className="bg-white border-af-gray-light shadow-md">
+        <CardHeader className="flex flex-row items-center border-b border-af-gray-light pb-4">
             <div className="flex items-center gap-2">
-                <Terminal className="w-5 h-5 text-iaf-gold" />
-                <CardTitle className="text-sm font-mono text-iaf-gold uppercase tracking-tighter">System Terminal Output</CardTitle>
+                <Terminal className="w-5 h-5 text-af-blue" />
+                <CardTitle className="text-sm font-mono text-af-blue uppercase tracking-tighter">System Terminal Output</CardTitle>
             </div>
             <div className="ml-auto flex items-center gap-3">
-                <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-iaf-success/10 border border-iaf-success/30">
-                  <div className="w-1.5 h-1.5 rounded-full bg-iaf-success animate-pulse" />
-                  <span className="text-[10px] text-iaf-success font-mono uppercase font-bold tracking-widest">Live Monitoring Active</span>
+                <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-af-green/10 border border-af-green/30">
+                  <div className="w-1.5 h-1.5 rounded-full bg-af-green animate-pulse" />
+                  <span className="text-[10px] text-af-green font-mono uppercase font-bold tracking-widest">Live Monitoring Active</span>
                 </div>
             </div>
         </CardHeader>
@@ -62,59 +62,59 @@ export default function AdminAuditLogsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse font-mono text-xs">
               <thead>
-                <tr className="bg-iaf-navy-light/5 text-iaf-sky/40 border-b border-iaf-navy-light/10">
+                <tr className="bg-af-gray-light/30 text-af-navy/70 border-b border-af-gray-light">
                   <th className="py-4 px-6 font-bold uppercase tracking-widest">Protocol Index</th>
-                  <th className="py-4 px-6 font-bold uppercase tracking-widest text-iaf-gold">Time Sequence</th>
+                  <th className="py-4 px-6 font-bold uppercase tracking-widest text-af-blue">Time Sequence</th>
                   <th className="py-4 px-6 font-bold uppercase tracking-widest">Authorized Personnel</th>
                   <th className="py-4 px-6 font-bold uppercase tracking-widest">Security Module</th>
                   <th className="py-4 px-6 font-bold uppercase tracking-widest">Operation Detail</th>
                   <th className="py-4 px-2 font-bold uppercase tracking-widest">Uplink IP</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-iaf-navy-light/5">
+              <tbody className="divide-y divide-af-gray-light/50">
                 {isLoading ? (
                   Array.from({ length: 10 }).map((_, i) => (
-                    <tr key={i} className="animate-pulse opacity-20">
-                      <td colSpan={6} className="py-8 px-6 text-center text-iaf-sky">
+                    <tr key={i} className="animate-pulse text-af-navy/50">
+                      <td colSpan={6} className="py-8 px-6 text-center text-af-navy/70">
                          DECRYPTING DATA PACKET {i+1}...
                       </td>
                     </tr>
                   ))
                 ) : (
                   logs.map((log) => (
-                    <tr key={log.id} className="hover:bg-iaf-gold/5 transition-all group border-l-2 border-transparent hover:border-iaf-gold">
+                    <tr key={log.id} className="hover:bg-af-blue/5 transition-all group border-l-2 border-transparent hover:border-af-blue">
                       <td className="py-4 px-6">
-                        <span className="text-iaf-sky/30">LOG-SEQ-</span>
-                        <span className="text-iaf-sky font-bold font-mono tracking-tighter">{log.id.substring(0, 8)}</span>
+                        <span className="text-af-navy/40">LOG-SEQ-</span>
+                        <span className="text-af-navy font-bold font-mono tracking-tighter">{log.id.substring(0, 8)}</span>
                       </td>
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-2">
-                            <Clock className="w-3.5 h-3.5 text-iaf-gold opacity-50" />
-                            <span className="text-iaf-gold">{formatRelativeTime(log.timestamp)}</span>
+                            <Clock className="w-3.5 h-3.5 text-af-blue opacity-50" />
+                            <span className="text-af-blue">{formatRelativeTime(log.timestamp)}</span>
                         </div>
                       </td>
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-2">
-                           <div className="w-6 h-6 rounded bg-iaf-navy-light flex items-center justify-center p-1 border border-iaf-navy-light/30">
-                              <User className="w-3 h-3 text-iaf-cyan" />
+                           <div className="w-6 h-6 rounded bg-af-gray-light flex items-center justify-center p-1 border border-af-gray-light/50">
+                              <User className="w-3 h-3 text-af-blue" />
                            </div>
-                           <span className="text-iaf-sky/80 uppercase font-bold tracking-tight">{log.userName}</span>
+                           <span className="text-af-navy/80 uppercase font-bold tracking-tight">{log.userName}</span>
                         </div>
                       </td>
                       <td className="py-4 px-6">
                          <div className="flex items-center gap-2">
-                            {log.module === 'Admin' ? <Shield className="w-3.5 h-3.5 text-iaf-gold" /> : <Database className="w-3.5 h-3.5 text-iaf-navy-light" />}
+                            {log.module === 'Admin' ? <Shield className="w-3.5 h-3.5 text-af-blue" /> : <Database className="w-3.5 h-3.5 text-af-navy/60" />}
                             <span className={`px-2 py-0.5 rounded border text-[10px] uppercase font-bold tracking-widest ${
-                                log.module === 'Admin' ? 'bg-iaf-gold/5 border-iaf-gold/20 text-iaf-gold' : 'bg-iaf-navy-light/20 border-iaf-navy-light/30 text-iaf-sky/60'
+                                log.module === 'Admin' ? 'bg-af-blue/10 border-af-blue/20 text-af-blue' : 'bg-af-gray-light/50 border-af-gray-light text-af-navy/60'
                             }`}>{log.module}</span>
                          </div>
                       </td>
                       <td className="py-4 px-6">
-                        <p className="text-iaf-sky group-hover:text-iaf-gold transition-colors">{log.action}</p>
-                        <p className="text-iaf-sky/30 text-[10px] mt-1 font-mono italic">{log.details}</p>
+                        <p className="text-af-navy group-hover:text-af-blue transition-colors">{log.action}</p>
+                        <p className="text-af-navy/50 text-[10px] mt-1 font-mono italic">{log.details}</p>
                       </td>
                       <td className="py-4 px-2">
-                         <span className="text-iaf-sky/40 font-mono italic select-all cursor-copy">{log.ipAddress}</span>
+                         <span className="text-af-navy/40 font-mono italic select-all cursor-copy">{log.ipAddress}</span>
                       </td>
                     </tr>
                   ))

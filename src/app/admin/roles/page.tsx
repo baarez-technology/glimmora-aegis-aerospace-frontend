@@ -159,7 +159,7 @@ export default function AdminRolesPage() {
         icon={Shield}
         actions={
           <Button 
-            className="bg-iaf-cyan text-iaf-navy hover:bg-iaf-cyan-light shadow-[0_0_15px_rgba(34,211,238,0.2)]"
+            className="bg-af-blue text-white hover:bg-af-midnight"
             onClick={() => handleOpenModal()}
           >
             <Plus className="w-4 h-4 mr-2" />
@@ -171,16 +171,16 @@ export default function AdminRolesPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {isLoading ? (
           Array.from({ length: 3 }).map((_, i) => (
-            <Card key={i} className="bg-iaf-navy/60 border-iaf-navy-light/30 animate-pulse h-64" />
+            <Card key={i} className="bg-white border-af-gray-light animate-pulse h-64" />
           ))
         ) : (
           roles.map((role) => (
-            <Card key={role.id} className="bg-iaf-navy/60 border-iaf-navy-light/30 hover:shadow-lg hover:shadow-iaf-cyan/10 transition-all duration-300 group overflow-hidden relative">
+            <Card key={role.id} className="bg-white border-af-gray-light hover:shadow-lg hover:shadow-af-blue/10 transition-all duration-300 group overflow-hidden relative">
               <div className="absolute top-0 right-0 p-4 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-10">
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="h-8 w-8 p-0 text-iaf-sky hover:text-iaf-cyan hover:bg-iaf-cyan/10 backdrop-blur-sm"
+                  className="h-8 w-8 p-0 text-af-midnight/60 hover:text-af-blue hover:bg-af-blue/10"
                   onClick={() => handleOpenModal(role)}
                 >
                   <Edit2 className="w-4 h-4" />
@@ -188,7 +188,7 @@ export default function AdminRolesPage() {
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="h-8 w-8 p-0 text-iaf-sky hover:text-iaf-alert hover:bg-iaf-alert/10 backdrop-blur-sm"
+                  className="h-8 w-8 p-0 text-af-midnight/60 hover:text-af-orange hover:bg-af-orange/10"
                   onClick={() => {
                     setSelectedRole(role);
                     setIsDeleteModalOpen(true);
@@ -207,9 +207,9 @@ export default function AdminRolesPage() {
                   <Shield className="w-7 h-7" />
                 </div>
                 <div>
-                  <CardTitle className="text-xl text-iaf-sky font-bold tracking-tight">{role.name}</CardTitle>
-                  <p className="text-xs text-iaf-sky/40 flex items-center gap-1.5 mt-1 font-mono uppercase tracking-widest">
-                    <Users className="w-3 h-3 text-iaf-gold" />
+                  <CardTitle className="text-xl text-af-navy font-bold tracking-tight">{role.name}</CardTitle>
+                  <p className="text-xs text-af-midnight/50 flex items-center gap-1.5 mt-1 font-mono uppercase tracking-widest">
+                    <Users className="w-3 h-3 text-af-blue" />
                     {role.userCount} Assigned
                   </p>
                 </div>
@@ -218,14 +218,14 @@ export default function AdminRolesPage() {
               <CardContent className="pt-4">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-iaf-sky/30">Privilege Matrix</p>
-                    <span className="text-[10px] bg-iaf-navy-light/40 border border-iaf-navy-light/20 px-1.5 py-0.5 rounded text-iaf-sky/60">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-af-midnight/40">Privilege Matrix</p>
+                    <span className="text-[10px] bg-af-gray-light border border-af-gray-light px-1.5 py-0.5 rounded text-af-midnight/60">
                       {role.permissions.length} Enabled
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-iaf-navy-light">
                     {role.permissions.map((perm: any) => (
-                      <span key={perm.id} className="text-[9px] px-2 py-0.5 rounded-full bg-iaf-sky/5 text-iaf-sky/80 border border-iaf-sky/10 backdrop-blur-sm hover:border-iaf-gold/40 transition-colors">
+                      <span key={perm.id} className="text-[9px] px-2 py-0.5 rounded-full bg-af-gray-light text-af-midnight/70 border border-af-gray-body/30 hover:border-af-blue/40 transition-colors">
                         {perm.name}
                       </span>
                     ))}
@@ -233,7 +233,7 @@ export default function AdminRolesPage() {
                 </div>
               </CardContent>
               
-              <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-transparent via-iaf-cyan/20 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-transparent via-af-blue/20 to-transparent" />
             </Card>
           ))
         )}
