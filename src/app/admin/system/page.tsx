@@ -50,13 +50,13 @@ export default function AdminSystemPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {isLoading ? (
           Array.from({ length: 6 }).map((_, i) => (
-             <Card key={i} className="bg-white border-af-gray-light animate-pulse">
+             <Card key={i} className="bg-af-navy border-af-navy/20 animate-pulse">
                 <CardContent className="h-40" />
              </Card>
           ))
         ) : (
           services.map((service) => (
-             <Card key={service.service} className="bg-white border-af-gray-light hover:border-af-blue/50 transition-colors">
+             <Card key={service.service} className="bg-af-navy border-af-navy/20 hover:border-af-blue/50 transition-colors">
                 <CardHeader className="flex flex-row items-center justify-between">
                    <div className="flex items-center gap-3">
                       <div className={`p-2 rounded-lg ${
@@ -67,15 +67,15 @@ export default function AdminSystemPage() {
                          <Server className="w-5 h-5" />
                       </div>
                       <div>
-                         <CardTitle className="text-sm font-bold text-af-navy">{service.service}</CardTitle>
-                         <p className="text-xs text-af-midnight/50 mt-1 uppercase tracking-tighter">Uptime: {service.uptime}</p>
+                         <CardTitle className="text-sm font-bold text-white">{service.service}</CardTitle>
+                         <p className="text-xs text-slate-400 mt-1 uppercase tracking-tighter">Uptime: {service.uptime}</p>
                       </div>
                    </div>
                     <div className="flex gap-1">
                       <Button 
                         variant="ghost" 
                         size="sm" 
-                        className={`h-7 w-7 p-0 ${service.status === 'operational' ? 'text-af-green' : 'text-af-midnight/30'}`}
+                        className={`h-7 w-7 p-0 ${service.status === 'operational' ? 'text-af-green' : 'text-slate-500'}`}
                         onClick={() => handleStatusChange(service.service, 'operational')}
                       >
                          <CheckCircle className="w-4 h-4" />
@@ -83,7 +83,7 @@ export default function AdminSystemPage() {
                       <Button 
                         variant="ghost" 
                         size="sm" 
-                        className={`h-7 w-7 p-0 ${service.status === 'degraded' ? 'text-af-yellow' : 'text-af-midnight/30'}`}
+                        className={`h-7 w-7 p-0 ${service.status === 'degraded' ? 'text-af-yellow' : 'text-slate-500'}`}
                          onClick={() => handleStatusChange(service.service, 'degraded')}
                       >
                          <AlertTriangle className="w-4 h-4" />
@@ -91,7 +91,7 @@ export default function AdminSystemPage() {
                       <Button 
                         variant="ghost" 
                         size="sm" 
-                        className={`h-7 w-7 p-0 ${service.status === 'down' ? 'text-af-orange' : 'text-af-midnight/30'}`}
+                        className={`h-7 w-7 p-0 ${service.status === 'down' ? 'text-af-orange' : 'text-slate-500'}`}
                          onClick={() => handleStatusChange(service.service, 'down')}
                       >
                          <XCircle className="w-4 h-4" />
@@ -99,8 +99,8 @@ export default function AdminSystemPage() {
                    </div>
                 </CardHeader>
                 <CardContent>
-                    <div className="flex items-center justify-between bg-af-gray-light/40 py-3 px-4 rounded-lg border border-af-gray-light">
-                        <span className="text-xs text-af-midnight/40 font-mono">SIGNAL STRENGTH</span>
+                    <div className="flex items-center justify-between bg-af-midnight/30 py-3 px-4 rounded-lg border border-af-navy/20">
+                        <span className="text-xs text-slate-500 font-mono">SIGNAL STRENGTH</span>
                         <div className="flex gap-1">
                           {Array.from({ length: 5 }).map((_, i) => (
                             <div key={i} className={`w-1 h-3 rounded-full ${i < 4 ? 'bg-af-blue' : 'bg-af-blue/20'}`} />
@@ -114,49 +114,49 @@ export default function AdminSystemPage() {
       </div>
 
        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4">
-          <Card className="bg-white border-af-gray-light">
+          <Card className="bg-af-navy border-af-navy/20">
             <CardHeader className="flex flex-row items-center gap-2">
                 <Cpu className="w-5 h-5 text-af-blue" />
-                <CardTitle className="text-lg text-af-navy uppercase tracking-widest font-mono">Hardware Load</CardTitle>
+                <CardTitle className="text-lg text-white uppercase tracking-widest font-mono">Hardware Load</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
                 <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs text-af-navy uppercase font-mono tracking-tighter">
+                    <div className="flex items-center justify-between text-xs text-white uppercase font-mono tracking-tighter">
                         <span>CPU Core Optimization</span>
                         <span className="text-af-blue font-bold">42.8%</span>
                     </div>
-                    <div className="h-1.5 bg-af-gray-light rounded-full overflow-hidden border border-af-gray-body/30">
+                    <div className="h-1.5 bg-af-midnight/40 rounded-full overflow-hidden border border-af-midnight/30">
                         <div className="h-full bg-af-blue" style={{ width: '42.8%' }} />
                     </div>
                 </div>
                 <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs text-af-navy uppercase font-mono tracking-tighter">
+                    <div className="flex items-center justify-between text-xs text-white uppercase font-mono tracking-tighter">
                         <span>RAM Memory Allocation</span>
-                        <span className="text-af-midnight font-bold">68.2%</span>
+                        <span className="text-slate-300 font-bold">68.2%</span>
                     </div>
-                    <div className="h-1.5 bg-af-gray-light rounded-full overflow-hidden border border-af-gray-body/30">
+                    <div className="h-1.5 bg-af-midnight/40 rounded-full overflow-hidden border border-af-midnight/30">
                         <div className="h-full bg-af-midnight" style={{ width: '68.2%' }} />
                     </div>
                 </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-white border-af-gray-light">
+          <Card className="bg-af-navy border-af-navy/20">
             <CardHeader className="flex flex-row items-center gap-2">
                 <Database className="w-5 h-5 text-af-green" />
-                <CardTitle className="text-lg text-af-navy uppercase tracking-widest font-mono">Infrastructure Hub</CardTitle>
+                <CardTitle className="text-lg text-white uppercase tracking-widest font-mono">Infrastructure Hub</CardTitle>
             </CardHeader>
              <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
-                    <div className="p-4 rounded-lg bg-af-gray-light/40 border border-af-gray-light flex flex-col items-center justify-center gap-2 text-center">
-                        <HardDrive className="w-6 h-6 text-af-midnight/60" />
-                        <p className="text-[10px] text-af-midnight/40 uppercase tracking-widest">Storage Status</p>
-                        <p className="text-sm font-bold text-af-navy">8.2 TB / 12 TB</p>
+                    <div className="p-4 rounded-lg bg-af-midnight/30 border border-af-midnight/30 flex flex-col items-center justify-center gap-2 text-center">
+                        <HardDrive className="w-6 h-6 text-slate-400" />
+                        <p className="text-[10px] text-slate-500 uppercase tracking-widest">Storage Status</p>
+                        <p className="text-sm font-bold text-white">8.2 TB / 12 TB</p>
                     </div>
-                     <div className="p-4 rounded-lg bg-af-gray-light/40 border border-af-gray-light flex flex-col items-center justify-center gap-2 text-center">
+                     <div className="p-4 rounded-lg bg-af-midnight/30 border border-af-midnight/30 flex flex-col items-center justify-center gap-2 text-center">
                         <Activity className="w-6 h-6 text-af-green" />
-                        <p className="text-[10px] text-af-midnight/40 uppercase tracking-widest">Network Latency</p>
-                        <p className="text-sm font-bold text-af-navy">12ms (HQ Link)</p>
+                        <p className="text-[10px] text-slate-500 uppercase tracking-widest">Network Latency</p>
+                        <p className="text-sm font-bold text-white">12ms (HQ Link)</p>
                     </div>
                 </div>
              </CardContent>

@@ -38,7 +38,7 @@ export default function AdminSecurityPage() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-af-navy">
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-white">
         <RefreshCw className="w-12 h-12 animate-spin text-af-blue mb-4" />
         <p className="text-lg font-medium tracking-wide">Secure Link Establishing...</p>
       </div>
@@ -65,18 +65,18 @@ export default function AdminSecurityPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Authentication Settings */}
-        <Card className="bg-white border-af-gray-light">
+        <Card className="bg-af-navy border-af-navy/20">
           <CardHeader className="flex flex-row items-center gap-3">
             <ShieldCheck className="w-6 h-6 text-af-green" />
-            <CardTitle className="text-lg text-af-navy">Authentication Protocol</CardTitle>
+            <CardTitle className="text-lg text-white">Authentication Protocol</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="p-4 rounded-lg bg-af-gray-light/40 flex items-center justify-between border border-af-gray-light">
+            <div className="p-4 rounded-lg bg-af-midnight/30 flex items-center justify-between border border-af-navy/20">
               <div className="flex items-center gap-3">
                 <Fingerprint className="w-5 h-5 text-af-blue" />
                 <div>
-                  <p className="text-sm font-medium text-af-navy font-mono uppercase tracking-wider">Multi-Factor Authentication</p>
-                  <p className="text-xs text-af-midnight/50 mt-1">Requires biometric or hardware-based token</p>
+                  <p className="text-sm font-medium text-white font-mono uppercase tracking-wider">Multi-Factor Authentication</p>
+                  <p className="text-xs text-slate-400 mt-1">Requires biometric or hardware-based token</p>
                 </div>
               </div>
               <Button
@@ -90,25 +90,25 @@ export default function AdminSecurityPage() {
             </div>
 
             <div className="space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-widest text-af-midnight/50 border-b border-af-gray-light pb-2">Password Policy Override</p>
+              <p className="text-xs font-semibold uppercase tracking-widest text-slate-400 border-b border-af-midnight/30 pb-2">Password Policy Override</p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-xs text-af-midnight/60 font-medium uppercase">Min. Length (chars)</label>
+                  <label className="text-xs text-slate-400 font-medium uppercase">Min. Length (chars)</label>
                   <input
                     type="number"
                     value={settings?.passwordPolicy?.minLength}
                     onChange={(e) => setSettings({ ...settings, passwordPolicy: { ...settings.passwordPolicy, minLength: Number(e.target.value) } })}
-                    className="w-full bg-white border border-af-gray-light rounded px-3 py-2 text-af-navy focus:outline-none focus:ring-1 focus:ring-af-blue/50"
+                    className="w-full bg-af-midnight/30 border border-af-midnight/40 rounded px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-af-blue/50"
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs text-af-midnight/60 font-medium uppercase">History Limit (past pws)</label>
+                  <label className="text-xs text-slate-400 font-medium uppercase">History Limit (past pws)</label>
                   <input
                     type="number"
                     value={settings?.passwordPolicy?.passwordHistory}
                     onChange={(e) => setSettings({ ...settings, passwordPolicy: { ...settings.passwordPolicy, passwordHistory: Number(e.target.value) } })}
-                    className="w-full bg-white border border-af-gray-light rounded px-3 py-2 text-af-navy focus:outline-none focus:ring-1 focus:ring-af-blue/50"
+                    className="w-full bg-af-midnight/30 border border-af-midnight/40 rounded px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-af-blue/50"
                   />
                 </div>
               </div>
@@ -117,40 +117,40 @@ export default function AdminSecurityPage() {
         </Card>
 
         {/* Global Security Status */}
-        <Card className="bg-white border-af-gray-light">
+        <Card className="bg-af-navy border-af-navy/20">
           <CardHeader className="flex flex-row items-center gap-3">
              <ShieldAlert className="w-6 h-6 text-af-blue" />
-            <CardTitle className="text-lg text-af-navy">System Perimeter Status</CardTitle>
+            <CardTitle className="text-lg text-white">System Perimeter Status</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="flex items-center gap-4 bg-af-blue/10 border border-af-blue/20 p-4 rounded-lg">
                 <ShieldCheck className="w-10 h-10 text-af-blue animate-pulse mb-1" />
                 <div>
                    <h3 className="text-af-blue font-bold uppercase tracking-tighter">Encrypted Link Established</h3>
-                   <p className="text-xs text-af-midnight/60 mt-0.5">AES-256-GCM Hardware Encryption Active</p>
+                   <p className="text-xs text-slate-400 mt-0.5">AES-256-GCM Hardware Encryption Active</p>
                 </div>
             </div>
 
             <div className="space-y-4 pt-4">
                <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-af-navy uppercase font-mono">Session Expiry (Min)</p>
-                    <p className="text-xs text-af-midnight/50 mt-1">Automatic logout after inactivity</p>
+                    <p className="text-sm font-medium text-white uppercase font-mono">Session Expiry (Min)</p>
+                    <p className="text-xs text-slate-400 mt-1">Automatic logout after inactivity</p>
                   </div>
                   <input
                     type="number"
                     value={settings?.sessionTimeout}
                     onChange={(e) => setSettings({ ...settings, sessionTimeout: Number(e.target.value) })}
-                    className="w-24 bg-white border border-af-gray-light rounded px-3 py-2 text-af-navy text-center focus:outline-none focus:ring-1 focus:ring-af-blue/50"
+                    className="w-24 bg-af-midnight/30 border border-af-midnight/40 rounded px-3 py-2 text-white text-center focus:outline-none focus:ring-1 focus:ring-af-blue/50"
                   />
                </div>
 
-                <div className="flex items-center justify-between p-4 rounded-lg bg-af-gray-light/40 border border-af-gray-light">
+                <div className="flex items-center justify-between p-4 rounded-lg bg-af-midnight/30 border border-af-navy/20">
                   <div className="flex items-center gap-3">
                     <Key className="w-5 h-5 text-af-yellow" />
-                     <p className="text-sm font-medium text-af-navy uppercase font-mono">Last Protocol Update</p>
+                     <p className="text-sm font-medium text-white uppercase font-mono">Last Protocol Update</p>
                   </div>
-                  <span className="text-xs text-af-midnight/60 font-mono italic">{new Date(settings?.lastUpdated).toLocaleString()}</span>
+                  <span className="text-xs text-slate-400 font-mono italic">{new Date(settings?.lastUpdated).toLocaleString()}</span>
                </div>
             </div>
           </CardContent>

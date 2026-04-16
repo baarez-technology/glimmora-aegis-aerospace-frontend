@@ -26,11 +26,11 @@ export function DashboardCard({
   onClick,
 }: DashboardCardProps) {
   const variantStyles = {
-    default: 'bg-white border-af-gray-light',
-    glow: 'bg-white border-af-blue/30 shadow-md shadow-af-blue/5',
-    alert: 'bg-af-orange/5 border-af-orange/20',
-    success: 'bg-af-green/5 border-af-green/20',
-    warning: 'bg-af-yellow/5 border-af-yellow/20',
+    default: 'bg-af-navy border-af-navy/20',
+    glow: 'bg-af-navy border-af-blue/30 shadow-md shadow-af-blue/10',
+    alert: 'bg-af-navy border-af-orange/30',
+    success: 'bg-af-navy border-af-green/30',
+    warning: 'bg-af-navy border-af-yellow/30',
   };
 
   return (
@@ -44,17 +44,17 @@ export function DashboardCard({
       onClick={onClick}
     >
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm font-medium text-af-midnight/70">
+        <CardTitle className="text-sm font-medium text-slate-400">
           {title}
         </CardTitle>
         {Icon && (
           <div className={cn(
             'p-2 rounded-md',
-            variant === 'glow' && 'bg-af-blue/10',
-            variant === 'alert' && 'bg-af-orange/10',
-            variant === 'success' && 'bg-af-green/10',
-            variant === 'warning' && 'bg-af-yellow/10',
-            variant === 'default' && 'bg-af-gray-light/50'
+            variant === 'glow' && 'bg-af-blue/15',
+            variant === 'alert' && 'bg-af-orange/15',
+            variant === 'success' && 'bg-af-green/15',
+            variant === 'warning' && 'bg-af-yellow/15',
+            variant === 'default' && 'bg-af-midnight/50'
           )}>
             <Icon className={cn(
               'w-4 h-4',
@@ -62,7 +62,7 @@ export function DashboardCard({
               variant === 'alert' && 'text-af-orange',
               variant === 'success' && 'text-af-green',
               variant === 'warning' && 'text-af-yellow',
-              variant === 'default' && 'text-af-midnight/60'
+              variant === 'default' && 'text-slate-300'
             )} />
           </div>
         )}
@@ -75,7 +75,7 @@ export function DashboardCard({
             variant === 'alert' && 'text-af-orange',
             variant === 'success' && 'text-af-green',
             variant === 'warning' && 'text-af-yellow',
-            variant === 'default' && 'text-af-navy'
+            variant === 'default' && 'text-white'
           )}>
             {value}
           </span>
@@ -89,7 +89,7 @@ export function DashboardCard({
           )}
         </div>
         {subtitle && (
-          <p className="text-xs text-af-midnight/50 mt-1">{subtitle}</p>
+          <p className="text-xs text-slate-400 mt-1">{subtitle}</p>
         )}
       </CardContent>
     </Card>

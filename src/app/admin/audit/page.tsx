@@ -33,7 +33,7 @@ export default function AdminAuditLogsPage() {
         icon={ClipboardList}
         actions={
           <div className="flex gap-3">
-            <Button variant="outline" className="border-af-gray-light text-af-navy hover:bg-af-gray-light/50">
+            <Button variant="outline" className="border-af-midnight/30 text-white hover:bg-af-midnight/40">
               <Filter className="w-4 h-4 mr-2 text-af-blue" />
               Filter Intelligence
             </Button>
@@ -45,8 +45,8 @@ export default function AdminAuditLogsPage() {
         }
       />
 
-      <Card className="bg-white border-af-gray-light shadow-md">
-        <CardHeader className="flex flex-row items-center border-b border-af-gray-light pb-4">
+      <Card className="bg-af-navy border-af-navy/20 shadow-md">
+        <CardHeader className="flex flex-row items-center border-b border-af-midnight/30 pb-4">
             <div className="flex items-center gap-2">
                 <Terminal className="w-5 h-5 text-af-blue" />
                 <CardTitle className="text-sm font-mono text-af-blue uppercase tracking-tighter">System Terminal Output</CardTitle>
@@ -62,7 +62,7 @@ export default function AdminAuditLogsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse font-mono text-xs">
               <thead>
-                <tr className="bg-af-gray-light/30 text-af-navy/70 border-b border-af-gray-light">
+                <tr className="bg-af-midnight/20 text-af-navy/70 border-b border-af-midnight/30">
                   <th className="py-4 px-6 font-bold uppercase tracking-widest">Protocol Index</th>
                   <th className="py-4 px-6 font-bold uppercase tracking-widest text-af-blue">Time Sequence</th>
                   <th className="py-4 px-6 font-bold uppercase tracking-widest">Authorized Personnel</th>
@@ -71,7 +71,7 @@ export default function AdminAuditLogsPage() {
                   <th className="py-4 px-2 font-bold uppercase tracking-widest">Uplink IP</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-af-gray-light/50">
+              <tbody className="divide-y divide-af-midnight/20/50">
                 {isLoading ? (
                   Array.from({ length: 10 }).map((_, i) => (
                     <tr key={i} className="animate-pulse text-af-navy/50">
@@ -85,7 +85,7 @@ export default function AdminAuditLogsPage() {
                     <tr key={log.id} className="hover:bg-af-blue/5 transition-all group border-l-2 border-transparent hover:border-af-blue">
                       <td className="py-4 px-6">
                         <span className="text-af-navy/40">LOG-SEQ-</span>
-                        <span className="text-af-navy font-bold font-mono tracking-tighter">{log.id.substring(0, 8)}</span>
+                        <span className="text-white font-bold font-mono tracking-tighter">{log.id.substring(0, 8)}</span>
                       </td>
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-2">
@@ -95,7 +95,7 @@ export default function AdminAuditLogsPage() {
                       </td>
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-2">
-                           <div className="w-6 h-6 rounded bg-af-gray-light flex items-center justify-center p-1 border border-af-gray-light/50">
+                           <div className="w-6 h-6 rounded bg-af-midnight/40 flex items-center justify-center p-1 border border-af-midnight/30">
                               <User className="w-3 h-3 text-af-blue" />
                            </div>
                            <span className="text-af-navy/80 uppercase font-bold tracking-tight">{log.userName}</span>
@@ -105,12 +105,12 @@ export default function AdminAuditLogsPage() {
                          <div className="flex items-center gap-2">
                             {log.module === 'Admin' ? <Shield className="w-3.5 h-3.5 text-af-blue" /> : <Database className="w-3.5 h-3.5 text-af-navy/60" />}
                             <span className={`px-2 py-0.5 rounded border text-[10px] uppercase font-bold tracking-widest ${
-                                log.module === 'Admin' ? 'bg-af-blue/10 border-af-blue/20 text-af-blue' : 'bg-af-gray-light/50 border-af-gray-light text-af-navy/60'
+                                log.module === 'Admin' ? 'bg-af-blue/10 border-af-blue/20 text-af-blue' : 'bg-af-midnight/40 border-af-midnight/30 text-af-navy/60'
                             }`}>{log.module}</span>
                          </div>
                       </td>
                       <td className="py-4 px-6">
-                        <p className="text-af-navy group-hover:text-af-blue transition-colors">{log.action}</p>
+                        <p className="text-white group-hover:text-af-blue transition-colors">{log.action}</p>
                         <p className="text-af-navy/50 text-[10px] mt-1 font-mono italic">{log.details}</p>
                       </td>
                       <td className="py-4 px-2">

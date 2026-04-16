@@ -171,16 +171,16 @@ export default function AdminRolesPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {isLoading ? (
           Array.from({ length: 3 }).map((_, i) => (
-            <Card key={i} className="bg-white border-af-gray-light animate-pulse h-64" />
+            <Card key={i} className="bg-af-navy border-af-navy/20 animate-pulse h-64" />
           ))
         ) : (
           roles.map((role) => (
-            <Card key={role.id} className="bg-white border-af-gray-light hover:shadow-lg hover:shadow-af-blue/10 transition-all duration-300 group overflow-hidden relative">
+            <Card key={role.id} className="bg-af-navy border-af-navy/20 hover:shadow-lg hover:shadow-af-blue/10 transition-all duration-300 group overflow-hidden relative">
               <div className="absolute top-0 right-0 p-4 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-10">
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="h-8 w-8 p-0 text-af-midnight/60 hover:text-af-blue hover:bg-af-blue/10"
+                  className="h-8 w-8 p-0 text-slate-400 hover:text-af-blue hover:bg-af-blue/10"
                   onClick={() => handleOpenModal(role)}
                 >
                   <Edit2 className="w-4 h-4" />
@@ -188,7 +188,7 @@ export default function AdminRolesPage() {
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="h-8 w-8 p-0 text-af-midnight/60 hover:text-af-orange hover:bg-af-orange/10"
+                  className="h-8 w-8 p-0 text-slate-400 hover:text-af-orange hover:bg-af-orange/10"
                   onClick={() => {
                     setSelectedRole(role);
                     setIsDeleteModalOpen(true);
@@ -207,8 +207,8 @@ export default function AdminRolesPage() {
                   <Shield className="w-7 h-7" />
                 </div>
                 <div>
-                  <CardTitle className="text-xl text-af-navy font-bold tracking-tight">{role.name}</CardTitle>
-                  <p className="text-xs text-af-midnight/50 flex items-center gap-1.5 mt-1 font-mono uppercase tracking-widest">
+                  <CardTitle className="text-xl text-white font-bold tracking-tight">{role.name}</CardTitle>
+                  <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-1 font-mono uppercase tracking-widest">
                     <Users className="w-3 h-3 text-af-blue" />
                     {role.userCount} Assigned
                   </p>
@@ -218,14 +218,14 @@ export default function AdminRolesPage() {
               <CardContent className="pt-4">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-af-midnight/40">Privilege Matrix</p>
-                    <span className="text-[10px] bg-af-gray-light border border-af-gray-light px-1.5 py-0.5 rounded text-af-midnight/60">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Privilege Matrix</p>
+                    <span className="text-[10px] bg-af-midnight/40 border border-af-midnight/30 px-1.5 py-0.5 rounded text-slate-400">
                       {role.permissions.length} Enabled
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-iaf-navy-light">
                     {role.permissions.map((perm: any) => (
-                      <span key={perm.id} className="text-[9px] px-2 py-0.5 rounded-full bg-af-gray-light text-af-midnight/70 border border-af-gray-body/30 hover:border-af-blue/40 transition-colors">
+                      <span key={perm.id} className="text-[9px] px-2 py-0.5 rounded-full bg-af-midnight/40 text-slate-300 border border-af-midnight/30 hover:border-af-blue/40 transition-colors">
                         {perm.name}
                       </span>
                     ))}

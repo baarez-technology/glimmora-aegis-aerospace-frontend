@@ -125,24 +125,24 @@ export default function AdminUsersPage() {
       />
 
       {/* Filters & Search */}
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-af-gray-light/40 p-4 rounded-lg border border-af-gray-light">
+      <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-af-midnight/30 p-4 rounded-lg border border-af-navy/20">
         <div className="relative w-full md:w-96 group">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-af-midnight/40 group-focus-within:text-af-blue transition-colors" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 group-focus-within:text-af-blue transition-colors" />
           <Input
             placeholder="Search by name, email, or rank..."
-            className="pl-10 bg-white border-af-gray-light text-af-navy placeholder:text-af-midnight/30 focus:border-af-blue/50 transition-all"
+            className="pl-10 bg-af-navy border-af-navy/20 text-white placeholder:text-slate-500 focus:border-af-blue/50 transition-all"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
 
         <div className="flex items-center gap-3 w-full md:w-auto">
-          <Filter className="w-4 h-4 text-af-midnight/40" />
+          <Filter className="w-4 h-4 text-slate-500" />
           <Select value={roleFilter} onValueChange={setRoleFilter}>
-            <SelectTrigger className="w-[180px] bg-white border-af-gray-light text-af-navy">
+            <SelectTrigger className="w-[180px] bg-af-navy border-af-navy/20 text-white">
               <SelectValue placeholder="All Roles" />
             </SelectTrigger>
-            <SelectContent className="bg-white border-af-gray-light text-af-navy">
+            <SelectContent className="bg-af-navy border-af-navy/20 text-white">
               <SelectItem value="all">All Personnel</SelectItem>
               <SelectItem value="admin">Administrator</SelectItem>
               <SelectItem value="instructor">Instructor</SelectItem>
@@ -152,12 +152,12 @@ export default function AdminUsersPage() {
         </div>
       </div>
 
-      <Card className="bg-white border-af-gray-light overflow-hidden">
+      <Card className="bg-af-navy border-af-navy/20 overflow-hidden">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-af-gray-light/50 text-af-midnight/60 text-xs uppercase tracking-widest font-bold">
+                <tr className="bg-af-midnight/40 text-slate-400 text-xs uppercase tracking-widest font-bold">
                   <th className="py-4 px-6">Personnel Info</th>
                   <th className="py-4 px-6">Service Record</th>
                   <th className="py-4 px-6">Authorized Role</th>
@@ -165,18 +165,18 @@ export default function AdminUsersPage() {
                   <th className="py-4 px-6 text-right">Operations</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-af-gray-light">
+              <tbody className="divide-y divide-af-midnight/20">
                 {isLoading ? (
                   Array.from({ length: 5 }).map((_, i) => (
                     <tr key={i} className="animate-pulse">
-                      <td colSpan={5} className="py-8 px-6 text-center text-af-midnight/30 font-mono tracking-tighter italic">
+                      <td colSpan={5} className="py-8 px-6 text-center text-slate-500 font-mono tracking-tighter italic">
                         UPDATING ENCRYPTED PERSONNEL RECORDS...
                       </td>
                     </tr>
                   ))
                 ) : filteredUsers.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-12 px-6 text-center text-af-midnight/40 italic">
+                    <td colSpan={5} className="py-12 px-6 text-center text-slate-500 italic">
                       No personnel matching current search criteria.
                     </td>
                   </tr>
@@ -189,13 +189,13 @@ export default function AdminUsersPage() {
                             <img
                               src={user.avatar}
                               alt={user.name}
-                              className="w-12 h-12 rounded-full bg-af-gray-light border-2 border-af-blue/20 shadow-lg group-hover:border-af-blue/50 transition-colors"
+                              className="w-12 h-12 rounded-full bg-af-midnight/40 border-2 border-af-blue/20 shadow-lg group-hover:border-af-blue/50 transition-colors"
                             />
-                            <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-af-green border-2 border-white shadow-sm" title="Synchronized" />
+                            <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-af-green border-2 border-af-navy shadow-sm" title="Synchronized" />
                           </div>
                           <div>
-                            <p className="text-sm font-bold text-af-navy group-hover:text-af-blue transition-colors">{user.name}</p>
-                            <p className="text-xs text-af-midnight/50 flex items-center gap-1 font-mono">
+                            <p className="text-sm font-bold text-white group-hover:text-af-blue transition-colors">{user.name}</p>
+                            <p className="text-xs text-slate-400 flex items-center gap-1 font-mono">
                               <Mail className="w-3 h-3" />
                               {user.email}
                             </p>
@@ -203,8 +203,8 @@ export default function AdminUsersPage() {
                         </div>
                       </td>
                       <td className="py-4 px-6">
-                        <p className="text-sm text-af-navy font-medium">{user.rank || 'N/A'}</p>
-                        <p className="text-[10px] text-af-midnight/50 uppercase tracking-widest">{user.squadron || 'UNASSIGNED'}</p>
+                        <p className="text-sm text-white font-medium">{user.rank || 'N/A'}</p>
+                        <p className="text-[10px] text-slate-400 uppercase tracking-widest">{user.squadron || 'UNASSIGNED'}</p>
                       </td>
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-2">
@@ -223,8 +223,8 @@ export default function AdminUsersPage() {
                         </div>
                       </td>
                       <td className="py-4 px-6">
-                        <p className="text-xs text-af-midnight/60 flex items-center gap-2 font-mono">
-                          <Clock className="w-3 h-3 text-af-midnight/40" />
+                        <p className="text-xs text-slate-400 flex items-center gap-2 font-mono">
+                          <Clock className="w-3 h-3 text-slate-500" />
                           {formatRelativeTime(user.lastActive)}
                         </p>
                       </td>
@@ -233,7 +233,7 @@ export default function AdminUsersPage() {
                           <Button 
                             variant="ghost" 
                             size="sm" 
-                            className="h-8 w-8 p-0 text-af-midnight/40 hover:text-af-blue hover:bg-af-blue/10"
+                            className="h-8 w-8 p-0 text-slate-500 hover:text-af-blue hover:bg-af-blue/10"
                             onClick={() => {
                               setSelectedUser(user);
                               setIsModalOpen(true);
@@ -244,7 +244,7 @@ export default function AdminUsersPage() {
                           <Button 
                             variant="ghost" 
                             size="sm" 
-                            className="h-8 w-8 p-0 text-af-midnight/40 hover:text-af-orange hover:bg-af-orange/10"
+                            className="h-8 w-8 p-0 text-slate-500 hover:text-af-orange hover:bg-af-orange/10"
                             onClick={() => {
                               setSelectedUser(user);
                               setIsDeleteModalOpen(true);
