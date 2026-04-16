@@ -24,6 +24,10 @@ import TraineeQuiz from '@/app/trainee/quiz/page';
 // Instructor Pages
 import InstructorDashboard from '@/app/instructor/dashboard/page';
 import InstructorContentUpload from '@/app/instructor/content-upload/page';
+import InstructorTrainees from '@/app/instructor/trainees/page';
+import InstructorSessions from '@/app/instructor/sessions/page';
+import InstructorScenarios from '@/app/instructor/scenarios/page';
+import InstructorAnalytics from '@/app/instructor/analytics/page';
 
 // Trainee Extra Pages
 import TraineeAssignments from '@/app/trainee/assignments/page';
@@ -168,11 +172,11 @@ function App() {
             {/* Instructor Routes */}
             <Route element={<ProtectedRoute allowedRoles={['instructor', 'admin']} />}>
               <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
-              <Route path="/instructor/trainees" element={<InstructorDashboard />} />
+              <Route path="/instructor/trainees" element={<InstructorTrainees />} />
               <Route path="/instructor/content" element={<InstructorContentUpload />} />
-              <Route path="/instructor/sessions" element={<InstructorDashboard />} />
-              <Route path="/instructor/scenarios" element={<InstructorDashboard />} />
-              <Route path="/instructor/analytics" element={<InstructorDashboard />} />
+              <Route path="/instructor/sessions" element={<InstructorSessions />} />
+              <Route path="/instructor/scenarios" element={<InstructorScenarios />} />
+              <Route path="/instructor/analytics" element={<InstructorAnalytics />} />
             </Route>
             
             {/* Admin Routes */}

@@ -28,7 +28,7 @@ export function ProgressBar({
   };
   
   const variantClasses = {
-    default: 'bg-iaf-gold',
+    default: 'bg-af-blue',
     success: 'bg-iaf-success',
     warning: 'bg-iaf-warning',
     alert: 'bg-iaf-alert',

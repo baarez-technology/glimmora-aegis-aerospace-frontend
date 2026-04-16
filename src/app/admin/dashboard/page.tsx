@@ -54,7 +54,7 @@ export default function AdminDashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-white">
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-slate-500">
         <Loader2 className="w-12 h-12 animate-spin text-af-blue mb-4" />
         <p className="text-lg font-medium">Loading Security Console...</p>
       </div>
@@ -107,9 +107,9 @@ export default function AdminDashboardPage() {
         {/* Left Column */}
         <div className="lg:col-span-2 space-y-6">
           {/* System Status */}
-          <Card className="bg-af-navy border-af-navy/20">
+          <Card className="bg-white border-slate-200 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-lg text-white flex items-center gap-2">
+              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
                 <Server className="w-5 h-5 text-af-blue" />
                 System Services
               </CardTitle>
@@ -117,7 +117,7 @@ export default function AdminDashboardPage() {
                 variant="ghost"
                 size="sm"
                 onClick={() => navigate('/admin/system')}
-                className="text-af-blue hover:text-slate-300 hover:bg-af-blue/10"
+                className="text-af-blue hover:text-af-blue/80 hover:bg-af-blue/10"
               >
                 Manage <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
@@ -127,7 +127,7 @@ export default function AdminDashboardPage() {
                 {systemStatus.map((service) => (
                   <div
                     key={service.service}
-                    className="flex items-center justify-between p-3 rounded-lg bg-af-midnight/20"
+                    className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100"
                   >
                     <div className="flex items-center gap-3">
                       <div className={cn(
@@ -136,7 +136,7 @@ export default function AdminDashboardPage() {
                         service.status === 'degraded' && 'bg-af-yellow',
                         service.status === 'down' && 'bg-af-orange'
                       )} />
-                      <span className="text-sm text-white">{service.service}</span>
+                      <span className="text-sm text-slate-900">{service.service}</span>
                     </div>
                     <div className="flex items-center gap-4">
                       <span className="text-xs text-slate-400">{service.uptime} uptime</span>
@@ -149,9 +149,9 @@ export default function AdminDashboardPage() {
           </Card>
 
           {/* Recent Audit Logs */}
-          <Card className="bg-af-navy border-af-navy/20">
+          <Card className="bg-white border-slate-200 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-lg text-white flex items-center gap-2">
+              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
                 <Terminal className="w-5 h-5 text-af-blue" />
                 Recent Activity Logs
               </CardTitle>
@@ -159,7 +159,7 @@ export default function AdminDashboardPage() {
                 variant="ghost"
                 size="sm"
                 onClick={() => navigate('/admin/audit')}
-                className="text-af-blue hover:text-slate-300 hover:bg-af-blue/10"
+                className="text-af-blue hover:text-af-blue/80 hover:bg-af-blue/10"
               >
                 View All <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
@@ -169,20 +169,20 @@ export default function AdminDashboardPage() {
                 {dashboardData?.recentAuditLogs.slice(0, 5).map((log) => (
                   <div
                     key={log.id}
-                    className="flex items-center gap-4 p-3 rounded-lg bg-af-midnight/20 hover:bg-af-midnight/40 transition-colors"
+                    className="flex items-center gap-4 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors"
                   >
-                    <div className="w-8 h-8 rounded-full bg-af-midnight/40 flex items-center justify-center flex-shrink-0">
-                      <Activity className="w-4 h-4 text-slate-400" />
+                    <div className="w-8 h-8 rounded-full bg-slate-200 border border-slate-300 flex items-center justify-center flex-shrink-0">
+                      <Activity className="w-4 h-4 text-slate-500" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-white">{log.action}</span>
+                        <span className="text-sm font-semibold text-slate-900">{log.action}</span>
                         <span className="text-xs text-slate-400">• {log.module}</span>
                       </div>
                       <p className="text-xs text-slate-400 truncate">{log.details}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-xs text-slate-300">{log.userName}</p>
+                      <p className="text-xs text-slate-600 font-medium">{log.userName}</p>
                       <p className="text-xs text-slate-500">{formatRelativeTime(log.timestamp)}</p>
                     </div>
                   </div>
@@ -195,14 +195,14 @@ export default function AdminDashboardPage() {
         {/* Right Column */}
         <div className="space-y-6">
           {/* Quick Actions */}
-          <Card className="bg-af-navy border-af-navy/20">
+          <Card className="bg-white border-slate-200 shadow-sm">
             <CardHeader className="pb-2">
-              <CardTitle className="text-lg text-white">Quick Actions</CardTitle>
+              <CardTitle className="text-lg text-slate-900">Quick Actions</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               <Button
                 variant="outline"
-                className="w-full justify-start gap-3 border-af-midnight/30 text-white hover:bg-af-blue/10 hover:border-af-blue/50 hover:text-af-blue transition-all duration-200"
+                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-blue/10 hover:border-af-blue/50 hover:text-af-blue transition-all duration-200"
                 onClick={() => navigate('/admin/users')}
               >
                 <Users className="w-4 h-4 text-af-blue" />
@@ -210,7 +210,7 @@ export default function AdminDashboardPage() {
               </Button>
               <Button
                 variant="outline"
-                className="w-full justify-start gap-3 border-af-midnight/30 text-white hover:bg-af-blue/10 hover:border-af-blue/50 hover:text-af-blue transition-all duration-200"
+                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-blue/10 hover:border-af-blue/50 hover:text-af-blue transition-all duration-200"
                 onClick={() => navigate('/admin/roles')}
               >
                 <Shield className="w-4 h-4 text-af-blue" />
@@ -218,7 +218,7 @@ export default function AdminDashboardPage() {
               </Button>
               <Button
                 variant="outline"
-                className="w-full justify-start gap-3 border-af-midnight/30 text-white hover:bg-af-green/10 hover:border-af-green/50 hover:text-af-green transition-all duration-200"
+                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-green/10 hover:border-af-green/50 hover:text-af-green transition-all duration-200"
                 onClick={() => navigate('/admin/security')}
               >
                 <Lock className="w-4 h-4 text-af-green" />
@@ -226,33 +226,33 @@ export default function AdminDashboardPage() {
               </Button>
               <Button
                 variant="outline"
-                className="w-full justify-start gap-3 border-af-midnight/30 text-white hover:bg-af-yellow/10 hover:border-af-yellow/50 hover:text-slate-300 transition-all duration-200"
+                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-yellow/10 hover:border-af-yellow/50 hover:text-slate-600 transition-all duration-200"
                 onClick={() => navigate('/admin/system')}
               >
-                <Settings className="w-4 h-4 text-slate-400" />
+                <Settings className="w-4 h-4 text-slate-500" />
                 System Config
               </Button>
             </CardContent>
           </Card>
 
           {/* Role Summary */}
-          <Card className="bg-af-navy border-af-navy/20">
+          <Card className="bg-white border-slate-200 shadow-sm">
             <CardHeader className="pb-2">
-              <CardTitle className="text-lg text-white">Role Distribution</CardTitle>
+              <CardTitle className="text-lg text-slate-900">Role Distribution</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {roles.map((role) => (
                 <div
                   key={role.id}
-                  className="flex items-center justify-between p-3 rounded-lg bg-af-midnight/20"
+                  className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100"
                 >
                   <div>
-                    <p className="text-sm font-medium text-white">{role.name}</p>
+                    <p className="text-sm font-semibold text-slate-900">{role.name}</p>
                     <p className="text-xs text-slate-400">{role.permissions.length} permissions</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <Users className="w-4 h-4 text-slate-500" />
-                    <span className="text-sm text-white">{role.userCount}</span>
+                    <span className="text-sm font-bold text-slate-900">{role.userCount}</span>
                   </div>
                 </div>
               ))}
@@ -260,26 +260,26 @@ export default function AdminDashboardPage() {
           </Card>
 
           {/* Security Alerts */}
-          <Card className="bg-af-navy border-af-navy/20">
+          <Card className="bg-white border-slate-200 shadow-sm">
             <CardHeader className="pb-2">
-              <CardTitle className="text-lg text-white flex items-center gap-2">
+              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5 text-af-orange" />
                 Security Status
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-af-green/10 border border-af-green/20">
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-af-green/10 border border-af-green/30">
                 <CheckCircle className="w-5 h-5 text-af-green" />
                 <div>
-                  <p className="text-sm text-white">All Systems Secure</p>
-                  <p className="text-xs text-slate-400">No security threats detected</p>
+                  <p className="text-sm font-semibold text-slate-900">All Systems Secure</p>
+                  <p className="text-xs text-slate-500">No security threats detected</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-af-yellow/10 border border-af-yellow/20">
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-af-yellow/10 border border-af-yellow/30">
                 <Clock className="w-5 h-5 text-slate-400" />
                 <div>
-                  <p className="text-sm text-white">Session Timeout</p>
-                  <p className="text-xs text-slate-400">Auto-logout in 15 minutes</p>
+                  <p className="text-sm font-semibold text-slate-900">Session Timeout</p>
+                  <p className="text-xs text-slate-500">Auto-logout in 15 minutes</p>
                 </div>
               </div>
             </CardContent>

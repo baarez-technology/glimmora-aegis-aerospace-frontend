@@ -112,7 +112,7 @@ export default function AdminUsersPage() {
         icon={Users}
         actions={
           <Button 
-            className="bg-af-blue text-white hover:bg-af-midnight transition-all duration-300"
+            className="bg-af-blue text-white hover:bg-af-blue/90 shadow-md transition-all duration-300"
             onClick={() => {
               setSelectedUser(null);
               setIsModalOpen(true);
@@ -125,12 +125,12 @@ export default function AdminUsersPage() {
       />
 
       {/* Filters & Search */}
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-af-midnight/30 p-4 rounded-lg border border-af-navy/20">
+      <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm">
         <div className="relative w-full md:w-96 group">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 group-focus-within:text-af-blue transition-colors" />
           <Input
             placeholder="Search by name, email, or rank..."
-            className="pl-10 bg-af-navy border-af-navy/20 text-white placeholder:text-slate-500 focus:border-af-blue/50 transition-all"
+            className="pl-10 bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-af-blue/50 transition-all"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -139,10 +139,10 @@ export default function AdminUsersPage() {
         <div className="flex items-center gap-3 w-full md:w-auto">
           <Filter className="w-4 h-4 text-slate-500" />
           <Select value={roleFilter} onValueChange={setRoleFilter}>
-            <SelectTrigger className="w-[180px] bg-af-navy border-af-navy/20 text-white">
+            <SelectTrigger className="w-[180px] bg-white border-slate-200 text-slate-900">
               <SelectValue placeholder="All Roles" />
             </SelectTrigger>
-            <SelectContent className="bg-af-navy border-af-navy/20 text-white">
+            <SelectContent className="bg-white border-slate-200 text-slate-900">
               <SelectItem value="all">All Personnel</SelectItem>
               <SelectItem value="admin">Administrator</SelectItem>
               <SelectItem value="instructor">Instructor</SelectItem>
@@ -152,12 +152,12 @@ export default function AdminUsersPage() {
         </div>
       </div>
 
-      <Card className="bg-af-navy border-af-navy/20 overflow-hidden">
+      <Card className="bg-white border-slate-200 shadow-sm overflow-hidden">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-af-midnight/40 text-slate-400 text-xs uppercase tracking-widest font-bold">
+                <tr className="bg-slate-50 text-slate-500 text-xs uppercase tracking-widest font-bold border-b border-slate-100">
                   <th className="py-4 px-6">Personnel Info</th>
                   <th className="py-4 px-6">Service Record</th>
                   <th className="py-4 px-6">Authorized Role</th>
@@ -165,7 +165,7 @@ export default function AdminUsersPage() {
                   <th className="py-4 px-6 text-right">Operations</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-af-midnight/20">
+              <tbody className="divide-y divide-slate-100">
                 {isLoading ? (
                   Array.from({ length: 5 }).map((_, i) => (
                     <tr key={i} className="animate-pulse">
@@ -189,12 +189,12 @@ export default function AdminUsersPage() {
                             <img
                               src={user.avatar}
                               alt={user.name}
-                              className="w-12 h-12 rounded-full bg-af-midnight/40 border-2 border-af-blue/20 shadow-lg group-hover:border-af-blue/50 transition-colors"
+                              className="w-12 h-12 rounded-full bg-slate-100 border-2 border-slate-200 shadow-sm group-hover:border-af-blue transition-colors"
                             />
-                            <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-af-green border-2 border-af-navy shadow-sm" title="Synchronized" />
+                            <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-af-green border-2 border-white shadow-sm" title="Synchronized" />
                           </div>
                           <div>
-                            <p className="text-sm font-bold text-white group-hover:text-af-blue transition-colors">{user.name}</p>
+                            <p className="text-sm font-bold text-slate-900 group-hover:text-af-blue transition-colors">{user.name}</p>
                             <p className="text-xs text-slate-400 flex items-center gap-1 font-mono">
                               <Mail className="w-3 h-3" />
                               {user.email}
@@ -203,7 +203,7 @@ export default function AdminUsersPage() {
                         </div>
                       </td>
                       <td className="py-4 px-6">
-                        <p className="text-sm text-white font-medium">{user.rank || 'N/A'}</p>
+                        <p className="text-sm text-slate-900 font-semibold">{user.rank || 'N/A'}</p>
                         <p className="text-[10px] text-slate-400 uppercase tracking-widest">{user.squadron || 'UNASSIGNED'}</p>
                       </td>
                       <td className="py-4 px-6">
@@ -265,13 +265,13 @@ export default function AdminUsersPage() {
 
       {/* Add/Edit Modal */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="bg-iaf-navy-dark border-iaf-navy-light/30 text-iaf-sky max-w-lg">
+        <DialogContent className="bg-white border-slate-200 text-slate-900 max-w-lg shadow-2xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-iaf-gold">
+            <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-af-orange">
               {selectedUser ? <Edit2 className="w-5 h-5" /> : <UserPlus className="w-5 h-5" />}
               {selectedUser ? 'Modify Personnel Record' : 'Enlist New Personnel'}
             </DialogTitle>
-            <DialogDescription className="text-iaf-sky/60 italic font-mono text-[10px] uppercase">
+            <DialogDescription className="text-slate-500 italic font-mono text-[10px] uppercase">
               Authenticated Access Authorization Required
             </DialogDescription>
           </DialogHeader>
@@ -279,13 +279,13 @@ export default function AdminUsersPage() {
           <form onSubmit={handleCreateOrUpdate} className="space-y-6 pt-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="name" className="text-xs uppercase tracking-widest text-iaf-sky/70">Full Identification</Label>
+                <Label htmlFor="name" className="text-xs uppercase tracking-widest text-slate-500 font-bold">Full Identification</Label>
                 <Input 
                   id="name" 
                   name="name" 
                   defaultValue={selectedUser?.name} 
                   required 
-                  className="bg-iaf-navy border-iaf-navy-light/30"
+                  className="bg-white border-slate-200"
                   placeholder="e.g. Flight Lt. Arjun Singh"
                 />
               </div>
@@ -297,7 +297,7 @@ export default function AdminUsersPage() {
                   type="email"
                   defaultValue={selectedUser?.email} 
                   required 
-                  className="bg-iaf-navy border-iaf-navy-light/30 font-mono"
+                  className="bg-white border-slate-200 font-mono"
                   placeholder="name@iaf.gov.in"
                 />
               </div>
@@ -311,7 +311,7 @@ export default function AdminUsersPage() {
                   name="password" 
                   type="password"
                   required 
-                  className="bg-iaf-navy border-iaf-navy-light/30 font-mono"
+                  className="bg-white border-slate-200 font-mono"
                   placeholder="Minimum 12 characters"
                 />
               </div>
@@ -319,12 +319,12 @@ export default function AdminUsersPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="role" className="text-xs uppercase tracking-widest text-iaf-sky/70">Authorization Level</Label>
+                <Label htmlFor="role" className="text-xs uppercase tracking-widest text-slate-500 font-bold">Authorization Level</Label>
                 <Select name="role" defaultValue={selectedUser?.role || 'trainee'}>
-                  <SelectTrigger className="bg-iaf-navy border-iaf-navy-light/30">
+                  <SelectTrigger className="bg-white border-slate-200">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-iaf-navy-dark border-iaf-navy-light/30 text-iaf-sky">
+                  <SelectContent className="bg-white border-slate-200 text-slate-900">
                     <SelectItem value="admin">Administrator</SelectItem>
                     <SelectItem value="instructor">Instructor</SelectItem>
                     <SelectItem value="trainee">Trainee</SelectItem>
@@ -332,12 +332,12 @@ export default function AdminUsersPage() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="rank" className="text-xs uppercase tracking-widest text-iaf-sky/70">Current Rank</Label>
+                <Label htmlFor="rank" className="text-xs uppercase tracking-widest text-slate-500 font-bold">Current Rank</Label>
                 <Input 
                   id="rank" 
                   name="rank" 
                   defaultValue={selectedUser?.rank} 
-                  className="bg-iaf-navy border-iaf-navy-light/30"
+                  className="bg-white border-slate-200"
                   placeholder="e.g. Flight Lieutenant"
                 />
               </div>
@@ -345,39 +345,39 @@ export default function AdminUsersPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="squadron" className="text-xs uppercase tracking-widest text-iaf-sky/70">Squadron Assignment</Label>
+                <Label htmlFor="squadron" className="text-xs uppercase tracking-widest text-slate-500 font-bold">Squadron Assignment</Label>
                 <Input 
                   id="squadron" 
                   name="squadron" 
                   defaultValue={selectedUser?.squadron} 
-                  className="bg-iaf-navy border-iaf-navy-light/30"
+                  className="bg-white border-slate-200"
                   placeholder="e.g. No. 1 Squadron"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="base" className="text-xs uppercase tracking-widest text-iaf-sky/70">Home Base Station</Label>
+                <Label htmlFor="base" className="text-xs uppercase tracking-widest text-slate-500 font-bold">Home Base Station</Label>
                 <Input 
                   id="base" 
                   name="base" 
                   defaultValue={selectedUser?.base} 
-                  className="bg-iaf-navy border-iaf-navy-light/30"
+                  className="bg-white border-slate-200"
                   placeholder="e.g. Ambala AFS"
                 />
               </div>
             </div>
 
-            <DialogFooter className="pt-4 border-t border-iaf-navy-light/10">
+            <DialogFooter className="pt-4 border-t border-slate-100">
               <Button 
                 type="button" 
                 variant="ghost" 
                 onClick={() => setIsModalOpen(false)}
-                className="text-iaf-sky hover:bg-iaf-navy-light/20"
+                className="text-slate-500 hover:bg-slate-50"
               >
                 Aborted Action
               </Button>
               <Button 
                 type="submit" 
-                className="bg-iaf-gold text-iaf-navy hover:bg-iaf-gold-light"
+                className="bg-af-blue text-white hover:bg-af-blue/90"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
@@ -390,14 +390,14 @@ export default function AdminUsersPage() {
 
       {/* Delete Confirmation Modal */}
       <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
-        <DialogContent className="bg-iaf-navy-dark border-iaf-alert/30 text-iaf-sky max-w-md">
+        <DialogContent className="bg-white border-iaf-alert/30 text-slate-900 max-w-md shadow-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-iaf-alert">
               <AlertTriangle className="w-6 h-6" />
               CRITICAL: Purge Personnel Record
             </DialogTitle>
-            <DialogDescription className="text-iaf-sky/60 pt-4 leading-relaxed">
-              Are you certain you wish to purge the personnel records for <span className="text-iaf-gold font-bold">{selectedUser?.name}</span>? 
+            <DialogDescription className="text-slate-600 pt-4 leading-relaxed">
+              Are you certain you wish to purge the personnel records for <span className="text-af-orange font-bold font-mono">{selectedUser?.name}</span>? 
               This action is permanent and will revoke all system authorizations.
             </DialogDescription>
           </DialogHeader>
@@ -405,7 +405,7 @@ export default function AdminUsersPage() {
             <Button 
               variant="ghost" 
               onClick={() => setIsDeleteModalOpen(false)}
-              className="text-iaf-sky hover:bg-iaf-navy-light/10"
+              className="text-slate-500 hover:bg-slate-50"
             >
               Cancel Purge
             </Button>

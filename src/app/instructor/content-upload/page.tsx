@@ -27,9 +27,17 @@ import {
 } from 'lucide-react';
 
 // Groq config (reuse from AI assistant)
-const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY as string;
-const GROQ_MODEL = 'llama-3.1-8b-instant';
-const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+// ─── AI API Config ──────────────────────────────────────────────────────────
+const AI_API_KEY = import.meta.env.VITE_GROQ_API_KEY || import.meta.env.VITE_OPENROUTER_API_KEY;
+const IS_OPENROUTER = AI_API_KEY?.startsWith('sk-or-');
+
+const AI_API_URL = IS_OPENROUTER 
+  ? 'https://openrouter.ai/api/v1/chat/completions'
+  : 'https://api.groq.com/openai/v1/chat/completions';
+
+const AI_MODEL = IS_OPENROUTER
+  ? 'meta-llama/llama-3.1-8b-instruct'
+  : 'llama-3.1-8b-instant';
 
 type Step = 'upload' | 'extracting' | 'topics' | 'videos' | 'assign' | 'done';
 
@@ -110,14 +118,19 @@ export default function ContentUploadPage() {
     setError(null);
 
     try {
-      const response = await fetch(GROQ_API_URL, {
+      console.log('Fetching AI extraction:', { url: AI_API_URL, model: AI_MODEL, isOpenRouter: IS_OPENROUTER });
+      const response = await fetch(AI_API_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${GROQ_API_KEY}`,
+          Authorization: `Bearer ${AI_API_KEY}`,
+          ...(IS_OPENROUTER && {
+            'HTTP-Referer': window.location.origin,
+            'X-Title': 'IAF Training Platform',
+          }),
         },
         body: JSON.stringify({
-          model: GROQ_MODEL,
+          model: AI_MODEL,
           messages: [
             {
               role: 'system',
@@ -263,7 +276,7 @@ Keywords should be specific technical terms that can match training video tags.`
       />
 
       {/* ── Stepper ─────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between bg-iaf-navy/60 border border-iaf-navy-light/30 rounded-lg p-4">
+      <div className="flex items-center justify-between bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
         {STEPS.map((step, i) => {
           const isActive = i === stepIdx;
           const isCompleted = i < stepIdx;
@@ -274,10 +287,10 @@ Keywords should be specific technical terms that can match training video tags.`
                   className={cn(
                     'w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all',
                     isCompleted
-                      ? 'bg-iaf-success border-iaf-success text-white'
+                      ? 'bg-af-green border-af-green text-white'
                       : isActive
-                        ? 'bg-iaf-gold/20 border-iaf-gold text-iaf-gold'
-                        : 'bg-iaf-navy-light/30 border-iaf-navy-light/50 text-iaf-sky/40'
+                        ? 'bg-af-orange/20 border-af-orange text-af-orange'
+                        : 'bg-slate-100 border-slate-200 text-slate-400'
                   )}
                 >
                   {isCompleted ? (
@@ -288,8 +301,8 @@ Keywords should be specific technical terms that can match training video tags.`
                 </div>
                 <span
                   className={cn(
-                    'text-xs font-medium text-center',
-                    isActive ? 'text-iaf-gold' : isCompleted ? 'text-iaf-success' : 'text-iaf-sky/40'
+                    'text-xs font-semibold text-center',
+                    isActive ? 'text-af-orange' : isCompleted ? 'text-af-green' : 'text-slate-400'
                   )}
                 >
                   {step.label}
@@ -299,7 +312,7 @@ Keywords should be specific technical terms that can match training video tags.`
                 <div
                   className={cn(
                     'flex-1 h-0.5 mx-3 mt-[-20px]',
-                    i < stepIdx ? 'bg-iaf-success' : 'bg-iaf-navy-light/30'
+                    i < stepIdx ? 'bg-af-green' : 'bg-slate-100'
                   )}
                 />
               )}
@@ -325,10 +338,10 @@ Keywords should be specific technical terms that can match training video tags.`
       {currentStep === 'upload' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
-            <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+            <Card className="bg-white border-slate-200 shadow-sm">
               <CardHeader>
-                <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                  <FileUp className="w-5 h-5 text-iaf-gold" />
+                <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                  <FileUp className="w-5 h-5 text-af-orange" />
                   Upload Training Document
                 </CardTitle>
               </CardHeader>
@@ -337,8 +350,8 @@ Keywords should be specific technical terms that can match training video tags.`
                   className={cn(
                     'border-2 border-dashed rounded-xl p-12 text-center cursor-pointer transition-all',
                     fileName
-                      ? 'border-iaf-success/50 bg-iaf-success/5'
-                      : 'border-iaf-navy-light/50 hover:border-iaf-gold/50 hover:bg-iaf-gold/5'
+                      ? 'border-af-green/50 bg-af-green/5'
+                      : 'border-slate-200 bg-slate-50/50 hover:border-af-orange/50 hover:bg-af-orange/5'
                   )}
                   onClick={() => fileInputRef.current?.click()}
                 >
@@ -351,17 +364,17 @@ Keywords should be specific technical terms that can match training video tags.`
                   />
                   {fileName ? (
                     <div className="space-y-3">
-                      <div className="w-16 h-16 mx-auto rounded-full bg-iaf-success/20 flex items-center justify-center">
-                        <FileText className="w-8 h-8 text-iaf-success" />
+                      <div className="w-16 h-16 mx-auto rounded-full bg-af-green/20 flex items-center justify-center">
+                        <FileText className="w-8 h-8 text-af-green" />
                       </div>
                       <div>
-                        <p className="text-lg font-medium text-iaf-sky">{fileName}</p>
-                        <p className="text-sm text-iaf-sky/50 mt-1">File ready for AI analysis</p>
+                        <p className="text-lg font-bold text-slate-900">{fileName}</p>
+                        <p className="text-sm text-slate-500 mt-1">File ready for AI analysis</p>
                       </div>
                       <Button
                         variant="outline"
                         size="sm"
-                        className="border-iaf-navy-light text-iaf-sky/60"
+                        className="border-slate-200 text-slate-500 hover:bg-slate-50"
                         onClick={(e) => {
                           e.stopPropagation();
                           resetFlow();
@@ -372,20 +385,20 @@ Keywords should be specific technical terms that can match training video tags.`
                     </div>
                   ) : (
                     <div className="space-y-3">
-                      <div className="w-16 h-16 mx-auto rounded-full bg-iaf-navy-light/50 flex items-center justify-center">
-                        <Upload className="w-8 h-8 text-iaf-sky/40" />
+                      <div className="w-16 h-16 mx-auto rounded-full bg-slate-100 flex items-center justify-center">
+                        <Upload className="w-8 h-8 text-slate-400" />
                       </div>
                       <div>
-                        <p className="text-lg font-medium text-iaf-sky">
+                        <p className="text-lg font-bold text-slate-900">
                           Drop your training document here
                         </p>
-                        <p className="text-sm text-iaf-sky/50 mt-1">
+                        <p className="text-sm text-slate-500 mt-1">
                           Supports PDF, DOCX, and TXT files
                         </p>
                       </div>
                       <Button
                         variant="outline"
-                        className="border-iaf-gold/50 text-iaf-gold hover:bg-iaf-gold/10"
+                        className="border-af-orange/50 text-af-orange hover:bg-af-orange/10"
                       >
                         Browse Files
                       </Button>
@@ -397,7 +410,7 @@ Keywords should be specific technical terms that can match training video tags.`
                   <div className="mt-6 flex justify-end">
                     <Button
                       onClick={extractTopics}
-                      className="bg-iaf-gold hover:bg-iaf-gold-light text-iaf-navy-dark gap-2"
+                      className="bg-af-orange hover:bg-af-orange/90 text-white gap-2 shadow-md"
                     >
                       <Sparkles className="w-4 h-4" />
                       Extract Topics with AI
@@ -410,10 +423,10 @@ Keywords should be specific technical terms that can match training video tags.`
           </div>
 
           {/* Side info */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200 shadow-sm">
             <CardHeader>
-              <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                <Brain className="w-5 h-5 text-iaf-cyan" />
+              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                <Brain className="w-5 h-5 text-af-blue" />
                 How It Works
               </CardTitle>
             </CardHeader>
@@ -425,12 +438,12 @@ Keywords should be specific technical terms that can match training video tags.`
                 { step: '4', title: 'Assign to Trainees', desc: 'Select videos and assign them to your trainees' },
               ].map((item) => (
                 <div key={item.step} className="flex gap-3">
-                  <div className="w-8 h-8 rounded-full bg-iaf-gold/20 flex items-center justify-center shrink-0">
-                    <span className="text-sm font-bold text-iaf-gold">{item.step}</span>
+                  <div className="w-8 h-8 rounded-full bg-af-orange/10 flex items-center justify-center shrink-0">
+                    <span className="text-sm font-bold text-af-orange">{item.step}</span>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-iaf-sky">{item.title}</p>
-                    <p className="text-xs text-iaf-sky/50">{item.desc}</p>
+                    <p className="text-sm font-bold text-slate-900">{item.title}</p>
+                    <p className="text-xs text-slate-500">{item.desc}</p>
                   </div>
                 </div>
               ))}
@@ -443,27 +456,27 @@ Keywords should be specific technical terms that can match training video tags.`
           STEP: Extracting (Loading State)
           ═══════════════════════════════════════════════════════════════ */}
       {currentStep === 'extracting' && (
-        <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+        <Card className="bg-white border-slate-200 shadow-sm">
           <CardContent className="py-20">
             <div className="flex flex-col items-center gap-4">
               <div className="relative">
-                <div className="w-20 h-20 rounded-full bg-iaf-gold/20 flex items-center justify-center">
-                  <Brain className="w-10 h-10 text-iaf-gold" />
+                <div className="w-20 h-20 rounded-full bg-af-orange/10 flex items-center justify-center">
+                  <Brain className="w-10 h-10 text-af-orange" />
                 </div>
-                <Loader2 className="absolute -top-2 -right-2 w-8 h-8 text-iaf-cyan animate-spin" />
+                <Loader2 className="absolute -top-2 -right-2 w-8 h-8 text-af-blue animate-spin" />
               </div>
               <div className="text-center">
-                <h3 className="text-xl font-semibold text-iaf-sky">AI is Analyzing Your Document</h3>
-                <p className="text-sm text-iaf-sky/50 mt-2">
-                  Extracting training topics from <span className="text-iaf-gold">{fileName}</span>
+                <h3 className="text-xl font-bold text-slate-900">AI is Analyzing Your Document</h3>
+                <p className="text-sm text-slate-500 mt-2">
+                  Extracting training topics from <span className="text-af-orange font-bold font-mono">{fileName}</span>
                 </p>
-                <p className="text-xs text-iaf-sky/30 mt-1">Powered by Llama 3.1 via Groq</p>
+                <p className="text-xs text-slate-400 mt-1">Powered by Llama 3.1 via Groq</p>
               </div>
               <div className="flex gap-1 mt-4">
                 {[0, 1, 2, 3, 4].map((i) => (
                   <div
                     key={i}
-                    className="w-3 h-3 rounded-full bg-iaf-gold animate-bounce"
+                    className="w-3 h-3 rounded-full bg-af-orange animate-bounce"
                     style={{ animationDelay: `${i * 150}ms` }}
                   />
                 ))}
@@ -478,13 +491,13 @@ Keywords should be specific technical terms that can match training video tags.`
           ═══════════════════════════════════════════════════════════════ */}
       {currentStep === 'topics' && (
         <div className="space-y-6">
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                <Brain className="w-5 h-5 text-iaf-gold" />
-                Extracted Topics from <span className="text-iaf-gold ml-1">{fileName}</span>
+              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                <Brain className="w-5 h-5 text-af-orange" />
+                Extracted Topics from <span className="text-af-orange ml-1 font-mono">{fileName}</span>
               </CardTitle>
-              <Badge variant="outline" className="border-iaf-success/50 text-iaf-success">
+              <Badge variant="outline" className="border-af-green/50 text-af-green bg-af-green/5">
                 {extractedTopics.length} Topics Found
               </Badge>
             </CardHeader>
@@ -493,10 +506,10 @@ Keywords should be specific technical terms that can match training video tags.`
                 {extractedTopics.map((topic) => (
                   <div
                     key={topic.id}
-                    className="p-4 rounded-lg bg-iaf-navy-light/30 border border-iaf-navy-light/50 hover:border-iaf-gold/30 transition-colors"
+                    className="p-4 rounded-lg bg-slate-50 border border-slate-200 hover:border-af-orange/30 transition-colors shadow-sm"
                   >
                     <div className="flex items-start justify-between mb-2">
-                      <h4 className="text-sm font-medium text-iaf-sky">{topic.name}</h4>
+                      <h4 className="text-sm font-bold text-slate-900">{topic.name}</h4>
                       <Badge
                         variant="outline"
                         className={cn(
@@ -511,12 +524,12 @@ Keywords should be specific technical terms that can match training video tags.`
                         {Math.round(topic.confidence * 100)}%
                       </Badge>
                     </div>
-                    <p className="text-xs text-iaf-sky/50 mb-3">{topic.description}</p>
+                    <p className="text-xs text-slate-500 mb-3">{topic.description}</p>
                     <div className="flex flex-wrap gap-1">
                       {topic.keywords.map((kw, i) => (
                         <span
                           key={i}
-                          className="px-2 py-0.5 text-[10px] bg-iaf-cyan/10 text-iaf-cyan rounded-full"
+                          className="px-2 py-0.5 text-[10px] bg-af-blue/10 text-af-blue border border-af-blue/20 rounded-full font-medium"
                         >
                           {kw}
                         </span>
@@ -530,13 +543,13 @@ Keywords should be specific technical terms that can match training video tags.`
                 <Button
                   variant="outline"
                   onClick={() => setCurrentStep('upload')}
-                  className="border-iaf-navy-light text-iaf-sky gap-2"
+                  className="border-slate-200 text-slate-600 hover:bg-slate-50 gap-2"
                 >
                   <ChevronLeft className="w-4 h-4" /> Back
                 </Button>
                 <Button
                   onClick={() => setCurrentStep('videos')}
-                  className="bg-iaf-gold hover:bg-iaf-gold-light text-iaf-navy-dark gap-2"
+                  className="bg-af-orange hover:bg-af-orange/90 text-white gap-2 shadow-md"
                 >
                   View Matching Videos
                   <ChevronRight className="w-4 h-4" />
@@ -552,18 +565,18 @@ Keywords should be specific technical terms that can match training video tags.`
           ═══════════════════════════════════════════════════════════════ */}
       {currentStep === 'videos' && (
         <div className="space-y-6">
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                <Video className="w-5 h-5 text-iaf-cyan" />
+              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                <Video className="w-5 h-5 text-af-blue" />
                 Suggested Training Videos
               </CardTitle>
-              <Badge variant="outline" className="border-iaf-gold/50 text-iaf-gold">
+              <Badge variant="outline" className="border-af-orange/50 text-af-orange bg-af-orange/5">
                 {selectedVideos.size} Selected
               </Badge>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-iaf-sky/50 mb-4">
+              <p className="text-sm text-slate-500 mb-4">
                 AI has matched these videos to the extracted topics. Select the ones you want to assign.
               </p>
 
@@ -574,10 +587,10 @@ Keywords should be specific technical terms that can match training video tags.`
                     <div
                       key={video.id}
                       className={cn(
-                        'flex gap-4 p-4 rounded-lg border cursor-pointer transition-all',
+                        'flex gap-4 p-4 rounded-lg border cursor-pointer transition-all shadow-sm',
                         isSelected
-                          ? 'bg-iaf-gold/10 border-iaf-gold/50'
-                          : 'bg-iaf-navy-light/20 border-iaf-navy-light/30 hover:border-iaf-navy-light/60'
+                          ? 'bg-af-orange/5 border-af-orange/50 ring-1 ring-af-orange/20'
+                          : 'bg-slate-50 border-slate-200 hover:border-slate-300'
                       )}
                       onClick={() => toggleVideo(video.id)}
                     >
@@ -597,17 +610,17 @@ Keywords should be specific technical terms that can match training video tags.`
                             className={cn(
                               'w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 transition-colors',
                               isSelected
-                                ? 'bg-iaf-gold border-iaf-gold'
-                                : 'border-iaf-navy-light/60'
+                                ? 'bg-af-orange border-af-orange'
+                                : 'bg-white border-slate-300'
                             )}
                           >
-                            {isSelected && <Check className="w-3 h-3 text-iaf-navy-dark" />}
+                            {isSelected && <Check className="w-3 h-3 text-white" />}
                           </div>
                           <div className="min-w-0">
-                            <h4 className="text-sm font-medium text-iaf-sky leading-tight">
+                            <h4 className="text-sm font-bold text-slate-900 leading-tight">
                               {video.title}
                             </h4>
-                            <p className="text-xs text-iaf-sky/40 mt-1 line-clamp-2">
+                            <p className="text-xs text-slate-500 mt-1 line-clamp-2">
                               {video.description}
                             </p>
                             <div className="flex items-center gap-2 mt-2">
@@ -616,15 +629,15 @@ Keywords should be specific technical terms that can match training video tags.`
                                 className={cn(
                                   'text-[10px]',
                                   video.difficulty === 'advanced'
-                                    ? 'border-iaf-alert/40 text-iaf-alert'
+                                    ? 'border-af-orange/40 text-af-orange bg-af-orange/5'
                                     : video.difficulty === 'intermediate'
-                                      ? 'border-iaf-warning/40 text-iaf-warning'
-                                      : 'border-iaf-success/40 text-iaf-success'
+                                      ? 'border-af-yellow/40 text-af-yellow bg-af-yellow/5'
+                                      : 'border-af-green/40 text-af-green bg-af-green/5'
                                 )}
                               >
                                 {video.difficulty}
                               </Badge>
-                              <span className="text-[10px] text-iaf-sky/30">{video.source}</span>
+                              <span className="text-[10px] text-slate-400 font-medium">{video.source}</span>
                             </div>
                           </div>
                         </div>
@@ -636,10 +649,10 @@ Keywords should be specific technical terms that can match training video tags.`
 
               {/* Browse all videos */}
               {suggestedVideos.length < trainingVideos.length && (
-                <div className="mt-4 pt-4 border-t border-iaf-navy-light/30">
+                <div className="mt-4 pt-4 border-t border-slate-100">
                   <button
                     onClick={() => setSuggestedVideos(trainingVideos)}
-                    className="flex items-center gap-2 text-sm text-iaf-cyan hover:text-iaf-cyan/80 transition-colors"
+                    className="flex items-center gap-2 text-sm text-af-blue hover:text-af-blue/80 transition-colors font-bold"
                   >
                     <Search className="w-4 h-4" />
                     Browse all {trainingVideos.length} videos in library
@@ -651,14 +664,14 @@ Keywords should be specific technical terms that can match training video tags.`
                 <Button
                   variant="outline"
                   onClick={() => setCurrentStep('topics')}
-                  className="border-iaf-navy-light text-iaf-sky gap-2"
+                  className="border-slate-200 text-slate-600 hover:bg-slate-50 gap-2"
                 >
                   <ChevronLeft className="w-4 h-4" /> Back
                 </Button>
                 <Button
                   onClick={() => setCurrentStep('assign')}
                   disabled={selectedVideos.size === 0}
-                  className="bg-iaf-gold hover:bg-iaf-gold-light text-iaf-navy-dark gap-2 disabled:opacity-50"
+                  className="bg-af-orange hover:bg-af-orange/90 text-white gap-2 disabled:opacity-50 shadow-md"
                 >
                   Assign to Trainees ({selectedVideos.size} videos)
                   <ChevronRight className="w-4 h-4" />
@@ -676,36 +689,36 @@ Keywords should be specific technical terms that can match training video tags.`
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left: Assignment Details */}
           <div className="lg:col-span-2 space-y-6">
-            <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+            <Card className="bg-white border-slate-200 shadow-sm">
               <CardHeader>
-                <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-iaf-gold" />
+                <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-af-orange" />
                   Assignment Details
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <label className="text-sm text-iaf-sky/60 mb-1 block">Assignment Title</label>
+                  <label className="text-sm font-semibold text-slate-700 mb-1 block">Assignment Title</label>
                   <Input
                     value={assignmentTitle}
                     onChange={(e) => setAssignmentTitle(e.target.value)}
-                    className="bg-iaf-navy-light/50 border-iaf-navy-light text-iaf-sky"
+                    className="bg-white border-slate-200 text-slate-900 focus:border-af-blue focus:ring-af-blue/10"
                     placeholder="Enter assignment title..."
                   />
                 </div>
                 <div>
-                  <label className="text-sm text-iaf-sky/60 mb-1 block">Due Date</label>
+                  <label className="text-sm font-semibold text-slate-700 mb-1 block">Due Date</label>
                   <Input
                     type="date"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    className="bg-iaf-navy-light/50 border-iaf-navy-light text-iaf-sky"
+                    className="bg-white border-slate-200 text-slate-900 focus:border-af-blue focus:ring-af-blue/10"
                   />
                 </div>
 
                 {/* Selected Videos Summary */}
                 <div>
-                  <label className="text-sm text-iaf-sky/60 mb-2 block">
+                  <label className="text-sm font-semibold text-slate-700 mb-2 block">
                     Selected Videos ({selectedVideos.size})
                   </label>
                   <div className="space-y-2">
@@ -714,14 +727,14 @@ Keywords should be specific technical terms that can match training video tags.`
                       .map((video) => (
                         <div
                           key={video.id}
-                          className="flex items-center gap-3 p-2 rounded-lg bg-iaf-navy-light/20"
+                          className="flex items-center gap-3 p-2 rounded-lg bg-slate-50 border border-slate-100 shadow-sm"
                         >
-                          <Video className="w-4 h-4 text-iaf-cyan shrink-0" />
-                          <span className="text-sm text-iaf-sky flex-1 truncate">{video.title}</span>
-                          <span className="text-xs text-iaf-sky/40">{video.duration}</span>
+                          <Video className="w-4 h-4 text-af-blue shrink-0" />
+                          <span className="text-sm font-medium text-slate-900 flex-1 truncate">{video.title}</span>
+                          <span className="text-xs text-slate-500">{video.duration}</span>
                           <button
                             onClick={() => toggleVideo(video.id)}
-                            className="text-iaf-sky/30 hover:text-iaf-alert transition-colors"
+                            className="text-slate-400 hover:text-af-orange transition-colors"
                           >
                             <X className="w-4 h-4" />
                           </button>
@@ -732,13 +745,13 @@ Keywords should be specific technical terms that can match training video tags.`
 
                 {/* Topics Summary */}
                 <div>
-                  <label className="text-sm text-iaf-sky/60 mb-2 block">Covered Topics</label>
+                  <label className="text-sm font-semibold text-slate-700 mb-2 block">Covered Topics</label>
                   <div className="flex flex-wrap gap-2">
                     {extractedTopics.map((topic) => (
                       <Badge
                         key={topic.id}
                         variant="outline"
-                        className="border-iaf-cyan/30 text-iaf-cyan"
+                        className="border-af-blue/30 text-af-blue bg-af-blue/5"
                       >
                         {topic.name}
                       </Badge>
@@ -751,17 +764,17 @@ Keywords should be specific technical terms that can match training video tags.`
 
           {/* Right: Trainee Selection */}
           <div className="space-y-6">
-            <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+            <Card className="bg-white border-slate-200 shadow-sm">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                  <Users className="w-5 h-5 text-iaf-gold" />
+                <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                  <Users className="w-5 h-5 text-af-orange" />
                   Select Trainees
                 </CardTitle>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={selectAllTrainees}
-                  className="text-xs text-iaf-gold hover:text-iaf-gold-light hover:bg-iaf-gold/10"
+                  className="text-xs text-af-orange font-bold hover:text-af-orange/80 hover:bg-af-orange/10"
                 >
                   {selectedTrainees.size === traineeOverviews.length ? 'Deselect All' : 'Select All'}
                 </Button>
@@ -773,20 +786,20 @@ Keywords should be specific technical terms that can match training video tags.`
                     <div
                       key={trainee.id}
                       className={cn(
-                        'flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-all',
+                        'flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-all border',
                         isSelected
-                          ? 'bg-iaf-gold/10 border border-iaf-gold/30'
-                          : 'bg-iaf-navy-light/20 border border-transparent hover:bg-iaf-navy-light/40'
+                          ? 'bg-af-orange/5 border-af-orange/30 ring-1 ring-af-orange/10'
+                          : 'bg-slate-50 border-transparent hover:bg-slate-100 hover:border-slate-200'
                       )}
                       onClick={() => toggleTrainee(trainee.id)}
                     >
                       <div
                         className={cn(
                           'w-5 h-5 rounded border-2 flex items-center justify-center transition-colors',
-                          isSelected ? 'bg-iaf-gold border-iaf-gold' : 'border-iaf-navy-light/60'
+                          isSelected ? 'bg-af-orange border-af-orange' : 'bg-white border-slate-300'
                         )}
                       >
-                        {isSelected && <Check className="w-3 h-3 text-iaf-navy-dark" />}
+                        {isSelected && <Check className="w-3 h-3 text-white" />}
                       </div>
                       <img
                         src={trainee.avatar}
@@ -794,8 +807,8 @@ Keywords should be specific technical terms that can match training video tags.`
                         className="w-8 h-8 rounded-full bg-iaf-navy-light"
                       />
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-iaf-sky truncate">{trainee.name}</p>
-                        <p className="text-xs text-iaf-sky/40">{trainee.rank}</p>
+                        <p className="text-sm font-bold text-slate-900 truncate">{trainee.name}</p>
+                        <p className="text-xs text-slate-500">{trainee.rank}</p>
                       </div>
                     </div>
                   );
@@ -808,7 +821,7 @@ Keywords should be specific technical terms that can match training video tags.`
               <Button
                 onClick={handleAssign}
                 disabled={selectedTrainees.size === 0 || !assignmentTitle.trim()}
-                className="w-full bg-iaf-gold hover:bg-iaf-gold-light text-iaf-navy-dark gap-2 disabled:opacity-50"
+                className="w-full bg-af-orange hover:bg-af-orange/90 text-white gap-2 disabled:opacity-50 shadow-md"
               >
                 <Send className="w-4 h-4" />
                 Assign to {selectedTrainees.size} Trainee{selectedTrainees.size !== 1 ? 's' : ''}
@@ -816,7 +829,7 @@ Keywords should be specific technical terms that can match training video tags.`
               <Button
                 variant="outline"
                 onClick={() => setCurrentStep('videos')}
-                className="w-full border-iaf-navy-light text-iaf-sky gap-2"
+                className="w-full border-slate-200 text-slate-600 hover:bg-slate-50 gap-2"
               >
                 <ChevronLeft className="w-4 h-4" /> Back to Videos
               </Button>
@@ -829,43 +842,50 @@ Keywords should be specific technical terms that can match training video tags.`
           STEP 5: Done
           ═══════════════════════════════════════════════════════════════ */}
       {currentStep === 'done' && (
-        <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+        <Card className="bg-white border-slate-200 shadow-sm">
           <CardContent className="py-16">
             <div className="flex flex-col items-center gap-6 text-center">
-              <div className="w-20 h-20 rounded-full bg-iaf-success/20 flex items-center justify-center">
-                <CheckCircle2 className="w-10 h-10 text-iaf-success" />
+              <div className="w-20 h-20 rounded-full bg-af-green/20 flex items-center justify-center">
+                <CheckCircle2 className="w-10 h-10 text-af-green" />
               </div>
               <div>
-                <h3 className="text-2xl font-bold text-iaf-sky">Assignment Created Successfully!</h3>
-                <p className="text-sm text-iaf-sky/50 mt-2 max-w-md mx-auto">
-                  <span className="text-iaf-gold">{selectedVideos.size} videos</span> have been assigned
-                  to <span className="text-iaf-gold">{selectedTrainees.size} trainees</span> from the
-                  document <span className="text-iaf-cyan">{fileName}</span>.
+                <h3 className="text-2xl font-bold text-slate-900">Assignment Created Successfully!</h3>
+                <p className="text-sm text-slate-500 mt-2 max-w-md mx-auto">
+                  <span className="text-af-orange font-bold font-mono">{selectedVideos.size} videos</span> have been assigned
+                  to <span className="text-af-orange font-bold font-mono">{selectedTrainees.size} trainees</span> from the
+                  document <span className="text-af-blue font-bold font-mono">{fileName}</span>.
                 </p>
               </div>
 
               <div className="grid grid-cols-3 gap-8 mt-4">
                 <div className="text-center">
-                  <p className="text-3xl font-bold text-iaf-gold">{extractedTopics.length}</p>
-                  <p className="text-xs text-iaf-sky/50">Topics Extracted</p>
+                  <p className="text-3xl font-bold text-af-orange">{extractedTopics.length}</p>
+                  <p className="text-xs text-slate-500 font-medium">Topics Extracted</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-3xl font-bold text-iaf-cyan">{selectedVideos.size}</p>
-                  <p className="text-xs text-iaf-sky/50">Videos Assigned</p>
+                  <p className="text-3xl font-bold text-af-blue">{selectedVideos.size}</p>
+                  <p className="text-xs text-slate-500 font-medium">Videos Assigned</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-3xl font-bold text-iaf-success">{selectedTrainees.size}</p>
-                  <p className="text-xs text-iaf-sky/50">Trainees Notified</p>
+                  <p className="text-3xl font-bold text-af-green">{selectedTrainees.size}</p>
+                  <p className="text-xs text-slate-500 font-medium">Trainees Notified</p>
                 </div>
               </div>
 
               <div className="flex gap-3 mt-4">
                 <Button
                   onClick={resetFlow}
-                  className="bg-iaf-gold hover:bg-iaf-gold-light text-iaf-navy-dark gap-2"
+                  className="bg-af-orange hover:bg-af-orange/90 text-white gap-2 shadow-md"
                 >
                   <Upload className="w-4 h-4" />
                   Upload Another Document
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => window.location.href = '/instructor/dashboard'}
+                  className="border-slate-200 text-slate-600 hover:bg-slate-50"
+                >
+                  Return to Dashboard
                 </Button>
               </div>
             </div>

@@ -148,16 +148,16 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
                 )}
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-80 bg-af-navy border-af-navy/20">
-              <div className="flex items-center justify-between px-3 py-2 border-b border-af-midnight/30">
-                <span className="text-sm font-medium text-white">Notifications</span>
-                <span className="text-xs text-slate-400">{unreadAlerts.length} unread</span>
+            <DropdownMenuContent align="end" className="w-80 bg-white border-slate-200 shadow-lg">
+              <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100">
+                <span className="text-sm font-semibold text-slate-900">Notifications</span>
+                <span className="text-xs text-slate-500">{unreadAlerts.length} unread</span>
               </div>
               <div className="max-h-64 overflow-y-auto">
                 {alerts.map((alert) => (
                   <DropdownMenuItem
                     key={alert.id}
-                    className="px-3 py-2 hover:bg-af-midnight/50 hover:border-l-2 hover:border-af-blue focus:bg-af-midnight/50 cursor-pointer border-l-2 border-transparent transition-all"
+                    className="px-3 py-2 hover:bg-slate-50 focus:bg-slate-50 cursor-pointer border-l-2 border-transparent transition-all"
                   >
                     <div className="flex items-start gap-3">
                       <div className={cn(
@@ -167,14 +167,14 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
                         alert.type === 'info' && 'bg-iaf-cyan'
                       )} />
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-white truncate">{alert.title}</p>
-                        <p className="text-xs text-slate-400 line-clamp-2">{alert.message}</p>
-                        <p className="text-xs text-slate-500 mt-1">
+                        <p className="text-sm font-medium text-slate-900 truncate">{alert.title}</p>
+                        <p className="text-xs text-slate-500 line-clamp-2">{alert.message}</p>
+                        <p className="text-xs text-slate-400 mt-1">
                           {new Date(alert.timestamp).toLocaleTimeString()}
                         </p>
                       </div>
                       {!alert.isRead && (
-                        <div className="w-2 h-2 bg-iaf-gold rounded-full flex-shrink-0" />
+                        <div className="w-2 h-2 bg-af-orange rounded-full flex-shrink-0" />
                       )}
                     </div>
                   </DropdownMenuItem>
@@ -201,21 +201,21 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
                   </div>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 bg-af-navy border-af-navy/20">
-                <div className="px-3 py-2 border-b border-af-midnight/30">
-                  <p className="text-sm font-medium text-white">{user.name}</p>
-                  <p className="text-xs text-slate-400">{user.email}</p>
-                  <p className="text-xs text-slate-500 mt-1">{user.rank}</p>
+              <DropdownMenuContent align="end" className="w-56 bg-white border-slate-200 shadow-lg">
+                <div className="px-3 py-2 border-b border-slate-100">
+                  <p className="text-sm font-semibold text-slate-900">{user.name}</p>
+                  <p className="text-xs text-slate-500">{user.email}</p>
+                  <p className="text-xs text-slate-400 mt-1">{user.rank}</p>
                 </div>
-                <DropdownMenuItem className="text-slate-300 hover:text-white hover:bg-af-midnight/50 cursor-pointer">
+                <DropdownMenuItem className="text-slate-700 hover:text-af-blue hover:bg-slate-50 cursor-pointer">
                   <UserIcon className="w-4 h-4 mr-2" />
                   Profile
                 </DropdownMenuItem>
-                <DropdownMenuItem className="text-slate-300 hover:text-white hover:bg-af-midnight/50 cursor-pointer">
+                <DropdownMenuItem className="text-slate-700 hover:text-af-blue hover:bg-slate-50 cursor-pointer">
                   <Settings className="w-4 h-4 mr-2" />
                   Settings
                 </DropdownMenuItem>
-                <DropdownMenuSeparator className="bg-af-midnight/30" />
+                <DropdownMenuSeparator className="bg-slate-100" />
                 <DropdownMenuItem
                   onClick={() => {
                     import('@/lib/auth').then(({ logout }) => {
@@ -223,7 +223,7 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
                       window.location.href = '/login';
                     });
                   }}
-                  className="text-af-orange hover:text-af-orange hover:bg-af-midnight/50 cursor-pointer"
+                  className="text-af-orange hover:text-af-orange hover:bg-red-50 cursor-pointer"
                 >
                   <LogOut className="w-4 h-4 mr-2" />
                   Logout

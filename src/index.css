@@ -27,13 +27,13 @@
     --input: 214 32% 91%;
     --ring: 220 100% 28%;
     --radius: 0.5rem;
-    --sidebar-background: 216 65% 11%; /* Keep Sidebar dark for professional look */
-    --sidebar-foreground: 210 40% 98%;
+    --sidebar-background: 210 40% 98%;      /* Light background */
+    --sidebar-foreground: 216 65% 11%;      /* Dark text */
     --sidebar-primary: 220 100% 28%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 218 41% 19%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217 19% 27%;
+    --sidebar-accent: 214 32% 91%;          /* Light accent */
+    --sidebar-accent-foreground: 216 65% 11%;
+    --sidebar-border: 214 32% 91%;
     --sidebar-ring: 220 100% 28%;
 
     /* Extra status colors */

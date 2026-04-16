@@ -72,8 +72,8 @@ export default function TraineeDashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-iaf-sky">
-        <Loader2 className="w-12 h-12 animate-spin text-iaf-gold mb-4" />
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-slate-500">
+        <Loader2 className="w-12 h-12 animate-spin text-af-blue mb-4" />
         <p className="text-lg font-medium">Synchronizing Mission Data...</p>
       </div>
     );
@@ -126,17 +126,17 @@ export default function TraineeDashboardPage() {
         {/* Left Column - Continue Learning */}
         <div className="lg:col-span-2 space-y-6">
           {/* In Progress Courses */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-iaf-gold" />
+              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-af-orange" />
                 Continue Learning
               </CardTitle>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => navigate('/trainee/catalog')}
-                className="text-iaf-gold hover:text-iaf-gold-light hover:bg-iaf-gold/10"
+                className="text-af-orange hover:text-af-orange/80 hover:bg-af-orange/10"
               >
                 View All <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
@@ -146,7 +146,7 @@ export default function TraineeDashboardPage() {
                 inProgressCourses.map((course) => (
                   <div
                     key={course.id}
-                    className="flex items-center gap-4 p-3 rounded-lg bg-iaf-navy-light/30 hover:bg-iaf-navy-light/50 transition-colors cursor-pointer"
+                    className="flex items-center gap-4 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer"
                     onClick={() => navigate(`/trainee/module/${course.id}`)}
                   >
                     <img
@@ -155,36 +155,36 @@ export default function TraineeDashboardPage() {
                       className="w-20 h-14 object-cover rounded-md"
                     />
                     <div className="flex-1 min-w-0">
-                      <h4 className="text-sm font-medium text-iaf-sky truncate">{course.title}</h4>
-                      <p className="text-xs text-iaf-sky/50">{course.category}</p>
+                      <h4 className="text-sm font-medium text-slate-900 truncate">{course.title}</h4>
+                      <p className="text-xs text-slate-500">{course.category}</p>
                       <div className="mt-2">
                         <ProgressBar value={course.progress} size="sm" showLabel={false} />
                       </div>
                     </div>
-                    <Button size="sm" className="bg-iaf-gold hover:bg-iaf-gold-light text-iaf-navy-dark">
+                    <Button size="sm" className="bg-af-orange hover:bg-af-orange/80 text-white">
                       <Play className="w-4 h-4" />
                     </Button>
                   </div>
                 ))
               ) : (
-                <p className="text-sm text-iaf-sky/40 text-center py-4">No courses currently in progress.</p>
+                <p className="text-sm text-slate-400 text-center py-4">No courses currently in progress.</p>
               )}
             </CardContent>
           </Card>
 
           {/* Assigned Training */}
           {traineeAssignments.length > 0 && (
-            <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+            <Card className="bg-white border-slate-200">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                  <ClipboardList className="w-5 h-5 text-iaf-warning" />
+                <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                  <ClipboardList className="w-5 h-5 text-af-orange" />
                   Assigned Training
                 </CardTitle>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => navigate('/trainee/assignments')}
-                  className="text-iaf-warning hover:text-iaf-warning hover:bg-iaf-warning/10"
+                  className="text-af-orange hover:text-af-orange/80 hover:bg-af-orange/10"
                 >
                   View All <ChevronRight className="w-4 h-4 ml-1" />
                 </Button>
@@ -193,13 +193,13 @@ export default function TraineeDashboardPage() {
                 {traineeAssignments.slice(0, 2).map((assignment) => (
                   <div
                     key={assignment.id}
-                    className="p-3 rounded-lg bg-iaf-navy-light/30 hover:bg-iaf-navy-light/50 transition-colors cursor-pointer"
+                    className="p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer"
                     onClick={() => navigate('/trainee/assignments')}
                   >
                     <div className="flex items-start justify-between mb-2">
                       <div>
-                        <h4 className="text-sm font-medium text-iaf-sky">{assignment.title}</h4>
-                        <p className="text-xs text-iaf-sky/40 mt-0.5">
+                        <h4 className="text-sm font-medium text-slate-900">{assignment.title}</h4>
+                        <p className="text-xs text-slate-500 mt-0.5">
                           By {assignment.instructorName} &bull; {assignment.videos.length} videos
                         </p>
                       </div>
@@ -207,13 +207,13 @@ export default function TraineeDashboardPage() {
                     </div>
                     <div className="flex items-center gap-3">
                       <ProgressBar value={assignment.progress} size="sm" showLabel={false} />
-                      <span className="text-xs text-iaf-sky/50 shrink-0">{assignment.progress}%</span>
+                      <span className="text-xs text-slate-500 shrink-0">{assignment.progress}%</span>
                     </div>
                     <div className="flex gap-2 mt-2">
                       {assignment.videos.slice(0, 3).map((video) => (
-                        <div key={video.id} className="flex items-center gap-1 px-2 py-0.5 rounded bg-iaf-navy-light/50">
-                          <Video className="w-3 h-3 text-iaf-cyan" />
-                          <span className="text-[10px] text-iaf-sky/50 truncate max-w-[100px]">{video.title}</span>
+                        <div key={video.id} className="flex items-center gap-1 px-2 py-0.5 rounded bg-slate-200/50">
+                          <Video className="w-3 h-3 text-af-blue" />
+                          <span className="text-[10px] text-slate-600 truncate max-w-[100px]">{video.title}</span>
                         </div>
                       ))}
                     </div>
@@ -224,17 +224,17 @@ export default function TraineeDashboardPage() {
           )}
 
           {/* Available Simulations */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                <Plane className="w-5 h-5 text-iaf-cyan" />
+              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                <Plane className="w-5 h-5 text-af-blue" />
                 Mission Simulations
               </CardTitle>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => navigate('/trainee/simulation')}
-                className="text-iaf-cyan hover:text-iaf-cyan hover:bg-iaf-cyan/10"
+                className="text-af-blue hover:text-af-blue/80 hover:bg-af-blue/10"
               >
                 View All <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
@@ -244,32 +244,32 @@ export default function TraineeDashboardPage() {
                 availableSimulations.map((sim) => (
                   <div
                     key={sim.id}
-                    className="flex items-center justify-between p-3 rounded-lg bg-iaf-navy-light/30 hover:bg-iaf-navy-light/50 transition-colors cursor-pointer"
+                    className="flex items-center justify-between p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer"
                     onClick={() => navigate('/trainee/simulation')}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-iaf-cyan/20 flex items-center justify-center">
-                        <Plane className="w-5 h-5 text-iaf-cyan" />
+                      <div className="w-10 h-10 rounded-lg bg-af-blue/10 flex items-center justify-center">
+                        <Plane className="w-5 h-5 text-af-blue" />
                       </div>
                       <div>
-                        <h4 className="text-sm font-medium text-iaf-sky">{sim.title}</h4>
+                        <h4 className="text-sm font-medium text-slate-900">{sim.title}</h4>
                         <div className="flex items-center gap-2 mt-0.5">
                           <StatusBadge status={sim.difficulty} size="sm" showDot={false} />
-                          <span className="text-xs text-iaf-sky/50">{sim.duration}</span>
+                          <span className="text-xs text-slate-500">{sim.duration}</span>
                         </div>
                       </div>
                     </div>
                     <Button
                       size="sm"
                       variant="outline"
-                      className="border-iaf-cyan/50 text-iaf-cyan hover:bg-iaf-cyan/10"
+                      className="border-af-blue/50 text-af-blue hover:bg-af-blue/10"
                     >
                       Launch
                     </Button>
                   </div>
                 ))
               ) : (
-                <p className="text-sm text-iaf-sky/40 text-center py-4">No simulations currently available.</p>
+                <p className="text-sm text-slate-400 text-center py-4">No simulations currently available.</p>
               )}
             </CardContent>
           </Card>
@@ -278,57 +278,57 @@ export default function TraineeDashboardPage() {
         {/* Right Column */}
         <div className="space-y-6">
           {/* Quick Actions */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200">
             <CardHeader className="pb-2">
-              <CardTitle className="text-lg text-iaf-sky">Quick Launch</CardTitle>
+              <CardTitle className="text-lg text-slate-900">Quick Launch</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               <Button
                 variant="outline"
-                className="w-full justify-start gap-3 border-iaf-navy-light text-iaf-sky hover:bg-iaf-gold/20 hover:border-iaf-gold hover:text-iaf-gold transition-all duration-200 group"
+                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-orange/10 hover:border-af-orange/50 hover:text-af-orange transition-all duration-200 group"
                 onClick={() => navigate('/trainee/digital-twin')}
               >
-                <Cpu className="w-4 h-4 text-iaf-gold group-hover:text-iaf-gold" />
+                <Cpu className="w-4 h-4 text-af-orange group-hover:text-af-orange" />
                 Digital Twin Explorer
               </Button>
               <Button
                 variant="outline"
-                className="w-full justify-start gap-3 border-iaf-navy-light text-iaf-sky hover:bg-iaf-cyan/20 hover:border-iaf-cyan hover:text-iaf-cyan transition-all duration-200 group"
+                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-blue/10 hover:border-af-blue/50 hover:text-af-blue transition-all duration-200 group"
                 onClick={() => navigate('/trainee/ai-assistant')}
               >
-                <Bot className="w-4 h-4 text-iaf-cyan group-hover:text-iaf-cyan" />
+                <Bot className="w-4 h-4 text-af-blue group-hover:text-af-blue" />
                 AI Training Assistant
               </Button>
               <Button
                 variant="outline"
-                className="w-full justify-start gap-3 border-iaf-navy-light text-iaf-sky hover:bg-iaf-success/20 hover:border-iaf-success hover:text-iaf-success transition-all duration-200 group"
+                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-green/10 hover:border-af-green/50 hover:text-af-green transition-all duration-200 group"
                 onClick={() => navigate('/trainee/catalog')}
               >
-                <BookOpen className="w-4 h-4 text-iaf-success group-hover:text-iaf-success" />
+                <BookOpen className="w-4 h-4 text-af-green group-hover:text-af-green" />
                 Browse Course Catalog
               </Button>
               <Button
                 variant="outline"
-                className="w-full justify-start gap-3 border-iaf-navy-light text-iaf-sky hover:bg-iaf-warning/20 hover:border-iaf-warning hover:text-iaf-warning transition-all duration-200 group"
+                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-orange/10 hover:border-af-orange/50 hover:text-af-orange transition-all duration-200 group"
                 onClick={() => navigate('/trainee/assignments')}
               >
-                <ClipboardList className="w-4 h-4 text-iaf-warning group-hover:text-iaf-warning" />
+                <ClipboardList className="w-4 h-4 text-af-orange group-hover:text-af-orange" />
                 My Assignments
               </Button>
             </CardContent>
           </Card>
 
           {/* Skills Overview */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200">
             <CardHeader className="pb-2">
-              <CardTitle className="text-lg text-iaf-sky">Skill Progress</CardTitle>
+              <CardTitle className="text-lg text-slate-900">Skill Progress</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {progress?.skills.slice(0, 4).map((skill) => (
                 <div key={skill.name}>
                   <div className="flex justify-between items-center mb-1">
-                    <span className="text-xs text-iaf-sky/70">{skill.name}</span>
-                    <span className="text-xs text-iaf-sky/50">{skill.level}/{skill.maxLevel}</span>
+                    <span className="text-xs text-slate-600">{skill.name}</span>
+                    <span className="text-xs text-slate-500">{skill.level}/{skill.maxLevel}</span>
                   </div>
                   <ProgressBar
                     value={skill.level}
@@ -342,14 +342,14 @@ export default function TraineeDashboardPage() {
           </Card>
 
           {/* Alerts */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-iaf-warning" />
+              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                <AlertTriangle className="w-5 h-5 text-af-orange" />
                 Alerts
               </CardTitle>
               {unreadAlerts.length > 0 && (
-                <span className="px-2 py-0.5 bg-iaf-alert/20 text-iaf-alert text-xs rounded-full">
+                <span className="px-2 py-0.5 bg-af-orange/10 text-af-orange text-xs rounded-full">
                   {unreadAlerts.length}
                 </span>
               )}
@@ -358,14 +358,14 @@ export default function TraineeDashboardPage() {
               {alerts.slice(0, 3).map((alert) => (
                 <div
                   key={alert.id}
-                  className="p-3 rounded-lg bg-iaf-navy-light/30 border-l-2 border-iaf-warning"
+                  className="p-3 rounded-lg bg-slate-50 border-l-2 border-af-orange"
                 >
                   <div className="flex items-start gap-2">
                     <StatusBadge status={alert.type} size="sm" showDot={false} />
                     <div className="flex-1">
-                      <p className="text-sm font-medium text-iaf-sky">{alert.title}</p>
-                      <p className="text-xs text-iaf-sky/50 line-clamp-2">{alert.message}</p>
-                      <p className="text-xs text-iaf-sky/30 mt-1">
+                      <p className="text-sm font-medium text-slate-900">{alert.title}</p>
+                      <p className="text-xs text-slate-500 line-clamp-2">{alert.message}</p>
+                      <p className="text-xs text-slate-400 mt-1">
                         {formatRelativeTime(alert.timestamp)}
                       </p>
                     </div>
@@ -373,30 +373,30 @@ export default function TraineeDashboardPage() {
                 </div>
               ))}
               {alerts.length === 0 && (
-                <p className="text-xs text-iaf-sky/40 text-center py-2">No active alerts.</p>
+                <p className="text-xs text-slate-400 text-center py-2">No active alerts.</p>
               )}
             </CardContent>
           </Card>
 
           {/* Recent Activity */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200">
             <CardHeader className="pb-2">
-              <CardTitle className="text-lg text-iaf-sky">Recent Activity</CardTitle>
+              <CardTitle className="text-lg text-slate-900">Recent Activity</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {progress?.recentActivity.slice(0, 4).map((activity) => (
                 <div key={activity.id} className="flex items-start gap-3">
-                  <div className="w-2 h-2 rounded-full bg-iaf-gold mt-1.5 flex-shrink-0" />
+                  <div className="w-2 h-2 rounded-full bg-af-orange mt-1.5 flex-shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-iaf-sky truncate">{activity.title}</p>
-                    <p className="text-xs text-iaf-sky/50">
+                    <p className="text-sm text-slate-900 truncate">{activity.title}</p>
+                    <p className="text-xs text-slate-500">
                       {formatRelativeTime(activity.timestamp)}
                     </p>
                   </div>
                 </div>
               ))}
               {!progress?.recentActivity.length && (
-                <p className="text-xs text-iaf-sky/40 text-center py-2">No recent activity.</p>
+                <p className="text-xs text-slate-400 text-center py-2">No recent activity.</p>
               )}
             </CardContent>
           </Card>

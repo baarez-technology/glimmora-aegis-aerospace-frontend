@@ -55,20 +55,20 @@ export default function LoginPage() {
     <div className="min-h-screen bg-background iaf-grid-pattern flex items-center justify-center p-4">
       {/* Background Elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-20 w-64 h-64 bg-iaf-gold/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-20 w-96 h-96 bg-iaf-cyan/5 rounded-full blur-3xl" />
+        <div className="absolute top-20 left-20 w-64 h-64 bg-af-orange/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 right-20 w-96 h-96 bg-af-blue/5 rounded-full blur-3xl" />
       </div>
 
       <div className="w-full max-w-5xl grid lg:grid-cols-2 gap-8 items-center relative z-10">
         {/* Left Side - Branding */}
         <div className="hidden lg:flex flex-col items-center text-center space-y-6">
           <div className="relative">
-            <div className="w-32 h-32 rounded-full bg-iaf-gold/20 flex items-center justify-center">
-              <div className="w-24 h-24 rounded-full bg-iaf-gold/30 flex items-center justify-center">
-                <Plane className="w-14 h-14 text-white" />
+            <div className="w-32 h-32 rounded-full bg-af-orange/10 flex items-center justify-center border border-af-orange/20">
+              <div className="w-24 h-24 rounded-full bg-af-orange/20 flex items-center justify-center">
+                <Plane className="w-14 h-14 text-af-orange" />
               </div>
             </div>
-            <div className="absolute -top-2 -right-2 w-6 h-6 bg-iaf-success rounded-full animate-pulse" />
+            <div className="absolute -top-2 -right-2 w-6 h-6 bg-iaf-success rounded-full animate-pulse shadow-[0_0_10px_rgba(34,197,94,0.5)]" />
           </div>
           
           <div>
@@ -95,9 +95,9 @@ export default function LoginPage() {
               <Shield className="w-5 h-5 text-iaf-success" />
               <span className="text-sm text-iaf-success font-medium">Defense Grade Security</span>
             </div>
-            <div className="flex items-center gap-2 px-4 py-2 bg-iaf-cyan/10 border border-iaf-cyan/30 rounded-lg">
-              <Lock className="w-5 h-5 text-iaf-cyan" />
-              <span className="text-sm text-iaf-cyan font-medium">Encrypted</span>
+            <div className="flex items-center gap-2 px-4 py-2 bg-iaf-cyan/5 border border-af-blue/20 rounded-lg">
+              <Lock className="w-5 h-5 text-af-blue" />
+              <span className="text-sm text-af-blue font-medium">Encrypted</span>
             </div>
           </div>
         </div>
@@ -106,8 +106,8 @@ export default function LoginPage() {
         <Card className="bg-white border-af-gray-light shadow-2xl">
           <CardHeader className="space-y-1">
             <div className="flex items-center justify-center lg:hidden mb-4">
-              <div className="w-16 h-16 rounded-full bg-iaf-gold/20 flex items-center justify-center">
-                <Plane className="w-8 h-8 text-white" />
+              <div className="w-16 h-16 rounded-full bg-af-orange/20 flex items-center justify-center">
+                <Plane className="w-8 h-8 text-af-orange" />
               </div>
             </div>
             <CardTitle className="text-2xl text-center text-af-navy">

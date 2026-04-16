@@ -38,7 +38,7 @@ export default function AdminSecurityPage() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-white">
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-slate-500">
         <RefreshCw className="w-12 h-12 animate-spin text-af-blue mb-4" />
         <p className="text-lg font-medium tracking-wide">Secure Link Establishing...</p>
       </div>
@@ -53,7 +53,7 @@ export default function AdminSecurityPage() {
         icon={Lock}
         actions={
           <Button 
-            className="bg-af-blue text-white hover:bg-af-midnight"
+            className="bg-af-blue text-white hover:bg-af-blue/90 shadow-md"
             onClick={handleSave}
             disabled={isSaving}
           >
@@ -65,17 +65,17 @@ export default function AdminSecurityPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Authentication Settings */}
-        <Card className="bg-af-navy border-af-navy/20">
+        <Card className="bg-white border-slate-200 shadow-sm">
           <CardHeader className="flex flex-row items-center gap-3">
             <ShieldCheck className="w-6 h-6 text-af-green" />
-            <CardTitle className="text-lg text-white">Authentication Protocol</CardTitle>
+            <CardTitle className="text-lg text-slate-900 font-bold">Authentication Protocol</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="p-4 rounded-lg bg-af-midnight/30 flex items-center justify-between border border-af-navy/20">
+            <div className="p-4 rounded-lg bg-slate-50 flex items-center justify-between border border-slate-100 shadow-sm">
               <div className="flex items-center gap-3">
                 <Fingerprint className="w-5 h-5 text-af-blue" />
                 <div>
-                  <p className="text-sm font-medium text-white font-mono uppercase tracking-wider">Multi-Factor Authentication</p>
+                  <p className="text-sm font-bold text-slate-900 uppercase tracking-wider">Multi-Factor Authentication</p>
                   <p className="text-xs text-slate-400 mt-1">Requires biometric or hardware-based token</p>
                 </div>
               </div>
@@ -99,7 +99,7 @@ export default function AdminSecurityPage() {
                     type="number"
                     value={settings?.passwordPolicy?.minLength}
                     onChange={(e) => setSettings({ ...settings, passwordPolicy: { ...settings.passwordPolicy, minLength: Number(e.target.value) } })}
-                    className="w-full bg-af-midnight/30 border border-af-midnight/40 rounded px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-af-blue/50"
+                    className="w-full bg-white border border-slate-200 rounded px-3 py-2 text-slate-900 focus:outline-none focus:ring-1 focus:ring-af-blue/50 shadow-sm"
                   />
                 </div>
                 <div className="space-y-2">
@@ -108,7 +108,7 @@ export default function AdminSecurityPage() {
                     type="number"
                     value={settings?.passwordPolicy?.passwordHistory}
                     onChange={(e) => setSettings({ ...settings, passwordPolicy: { ...settings.passwordPolicy, passwordHistory: Number(e.target.value) } })}
-                    className="w-full bg-af-midnight/30 border border-af-midnight/40 rounded px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-af-blue/50"
+                    className="w-full bg-white border border-slate-200 rounded px-3 py-2 text-slate-900 focus:outline-none focus:ring-1 focus:ring-af-blue/50 shadow-sm"
                   />
                 </div>
               </div>
@@ -117,10 +117,10 @@ export default function AdminSecurityPage() {
         </Card>
 
         {/* Global Security Status */}
-        <Card className="bg-af-navy border-af-navy/20">
+        <Card className="bg-white border-slate-200 shadow-sm">
           <CardHeader className="flex flex-row items-center gap-3">
              <ShieldAlert className="w-6 h-6 text-af-blue" />
-            <CardTitle className="text-lg text-white">System Perimeter Status</CardTitle>
+            <CardTitle className="text-lg text-slate-900 font-bold">System Perimeter Status</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="flex items-center gap-4 bg-af-blue/10 border border-af-blue/20 p-4 rounded-lg">
@@ -134,21 +134,21 @@ export default function AdminSecurityPage() {
             <div className="space-y-4 pt-4">
                <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-white uppercase font-mono">Session Expiry (Min)</p>
+                    <p className="text-sm font-bold text-slate-900 uppercase">Session Expiry (Min)</p>
                     <p className="text-xs text-slate-400 mt-1">Automatic logout after inactivity</p>
                   </div>
                   <input
                     type="number"
                     value={settings?.sessionTimeout}
                     onChange={(e) => setSettings({ ...settings, sessionTimeout: Number(e.target.value) })}
-                    className="w-24 bg-af-midnight/30 border border-af-midnight/40 rounded px-3 py-2 text-white text-center focus:outline-none focus:ring-1 focus:ring-af-blue/50"
+                    className="w-24 bg-white border border-slate-200 rounded px-3 py-2 text-slate-900 text-center focus:outline-none focus:ring-1 focus:ring-af-blue/50 shadow-sm"
                   />
                </div>
 
-                <div className="flex items-center justify-between p-4 rounded-lg bg-af-midnight/30 border border-af-navy/20">
+                <div className="flex items-center justify-between p-4 rounded-lg bg-slate-50 border border-slate-100 shadow-sm">
                   <div className="flex items-center gap-3">
                     <Key className="w-5 h-5 text-af-yellow" />
-                     <p className="text-sm font-medium text-white uppercase font-mono">Last Protocol Update</p>
+                     <p className="text-sm font-bold text-slate-900 uppercase">Last Protocol Update</p>
                   </div>
                   <span className="text-xs text-slate-400 font-mono italic">{new Date(settings?.lastUpdated).toLocaleString()}</span>
                </div>
