@@ -51,7 +51,7 @@ export default function LoginPage() {
 
 
   return (
-    <div className="min-h-screen bg-iaf-navy-dark iaf-grid-pattern flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background iaf-grid-pattern flex items-center justify-center p-4">
       {/* Background Elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-20 left-20 w-64 h-64 bg-iaf-gold/5 rounded-full blur-3xl" />
@@ -64,26 +64,26 @@ export default function LoginPage() {
           <div className="relative">
             <div className="w-32 h-32 rounded-full bg-iaf-gold/20 flex items-center justify-center">
               <div className="w-24 h-24 rounded-full bg-iaf-gold/30 flex items-center justify-center">
-                <Plane className="w-14 h-14 text-iaf-gold" />
+                <Plane className="w-14 h-14 text-white" />
               </div>
             </div>
             <div className="absolute -top-2 -right-2 w-6 h-6 bg-iaf-success rounded-full animate-pulse" />
           </div>
           
           <div>
-            <h1 className="text-5xl font-bold text-iaf-sky mb-2" style={{ fontFamily: "'Noto Sans Devanagari', sans-serif" }}>
+            <h1 className="text-5xl font-bold text-af-navy mb-2" style={{ fontFamily: "'Noto Sans Devanagari', sans-serif" }}>
               भारतीय वायु सेना
             </h1>
-            <h2 className="text-2xl font-semibold text-iaf-gold iaf-text-glow tracking-wider">
+            <h2 className="text-2xl font-semibold text-af-blue iaf-text-glow tracking-wider">
               INDIAN AIR FORCE
             </h2>
           </div>
           
           <div className="space-y-2">
-            <h3 className="text-xl font-medium text-iaf-sky/90">
+            <h3 className="text-xl font-medium text-af-navy/90">
               Global Training Intelligence Platform
             </h3>
-            <p className="text-sm text-iaf-sky/60 max-w-md">
+            <p className="text-sm text-af-midnight/60 max-w-md">
               Advanced AI-driven training system for aircraft systems, digital twins, 
               and mission simulations. Secure, scalable, and mission-ready.
             </p>
@@ -102,17 +102,17 @@ export default function LoginPage() {
         </div>
 
         {/* Right Side - Login Form */}
-        <Card className="bg-iaf-navy/90 border-iaf-navy-light/50 backdrop-blur-md">
+        <Card className="bg-white border-af-gray-light shadow-2xl">
           <CardHeader className="space-y-1">
             <div className="flex items-center justify-center lg:hidden mb-4">
               <div className="w-16 h-16 rounded-full bg-iaf-gold/20 flex items-center justify-center">
-                <Plane className="w-8 h-8 text-iaf-gold" />
+                <Plane className="w-8 h-8 text-white" />
               </div>
             </div>
-            <CardTitle className="text-2xl text-center text-iaf-sky">
+            <CardTitle className="text-2xl text-center text-af-navy">
               Secure Login
             </CardTitle>
-            <CardDescription className="text-center text-iaf-sky/60">
+            <CardDescription className="text-center text-af-midnight/60">
               Enter your credentials to access the training platform
             </CardDescription>
           </CardHeader>
@@ -127,7 +127,7 @@ export default function LoginPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-iaf-sky/80">
+                <Label htmlFor="email" className="text-af-navy/80">
                   Email Address
                 </Label>
                 <Input
@@ -138,12 +138,12 @@ export default function LoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="off"
-                  className="bg-iaf-navy-light/50 border-iaf-navy-light text-iaf-sky placeholder:text-iaf-sky/40 focus:border-iaf-gold focus:ring-iaf-gold/20"
+                  className="bg-white border-af-gray-light text-af-navy placeholder:text-af-midnight/40 focus:border-af-blue focus:ring-af-blue/20"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-iaf-sky/80">
+                <Label htmlFor="password" className="text-af-navy/80">
                   Password
                 </Label>
                 <div className="relative">
@@ -155,12 +155,12 @@ export default function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     autoComplete="off"
-                    className="bg-iaf-navy-light/50 border-iaf-navy-light text-iaf-sky placeholder:text-iaf-sky/40 focus:border-iaf-gold focus:ring-iaf-gold/20 pr-10"
+                    className="bg-white border-af-gray-light text-af-navy placeholder:text-af-midnight/40 focus:border-af-blue focus:ring-af-blue/20 pr-10"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-iaf-sky/50 hover:text-iaf-sky"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-af-midnight/50 hover:text-af-navy"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -171,11 +171,11 @@ export default function LoginPage() {
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
-                    className="w-4 h-4 rounded border-iaf-navy-light bg-iaf-navy-light text-iaf-gold focus:ring-iaf-gold/20"
+                    className="w-4 h-4 rounded border-af-gray-light bg-white text-af-blue focus:ring-af-blue/20"
                   />
-                  <span className="text-sm text-iaf-sky/60">Remember me</span>
+                  <span className="text-sm text-af-midnight/60">Remember me</span>
                 </label>
-                <a href="#" className="text-sm text-iaf-gold hover:text-iaf-gold-light">
+                <a href="#" className="text-sm text-af-blue hover:text-af-midnight">
                   Forgot password?
                 </a>
               </div>
@@ -183,7 +183,7 @@ export default function LoginPage() {
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-iaf-gold hover:bg-iaf-gold-light text-iaf-navy-dark font-semibold"
+                className="w-full bg-af-blue hover:bg-af-midnight text-white font-semibold"
               >
                 {isLoading ? 'Authenticating...' : 'Sign In'}
               </Button>
@@ -196,7 +196,7 @@ export default function LoginPage() {
 
       {/* Footer */}
       <div className="fixed bottom-4 left-0 right-0 text-center">
-        <p className="text-xs text-iaf-sky/40">
+        <p className="text-xs text-af-midnight/40">
           © 2024 Indian Air Force. All rights reserved. | Classified System - Authorized Personnel Only
         </p>
       </div>

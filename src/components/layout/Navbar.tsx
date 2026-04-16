@@ -56,14 +56,14 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
   };
 
   return (
-    <header className="fixed top-0 right-0 left-0 z-30 h-16 bg-iaf-navy-dark/95 backdrop-blur-md border-b border-iaf-navy-light/30">
+    <header className="fixed top-0 right-0 left-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-af-gray-light">
       <div className="flex items-center justify-between h-full px-4 lg:px-6">
         {/* Left Section */}
         <div className="flex items-center gap-4 flex-1">
           {showMenuButton && (
             <button
               onClick={onMenuToggle}
-              className="p-2 rounded-md hover:bg-iaf-navy-light/50 text-iaf-sky/70 hover:text-iaf-sky transition-colors"
+              className="p-2 rounded-md hover:bg-af-gray-light/50 text-af-midnight/70 hover:text-af-navy transition-colors"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -71,16 +71,16 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
           
           {/* Logo - visible on mobile */}
           <Link to="/" className="flex items-center gap-2 lg:hidden">
-            <div className="w-8 h-8 rounded-full bg-iaf-gold flex items-center justify-center">
-              <Plane className="w-5 h-5 text-iaf-navy-dark" />
+            <div className="w-8 h-8 rounded-full bg-af-blue flex items-center justify-center">
+              <Plane className="w-5 h-5 text-white" />
             </div>
-            <span className="text-sm font-bold text-iaf-sky">IAF TRAINING</span>
+            <span className="text-sm font-bold text-af-navy">IAF TRAINING</span>
           </Link>
           
           {/* Mobile Search Toggle */}
           <button
             onClick={() => setShowSearch(!showSearch)}
-            className="md:hidden p-2 rounded-md hover:bg-iaf-navy-light/50 text-iaf-sky/70"
+            className="md:hidden p-2 rounded-md hover:bg-af-gray-light/50 text-af-midnight/70"
           >
             <Search className="w-5 h-5" />
           </button>
@@ -89,21 +89,21 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
         {/* Center Section - Search Bar */}
         <div className="flex-1 flex justify-center">
           <div className={cn(
-            'hidden md:flex items-center gap-2 bg-iaf-navy-light rounded-lg px-4 py-2.5 border border-iaf-navy-light hover:border-iaf-gold/50 transition-colors',
-            showSearch && 'flex absolute left-16 right-4 z-50'
+            'hidden md:flex items-center gap-2 bg-af-gray-light/50 rounded-lg px-4 py-2.5 border border-af-gray-light hover:border-af-blue/50 transition-colors',
+            showSearch && 'flex absolute left-16 right-4 z-50 bg-white'
           )}>
-            <Search className="w-4 h-4 text-iaf-sky/80" />
+            <Search className="w-4 h-4 text-af-midnight/80" />
             <input
               type="text"
               placeholder="Search courses, modules, documentation..."
-              className="bg-transparent border-none outline-none text-sm text-iaf-sky placeholder:text-iaf-sky/70 w-64 lg:w-80"
+              className="bg-transparent border-none outline-none text-sm text-af-navy placeholder:text-af-midnight/50 w-64 lg:w-80"
             />
             {showSearch && (
               <button
                 onClick={() => setShowSearch(false)}
-                className="p-1 hover:bg-iaf-navy-light rounded"
+                className="p-1 hover:bg-af-gray-light rounded"
               >
-                <X className="w-4 h-4 text-iaf-sky/60" />
+                <X className="w-4 h-4 text-af-midnight/60" />
               </button>
             )}
           </div>
@@ -113,14 +113,14 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
         <div className="flex items-center justify-end gap-4 flex-1">
           {/* Date/Time */}
           <div className="hidden lg:flex flex-col items-end">
-            <span className="text-xs text-iaf-sky/60">
+            <span className="text-xs text-af-midnight/60">
               {currentTime.toLocaleDateString('en-IN', { 
                 day: '2-digit', 
                 month: 'short', 
                 year: 'numeric' 
               })}
             </span>
-            <span className="text-sm font-mono text-iaf-sky">
+            <span className="text-sm font-mono text-af-navy">
               {currentTime.toLocaleTimeString('en-IN', { 
                 hour: '2-digit', 
                 minute: '2-digit',
@@ -139,7 +139,7 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
           {/* Notifications */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="relative p-2 rounded-md hover:bg-iaf-navy-light/50 text-iaf-sky/70 hover:text-iaf-sky transition-colors">
+              <button className="relative p-2 rounded-md hover:bg-af-gray-light/50 text-af-midnight/70 hover:text-af-navy transition-colors">
                 <Bell className="w-5 h-5" />
                 {unreadAlerts.length > 0 && (
                   <span className="absolute top-1 right-1 w-4 h-4 bg-iaf-alert rounded-full text-[10px] font-bold text-white flex items-center justify-center">
@@ -148,16 +148,16 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
                 )}
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-80 bg-iaf-navy border-iaf-navy-light">
-              <div className="flex items-center justify-between px-3 py-2 border-b border-iaf-navy-light">
-                <span className="text-sm font-medium text-iaf-sky">Notifications</span>
-                <span className="text-xs text-iaf-sky/60">{unreadAlerts.length} unread</span>
+            <DropdownMenuContent align="end" className="w-80 bg-white border-af-gray-light">
+              <div className="flex items-center justify-between px-3 py-2 border-b border-af-gray-light">
+                <span className="text-sm font-medium text-af-navy">Notifications</span>
+                <span className="text-xs text-af-midnight/60">{unreadAlerts.length} unread</span>
               </div>
               <div className="max-h-64 overflow-y-auto">
                 {alerts.map((alert) => (
                   <DropdownMenuItem
                     key={alert.id}
-                    className="px-3 py-2 hover:bg-iaf-navy-light/70 hover:border-l-2 hover:border-iaf-gold focus:bg-iaf-navy-light/70 cursor-pointer border-l-2 border-transparent transition-all"
+                    className="px-3 py-2 hover:bg-af-gray-light/70 hover:border-l-2 hover:border-af-blue focus:bg-af-gray-light/70 cursor-pointer border-l-2 border-transparent transition-all"
                   >
                     <div className="flex items-start gap-3">
                       <div className={cn(
@@ -167,9 +167,9 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
                         alert.type === 'info' && 'bg-iaf-cyan'
                       )} />
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-iaf-sky truncate">{alert.title}</p>
-                        <p className="text-xs text-iaf-sky/60 line-clamp-2">{alert.message}</p>
-                        <p className="text-xs text-iaf-sky/40 mt-1">
+                        <p className="text-sm font-medium text-af-navy truncate">{alert.title}</p>
+                        <p className="text-xs text-af-midnight/60 line-clamp-2">{alert.message}</p>
+                        <p className="text-xs text-af-midnight/40 mt-1">
                           {new Date(alert.timestamp).toLocaleTimeString()}
                         </p>
                       </div>
@@ -187,35 +187,35 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
           {user && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-2 p-1 rounded-full hover:bg-iaf-navy-light/50 transition-colors">
+                <button className="flex items-center gap-2 p-1 rounded-full hover:bg-af-gray-light/50 transition-colors">
                   <img
                     src={user.avatar}
                     alt={user.name}
                     className="w-8 h-8 rounded-full bg-iaf-navy-light"
                   />
                   <div className="hidden sm:block text-left">
-                    <p className="text-sm font-medium text-iaf-sky">{user.name}</p>
+                    <p className="text-sm font-medium text-af-navy">{user.name}</p>
                     <Badge variant="outline" className={cn('text-[10px] px-1 py-0', getRoleBadge(user.role).color)}>
                       {getRoleBadge(user.role).label}
                     </Badge>
                   </div>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 bg-iaf-navy border-iaf-navy-light">
-                <div className="px-3 py-2 border-b border-iaf-navy-light">
-                  <p className="text-sm font-medium text-iaf-sky">{user.name}</p>
-                  <p className="text-xs text-iaf-sky/60">{user.email}</p>
-                  <p className="text-xs text-iaf-sky/40 mt-1">{user.rank}</p>
+              <DropdownMenuContent align="end" className="w-56 bg-white border-af-gray-light">
+                <div className="px-3 py-2 border-b border-af-gray-light">
+                  <p className="text-sm font-medium text-af-navy">{user.name}</p>
+                  <p className="text-xs text-af-midnight/60">{user.email}</p>
+                  <p className="text-xs text-af-midnight/40 mt-1">{user.rank}</p>
                 </div>
-                <DropdownMenuItem className="text-iaf-sky/70 hover:text-iaf-sky hover:bg-iaf-navy-light cursor-pointer">
+                <DropdownMenuItem className="text-af-midnight/70 hover:text-af-navy hover:bg-af-gray-light cursor-pointer">
                   <UserIcon className="w-4 h-4 mr-2" />
                   Profile
                 </DropdownMenuItem>
-                <DropdownMenuItem className="text-iaf-sky/70 hover:text-iaf-sky hover:bg-iaf-navy-light cursor-pointer">
+                <DropdownMenuItem className="text-af-midnight/70 hover:text-af-navy hover:bg-af-gray-light cursor-pointer">
                   <Settings className="w-4 h-4 mr-2" />
                   Settings
                 </DropdownMenuItem>
-                <DropdownMenuSeparator className="bg-iaf-navy-light" />
+                <DropdownMenuSeparator className="bg-af-gray-light" />
                 <DropdownMenuItem
                   onClick={() => {
                     import('@/lib/auth').then(({ logout }) => {
@@ -223,7 +223,7 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
                       window.location.href = '/login';
                     });
                   }}
-                  className="text-iaf-alert hover:text-iaf-alert hover:bg-iaf-navy-light cursor-pointer"
+                  className="text-af-orange hover:text-af-orange hover:bg-af-gray-light cursor-pointer"
                 >
                   <LogOut className="w-4 h-4 mr-2" />
                   Logout

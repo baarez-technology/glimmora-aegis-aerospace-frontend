@@ -50,12 +50,12 @@ export function ProgressBar({
     <div className={cn('w-full', className)}>
       {showLabel && labelPosition === 'outside' && (
         <div className="flex justify-between items-center mb-1">
-          <span className="text-xs text-iaf-sky/60">Progress</span>
-          <span className="text-xs font-medium text-iaf-sky">{Math.round(percentage)}%</span>
+          <span className="text-xs text-af-midnight/60">Progress</span>
+          <span className="text-xs font-medium text-af-navy">{Math.round(percentage)}%</span>
         </div>
       )}
       <div className={cn(
-        'w-full bg-iaf-navy-light/50 rounded-full overflow-hidden',
+        'w-full bg-af-gray-light rounded-full overflow-hidden',
         sizeClasses[size]
       )}>
         <div
@@ -66,7 +66,7 @@ export function ProgressBar({
           style={{ width: `${percentage}%` }}
         >
           {showLabel && labelPosition === 'inside' && size === 'lg' && (
-            <span className="text-xs font-medium text-iaf-navy-dark px-2">
+            <span className="text-xs font-medium text-white px-2">
               {Math.round(percentage)}%
             </span>
           )}
