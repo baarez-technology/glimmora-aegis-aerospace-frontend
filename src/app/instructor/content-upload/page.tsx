@@ -267,13 +267,31 @@ Keywords should be specific technical terms that can match training video tags.`
     setGeneratingIds(prev => new Set(prev).add(mod.id));
     try {
       await generateModuleVideo(mod.id);
-      // Server confirmed processing — switch to videoStatus tracking, clear spinner flag
       setMatchedModules(prev => prev.map(m => m.id === mod.id ? { ...m, videoStatus: 'processing' as const } : m));
       setGeneratingIds(prev => { const s = new Set(prev); s.delete(mod.id); return s; });
     } catch {
       setGeneratingIds(prev => { const s = new Set(prev); s.delete(mod.id); return s; });
     }
   };
+
+  const handleGenerateAll = () => {
+    const pending = matchedModules.filter(
+      m => !m.videoStatus || m.videoStatus === 'none' || m.videoStatus === 'error'
+    );
+    pending.forEach(mod => handleGenerateVideo(mod));
+  };
+
+  // Auto-generate all when entering the generate step
+  useEffect(() => {
+    if (currentStep !== 'generate' || matchedModules.length === 0) return;
+    const pending = matchedModules.filter(
+      m => !m.videoStatus || m.videoStatus === 'none' || m.videoStatus === 'error'
+    );
+    if (pending.length > 0) {
+      pending.forEach(mod => handleGenerateVideo(mod));
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentStep]);
 
   // ── Trainee Selection ────────────────────────────────────────────────
   const toggleTrainee = (traineeId: string) => {
@@ -627,9 +645,21 @@ Keywords should be specific technical terms that can match training video tags.`
               </Badge>
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-sm text-slate-500 mb-4">
-                These modules match your extracted topics. Generate AI training videos for each one.
-              </p>
+              <div className="flex items-center justify-between mb-4">
+                <p className="text-sm text-slate-500">
+                  AI video generation started automatically for all matched modules. Videos are stored to your library when ready.
+                </p>
+                {matchedModules.some(m => !m.videoStatus || m.videoStatus === 'none' || m.videoStatus === 'error') && (
+                  <Button
+                    size="sm"
+                    onClick={handleGenerateAll}
+                    className="bg-af-blue hover:bg-af-navy text-white gap-1.5 shrink-0 ml-4"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    Generate All
+                  </Button>
+                )}
+              </div>
 
               {matchedModules.map(mod => (
                 <div key={mod.id} className="flex items-center gap-4 p-4 rounded-lg border border-slate-200 bg-slate-50 shadow-sm">

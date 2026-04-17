@@ -58,6 +58,14 @@ export default function DigitalTwinPage() {
     ? aircraftSystems
     : aircraftSystems.filter(s => s.category === selectedCategory);
 
+  // Keep selectedSystem in sync when category filter changes
+  useEffect(() => {
+    if (filteredSystems.length > 0 && !filteredSystems.find(s => s.id === selectedSystem?.id)) {
+      setSelectedSystem(filteredSystems[0]);
+      setSelectedComponent(filteredSystems[0].components[0] ?? null);
+    }
+  }, [filteredSystems]);
+
   const overallHealth = aircraftSystems.length > 0 
     ? Math.round(aircraftSystems.reduce((acc, sys) => acc + sys.health, 0) / aircraftSystems.length)
     : 0;
@@ -91,6 +99,8 @@ export default function DigitalTwinPage() {
       </div>
     );
   }
+
+  if (!selectedSystem) return null;
 
   return (
     <div className="p-6 space-y-6">
