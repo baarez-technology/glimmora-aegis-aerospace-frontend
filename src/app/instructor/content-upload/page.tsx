@@ -250,14 +250,38 @@ Keywords should be specific technical terms that can match training video tags.`
       const baseName = fileName.replace(/\.[^.]+$/, '').replace(/[_-]/g, ' ');
       setAssignmentTitle(`Training: ${baseName}`);
 
-      // Load modules, courses, and match to topics
+      // Load modules and courses
       const [mods, crses] = await Promise.all([listModules(), getCourses()]);
       setAllModules(mods);
       setCourses(crses);
-      if (crses.length > 0) setSelectedCourseId(crses[0].id);
-      const matched2 = mods.filter(m => topics.some(t => topicMatchesModule(t, m)));
-      setMatchedModules(matched2.length > 0 ? matched2 : mods.slice(0, 4));
+      const defaultCourseId = crses[0]?.id ?? '';
+      if (defaultCourseId) setSelectedCourseId(defaultCourseId);
       setModuleTitle(baseName);
+
+      // Match existing modules to extracted topics
+      const existingMatched = mods.filter(m => topics.some(t => topicMatchesModule(t, m)));
+
+      // For topics without a matching module, create new persistent modules
+      const unmatchedTopics = topics.filter(t => !mods.some(m => topicMatchesModule(t, m)));
+      let newModules: Module[] = [];
+      if (defaultCourseId && unmatchedTopics.length > 0) {
+        newModules = await Promise.all(
+          unmatchedTopics.map(t =>
+            createModule({
+              courseId: defaultCourseId,
+              title: t.name,
+              description: t.description,
+              documentation: t.keywords.join(', '),
+              procedures: [],
+              diagrams: [],
+              duration: '30 min',
+            })
+          )
+        );
+      }
+
+      const allMatched = [...existingMatched, ...newModules];
+      setMatchedModules(allMatched.length > 0 ? allMatched : mods.slice(0, 4));
 
       setCurrentStep('topics');
     } catch (err) {
@@ -374,8 +398,14 @@ Generate 4-6 procedures. caution and warning are optional — only include if ge
         duration: '30 min',
       });
       setSavedModuleId(mod.id);
-      // Kick off video generation for the new module
+      // Add to matched modules so it appears in the generate step
+      setMatchedModules(prev => {
+        if (prev.some(m => m.id === mod.id)) return prev;
+        return [...prev, mod];
+      });
+      // Kick off video generation
       await generateModuleVideo(mod.id);
+      setMatchedModules(prev => prev.map(m => m.id === mod.id ? { ...m, videoStatus: 'processing' as const } : m));
     } catch (e) {
       setError('Failed to store module');
     } finally {
