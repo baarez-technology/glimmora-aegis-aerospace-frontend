@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { DashboardCard } from '@/components/ui/DashboardCard';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { traineeProgress, courses } from '@/data/mockData';
-import { formatRelativeTime } from '@/lib/utils';
+import { formatRelativeTime, cn } from '@/lib/utils';
+import { getProgress } from '@/lib/progress';
+import { getCourses } from '@/lib/courses';
+import type { TraineeProgress, Course } from '@/types';
 import {
   GraduationCap,
   TrendingUp,
@@ -16,16 +19,38 @@ import {
   Activity,
   CheckCircle,
   BarChart3,
+  Loader2,
 } from 'lucide-react';
 
 export default function ProgressPage() {
   const [timeRange, setTimeRange] = useState('week');
+  const [traineeProgress, setTraineeProgress] = useState<TraineeProgress | null>(null);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([
+      getProgress(),
+      getCourses()
+    ]).then(([progressData, coursesData]) => {
+      setTraineeProgress(progressData as TraineeProgress);
+      setCourses(Array.isArray(coursesData) ? coursesData : []);
+    }).catch(console.error).finally(() => setLoading(false));
+  }, []);
+
+  if (loading) {
+     return <div className="p-6 flex items-center justify-center min-h-[50vh]"><Loader2 className="w-8 h-8 animate-spin text-af-blue" /></div>;
+  }
+
+  if (!traineeProgress) {
+     return <div className="p-6 font-bold text-center text-slate-500 mt-20">No progress data available.</div>;
+  }
   
   const completedCourses = courses.filter(c => c.status === 'completed');
   const inProgressCourses = courses.filter(c => c.status === 'in-progress');
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 space-y-6 text-slate-900">
       <PageHeader
         title="Training Progress"
         subtitle="Track your learning journey and achievements"
@@ -64,31 +89,31 @@ export default function ProgressPage() {
 
       {/* Main Content */}
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="bg-iaf-navy-light/50 border border-iaf-navy-light/50">
+        <TabsList className="bg-slate-50 border border-slate-200 p-1 rounded-xl">
           <TabsTrigger
             value="overview"
-            className="data-[state=active]:bg-iaf-gold data-[state=active]:text-iaf-navy-dark"
+            className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-af-blue font-semibold"
           >
             <BarChart3 className="w-4 h-4 mr-2" />
             Overview
           </TabsTrigger>
           <TabsTrigger
             value="courses"
-            className="data-[state=active]:bg-iaf-gold data-[state=active]:text-iaf-navy-dark"
+            className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-af-blue font-semibold"
           >
             <BookOpen className="w-4 h-4 mr-2" />
             Courses
           </TabsTrigger>
           <TabsTrigger
             value="skills"
-            className="data-[state=active]:bg-iaf-gold data-[state=active]:text-iaf-navy-dark"
+            className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-af-blue font-semibold"
           >
             <Target className="w-4 h-4 mr-2" />
             Skills
           </TabsTrigger>
           <TabsTrigger
             value="activity"
-            className="data-[state=active]:bg-iaf-gold data-[state=active]:text-iaf-navy-dark"
+            className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-af-blue font-semibold"
           >
             <Activity className="w-4 h-4 mr-2" />
             Activity
@@ -99,13 +124,14 @@ export default function ProgressPage() {
         <TabsContent value="overview" className="mt-6 space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Progress Chart Placeholder */}
-            <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+            <Card className="bg-white border-slate-200 shadow-sm overflow-hidden">
+              <div className="h-1 bg-af-blue" />
               <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle className="text-lg text-iaf-sky">Progress Trend</CardTitle>
+                <CardTitle className="text-lg text-slate-900 font-bold">Progress Trend</CardTitle>
                 <select
                   value={timeRange}
                   onChange={(e) => setTimeRange(e.target.value)}
-                  className="bg-iaf-navy-light/50 border border-iaf-navy-light rounded px-2 py-1 text-xs text-iaf-sky"
+                  className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 focus:outline-none focus:ring-2 focus:ring-af-blue/10"
                 >
                   <option value="week">Last Week</option>
                   <option value="month">Last Month</option>
@@ -113,42 +139,48 @@ export default function ProgressPage() {
                 </select>
               </CardHeader>
               <CardContent>
-                <div className="h-64 flex items-end justify-between gap-2">
-                  {[65, 68, 72, 70, 75, 78, 82].map((value, index) => (
-                    <div key={index} className="flex-1 flex flex-col items-center gap-2">
+                <div className="h-64 flex items-end justify-between gap-3 px-2">
+                  {[65, 68, 72, 70, 75, 78, 82].map((staticValue, index) => {
+                    const value = traineeProgress.overallProgress === 0 ? 0 : staticValue;
+                    return (
+                    <div key={index} className="flex-1 flex flex-col items-center gap-3 group">
                       <div
-                        className="w-full bg-iaf-gold/60 rounded-t transition-all duration-500"
+                        className="w-full bg-af-blue/20 group-hover:bg-af-blue/40 rounded-t-lg transition-all duration-300 relative"
                         style={{ height: `${value * 2}px` }}
-                      />
-                      <span className="text-xs text-iaf-sky/50">
+                      >
+                         <div className="absolute top-0 left-0 w-full h-1 bg-af-blue rounded-t-lg opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </div>
+                      <span className="text-xs font-bold text-slate-400 group-hover:text-af-blue transition-colors">
                         {['M', 'T', 'W', 'T', 'F', 'S', 'S'][index]}
                       </span>
                     </div>
-                  ))}
+                  )})}
                 </div>
               </CardContent>
             </Card>
 
             {/* Readiness Breakdown */}
-            <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+            <Card className="bg-white border-slate-200 shadow-sm overflow-hidden">
+              <div className="h-1 bg-af-orange" />
               <CardHeader>
-                <CardTitle className="text-lg text-iaf-sky">Readiness Breakdown</CardTitle>
+                <CardTitle className="text-lg text-slate-900 font-bold">Readiness Breakdown</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                {[
-                  { label: 'Technical Knowledge', value: 85 },
-                  { label: 'Practical Skills', value: 72 },
-                  { label: 'Emergency Procedures', value: 90 },
-                  { label: 'Simulation Performance', value: 78 },
-                ].map((item) => (
+              <CardContent className="space-y-6">
+                {traineeProgress.skills.map((skill) => {
+                  const item = {
+                    label: skill.name,
+                    value: Math.round((skill.level / skill.maxLevel) * 100),
+                    color: skill.category === 'Critical' ? 'bg-af-orange' : 'bg-af-blue'
+                  };
+                  return (
                   <div key={item.label}>
-                    <div className="flex justify-between items-center mb-1">
-                      <span className="text-sm text-iaf-sky/70">{item.label}</span>
-                      <span className="text-sm font-medium text-iaf-sky">{item.value}%</span>
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="text-sm font-semibold text-slate-700">{item.label}</span>
+                      <span className="text-sm font-bold text-slate-900">{item.value}%</span>
                     </div>
-                    <ProgressBar value={item.value} size="sm" showLabel={false} />
+                    <ProgressBar value={item.value} size="sm" showLabel={false} className={cn("[&>div]:"+item.color)} />
                   </div>
-                ))}
+                )})}
               </CardContent>
             </Card>
           </div>
@@ -156,19 +188,19 @@ export default function ProgressPage() {
           {/* Achievement Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { label: 'Modules Completed', value: traineeProgress.completedModules, icon: CheckCircle },
-              { label: 'Assessments Passed', value: 24, icon: Award },
-              { label: 'Simulations Run', value: 18, icon: Activity },
-              { label: 'Study Hours', value: 156, icon: Clock },
+              { label: 'Modules Completed', value: traineeProgress.completedModules || 0, icon: CheckCircle, color: 'text-af-green', bg: 'bg-af-green/10' },
+              { label: 'Assessments Passed', value: traineeProgress.completedCourses || 0, icon: Award, color: 'text-af-orange', bg: 'bg-af-orange/10' },
+              { label: 'Simulations Run', value: Math.floor(traineeProgress.simulationHours || 0), icon: Activity, color: 'text-af-blue', bg: 'bg-af-blue/10' },
+              { label: 'Study Hours', value: traineeProgress.simulationHours || 0, icon: Clock, color: 'text-slate-500', bg: 'bg-slate-100' },
             ].map((stat) => (
-              <Card key={stat.label} className="bg-iaf-navy/60 border-iaf-navy-light/30">
-                <CardContent className="p-4 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-iaf-gold/20 flex items-center justify-center">
-                    <stat.icon className="w-5 h-5 text-iaf-gold" />
+              <Card key={stat.label} className="bg-white border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                <CardContent className="p-5 flex items-center gap-4">
+                  <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center shadow-sm", stat.bg)}>
+                    <stat.icon className={cn("w-6 h-6", stat.color)} />
                   </div>
                   <div>
-                    <p className="text-2xl font-bold text-iaf-sky">{stat.value}</p>
-                    <p className="text-xs text-iaf-sky/50">{stat.label}</p>
+                    <p className="text-2xl font-black text-slate-900 tracking-tight">{stat.value}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">{stat.label}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -179,94 +211,108 @@ export default function ProgressPage() {
         {/* Courses Tab */}
         <TabsContent value="courses" className="mt-6 space-y-6">
           {/* In Progress */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
-            <CardHeader>
-              <CardTitle className="text-lg text-iaf-sky">In Progress</CardTitle>
+          <Card className="bg-white border-slate-200 shadow-sm">
+            <CardHeader className="border-b border-slate-50">
+              <CardTitle className="text-lg text-slate-900 font-bold">In Progress</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              {inProgressCourses.map((course) => (
-                <div
-                  key={course.id}
-                  className="flex items-center gap-4 p-4 rounded-lg bg-iaf-navy-light/30"
-                >
-                  <img
-                    src={course.thumbnail}
-                    alt={course.title}
-                    className="w-16 h-12 object-cover rounded"
-                  />
-                  <div className="flex-1">
-                    <h4 className="text-sm font-medium text-iaf-sky">{course.title}</h4>
-                    <p className="text-xs text-iaf-sky/50">{course.category}</p>
+            <CardContent className="p-0">
+              <div className="divide-y divide-slate-50">
+                {inProgressCourses.map((course) => (
+                  <div
+                    key={course.id}
+                    className="flex items-center gap-6 p-5 hover:bg-slate-50/50 transition-colors"
+                  >
+                    <div className="relative w-20 h-14 shrink-0 rounded-lg overflow-hidden border border-slate-100 shadow-sm">
+                      <img
+                        src={course.thumbnail}
+                        alt={course.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="text-sm font-bold text-slate-900 truncate">{course.title}</h4>
+                      <p className="text-xs font-medium text-slate-400 mt-0.5">{course.category}</p>
+                    </div>
+                    <div className="w-48 hidden md:block">
+                      <div className="flex items-center gap-3">
+                        <ProgressBar value={course.progress} size="sm" className="[&>div]:bg-af-blue" />
+                        <span className="text-xs font-bold text-af-blue min-w-[32px]">{course.progress}%</span>
+                      </div>
+                    </div>
+                    <Button variant="ghost" size="sm" className="text-af-blue hover:bg-af-blue/5 font-bold">
+                       Continue
+                    </Button>
                   </div>
-                  <div className="w-32">
-                    <ProgressBar value={course.progress} size="sm" />
-                  </div>
-                  <span className="text-sm font-medium text-iaf-sky">{course.progress}%</span>
-                </div>
-              ))}
+                ))}
+              </div>
             </CardContent>
           </Card>
 
           {/* Completed */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
-            <CardHeader>
-              <CardTitle className="text-lg text-iaf-sky">Completed</CardTitle>
+          <Card className="bg-white border-slate-200 shadow-sm">
+            <CardHeader className="border-b border-slate-50">
+              <CardTitle className="text-lg text-slate-900 font-bold">Completed</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              {completedCourses.map((course) => (
-                <div
-                  key={course.id}
-                  className="flex items-center gap-4 p-4 rounded-lg bg-iaf-success/10 border border-iaf-success/30"
-                >
-                  <img
-                    src={course.thumbnail}
-                    alt={course.title}
-                    className="w-16 h-12 object-cover rounded"
-                  />
-                  <div className="flex-1">
-                    <h4 className="text-sm font-medium text-iaf-sky">{course.title}</h4>
-                    <p className="text-xs text-iaf-sky/50">{course.category}</p>
+            <CardContent className="p-0">
+              <div className="divide-y divide-slate-50">
+                {completedCourses.map((course) => (
+                  <div
+                    key={course.id}
+                    className="flex items-center gap-6 p-5"
+                  >
+                    <div className="relative w-20 h-14 shrink-0 rounded-lg overflow-hidden border border-slate-100 opacity-80">
+                      <img
+                        src={course.thumbnail}
+                        alt={course.title}
+                        className="w-full h-full object-cover grayscale-[0.2]"
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="text-sm font-bold text-slate-900 truncate">{course.title}</h4>
+                      <p className="text-xs font-medium text-slate-400 mt-0.5">{course.category}</p>
+                    </div>
+                    <div className="flex items-center gap-2 px-4 py-1.5 bg-af-green/10 rounded-full border border-af-green/5">
+                      <CheckCircle className="w-4 h-4 text-af-green" />
+                      <span className="text-xs font-bold text-af-green uppercase tracking-wider">Certified</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5 text-iaf-success" />
-                    <span className="text-sm font-medium text-iaf-success">Completed</span>
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
 
         {/* Skills Tab */}
         <TabsContent value="skills" className="mt-6">
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
-            <CardHeader>
-              <CardTitle className="text-lg text-iaf-sky">Skill Proficiency</CardTitle>
+          <Card className="bg-white border-slate-200 shadow-sm">
+            <CardHeader className="border-b border-slate-100">
+              <CardTitle className="text-lg text-slate-900 font-bold">Skill Proficiency Registry</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <CardContent className="p-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
                 {traineeProgress.skills.map((skill) => (
-                  <div key={skill.name} className="space-y-2">
+                  <div key={skill.name} className="space-y-3 p-4 rounded-xl hover:bg-slate-50 transition-colors">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="text-sm font-medium text-iaf-sky">{skill.name}</h4>
-                        <p className="text-xs text-iaf-sky/50">{skill.category}</p>
+                        <h4 className="text-sm font-bold text-slate-900">{skill.name}</h4>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-0.5">{skill.category}</p>
                       </div>
                       <div className="text-right">
-                        <span className="text-lg font-bold text-iaf-gold">
+                        <span className="text-xl font-black text-af-orange">
                           {Math.round((skill.level / skill.maxLevel) * 100)}%
                         </span>
                       </div>
                     </div>
-                    <div className="relative h-3 bg-iaf-navy-light/50 rounded-full overflow-hidden">
+                    <div className="relative h-2.5 bg-slate-100 rounded-full overflow-hidden">
                       <div
-                        className="absolute inset-y-0 left-0 bg-gradient-to-r from-iaf-gold to-iaf-gold-light rounded-full transition-all duration-500"
+                        className="absolute inset-y-0 left-0 bg-gradient-to-r from-af-orange/80 to-af-orange rounded-full transition-all duration-700 shadow-[0_0_8px_rgba(245,158,11,0.2)]"
                         style={{ width: `${(skill.level / skill.maxLevel) * 100}%` }}
                       />
                     </div>
-                    <p className="text-xs text-iaf-sky/40">
-                      Level {skill.level} of {skill.maxLevel}
-                    </p>
+                    <div className="flex justify-between items-center text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
+                      <span>Tier L{skill.level} Proficiency</span>
+                      <span>Target L{skill.maxLevel} Mastery</span>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -276,30 +322,31 @@ export default function ProgressPage() {
 
         {/* Activity Tab */}
         <TabsContent value="activity" className="mt-6">
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
-            <CardHeader>
-              <CardTitle className="text-lg text-iaf-sky">Recent Activity</CardTitle>
+          <Card className="bg-white border-slate-200 shadow-sm">
+            <CardHeader className="border-b border-slate-100">
+              <CardTitle className="text-lg text-slate-900 font-bold">Recent Intelligence Feed</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
+            <CardContent className="p-2">
+              <div className="space-y-1">
                 {traineeProgress.recentActivity.map((activity) => (
                   <div
                     key={activity.id}
-                    className="flex items-start gap-4 p-4 rounded-lg bg-iaf-navy-light/30"
+                    className="flex items-start gap-5 p-5 hover:bg-slate-50/80 rounded-xl transition-colors group"
                   >
-                    <div className="w-10 h-10 rounded-full bg-iaf-gold/20 flex items-center justify-center flex-shrink-0">
-                      <Activity className="w-5 h-5 text-iaf-gold" />
+                    <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center flex-shrink-0 border border-slate-100 group-hover:bg-white transition-colors">
+                      <Activity className="w-5 h-5 text-af-blue" />
                     </div>
-                    <div className="flex-1">
-                      <h4 className="text-sm font-medium text-iaf-sky">{activity.title}</h4>
+                    <div className="flex-1 min-w-0 pt-0.5">
+                      <h4 className="text-sm font-bold text-slate-900 leading-tight">{activity.title}</h4>
                       {activity.details && (
-                        <p className="text-sm text-iaf-sky/60">{activity.details}</p>
+                        <p className="text-sm text-slate-500 mt-1 leading-relaxed">{activity.details}</p>
                       )}
-                      <p className="text-xs text-iaf-sky/40 mt-1">
+                      <p className="text-xs font-medium text-slate-400 mt-2 flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5" />
                         {formatRelativeTime(activity.timestamp)}
                       </p>
                     </div>
-                    <div className="w-2 h-2 rounded-full bg-iaf-gold" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-af-orange mt-2 shadow-[0_0_8px_rgba(245,158,11,0.4)]" />
                   </div>
                 ))}
               </div>

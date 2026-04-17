@@ -25,6 +25,7 @@ import {
   Library,
   Brain,
   FileQuestion,
+  Video,
 } from 'lucide-react';
 
 interface NavItem {
@@ -54,6 +55,8 @@ const navItems: NavItem[] = [
   { label: 'Sessions', href: '/instructor/sessions', icon: Calendar, roles: ['instructor'] },
   { label: 'Scenarios', href: '/instructor/scenarios', icon: Target, roles: ['instructor'] },
   { label: 'Analytics', href: '/instructor/analytics', icon: BarChart3, roles: ['instructor'] },
+  { label: 'Module Videos', href: '/instructor/modules', icon: Video, roles: ['instructor', 'admin'] },
+  { label: 'Video Library', href: '/instructor/video-library', icon: Library, roles: ['instructor', 'admin'] },
 
   // Admin Navigation
   { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, roles: ['admin'] },
@@ -123,44 +126,44 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
     <aside
       className={cn(
         'fixed left-0 top-0 z-40 h-screen flex flex-col',
-        'bg-sidebar-background border-r border-sidebar-border',
+        'bg-white border-r border-slate-200 shadow-sm',
         'transition-all duration-300 ease-in-out',
-        isCollapsed ? 'w-16' : 'w-64'
+        isCollapsed ? 'w-20' : 'w-64'
       )}
     >
       {/* ── Header ── */}
       <div className={cn(
-        'flex items-center h-16 px-4 border-b border-sidebar-border flex-shrink-0',
+        'flex items-center h-16 px-5 border-b border-slate-100 flex-shrink-0',
         isCollapsed ? 'justify-center' : 'justify-between'
       )}>
         {!isCollapsed && (
           <div className="flex items-center gap-3 min-w-0">
             <div className="relative flex-shrink-0">
-              <div className="w-9 h-9 rounded-xl bg-af-blue flex items-center justify-center shadow-lg shadow-af-blue/30">
-                <Plane className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-xl bg-af-blue flex items-center justify-center shadow-lg shadow-af-blue/20">
+                <Plane className="w-6 h-6 text-white" />
               </div>
-              <div className={cn('absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#0B1120]', accent.dot)} />
+              <div className={cn('absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white', accent.dot)} />
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-bold text-sidebar-foreground tracking-wide truncate">IAF TRAINING</p>
-              <p className="text-[10px] text-slate-500 truncate">{accent.label}</p>
+              <p className="text-xs font-black text-slate-900 tracking-widest uppercase">IAF TRAINING</p>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">{accent.label}</p>
             </div>
           </div>
         )}
 
         {isCollapsed && (
           <div className="relative">
-            <div className="w-9 h-9 rounded-xl bg-af-blue flex items-center justify-center shadow-lg shadow-af-blue/30">
-              <Plane className="w-5 h-5 text-white" />
+            <div className="w-10 h-10 rounded-xl bg-af-blue flex items-center justify-center shadow-lg shadow-af-blue/20">
+              <Plane className="w-6 h-6 text-white" />
             </div>
-            <div className={cn('absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#0B1120]', accent.dot)} />
+            <div className={cn('absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white', accent.dot)} />
           </div>
         )}
 
         {!isCollapsed && (
           <button
             onClick={onToggle}
-            className="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-colors flex-shrink-0"
+            className="p-1.5 rounded-lg hover:bg-slate-50 text-slate-400 hover:text-af-blue transition-colors flex-shrink-0"
             title="Collapse sidebar"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -172,7 +175,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       {isCollapsed && (
         <button
           onClick={onToggle}
-          className="absolute -right-3 top-[4.5rem] z-50 w-6 h-6 rounded-full bg-sidebar-background border border-sidebar-border flex items-center justify-center text-slate-400 hover:text-af-blue hover:bg-af-blue/10 transition-colors shadow-md"
+          className="absolute -right-3 top-20 z-50 w-6 h-6 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-400 hover:text-af-blue hover:bg-af-blue/5 transition-colors shadow-sm"
           title="Expand sidebar"
         >
           <ChevronRight className="w-3 h-3" />
@@ -180,10 +183,10 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       )}
 
       {/* ── Navigation ── */}
-      <nav className="flex-1 overflow-y-auto py-4 px-2 space-y-0.5">
+      <nav className="flex-1 overflow-y-auto py-6 px-3 space-y-1">
         {!isCollapsed && (
-          <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-500">
-            Navigation
+          <p className="px-3 pb-3 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 opacity-80">
+            Registry Control
           </p>
         )}
 
@@ -196,26 +199,27 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
               to={item.href}
               title={isCollapsed ? item.label : undefined}
               className={cn(
-                'flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 group relative',
+                'flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group relative',
                 isCollapsed && 'justify-center',
                 isActive
-                  ? cn(accent.active, 'border-l-[3px]', accent.activeBorder)
-                  : 'text-slate-500 hover:text-af-blue hover:bg-af-blue/5 border-l-[3px] border-transparent'
+                  ? cn(accent.active, 'shadow-sm font-bold ring-1 ring-slate-100')
+                  : 'text-slate-500 hover:text-af-blue hover:bg-slate-50 font-medium'
               )}
             >
               <item.icon className={cn(
-                'flex-shrink-0 transition-colors',
-                isCollapsed ? 'w-5 h-5' : 'w-4 h-4',
-                isActive ? accent.activeIcon : 'text-slate-500 group-hover:text-slate-200'
+                'flex-shrink-0 transition-transform duration-200',
+                isCollapsed ? 'w-6 h-6' : 'w-5 h-5',
+                isActive ? accent.activeIcon : 'text-slate-400 group-hover:scale-110 group-hover:text-af-blue'
               )} />
               {!isCollapsed && (
-                <span className="text-sm font-medium truncate">{item.label}</span>
+                <span className="text-sm truncate">{item.label}</span>
               )}
 
               {/* Tooltip for collapsed state */}
               {isCollapsed && (
-                <div className="absolute left-full ml-3 px-2.5 py-1.5 bg-[#1a2235] text-white text-xs rounded-md whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity shadow-lg border border-white/[0.08] z-50">
+                <div className="absolute left-full ml-4 px-3 py-1.5 bg-slate-900 text-white text-[11px] font-bold rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all translate-x-[-10px] group-hover:translate-x-0 shadow-xl z-50">
                   {item.label}
+                  <div className="absolute left-[-4px] top-1/2 -translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45" />
                 </div>
               )}
             </Link>
@@ -224,23 +228,23 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       </nav>
 
       {/* ── Footer ── */}
-      <div className="flex-shrink-0 border-t border-sidebar-border p-3">
+      <div className="flex-shrink-0 border-t border-slate-100 p-4 space-y-3">
         {user && !isCollapsed && (
-          <div className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-white/[0.04] transition-colors mb-2">
+          <div className="flex items-center gap-3 px-2 py-2 rounded-xl bg-slate-50/50 border border-slate-100/50 transition-colors">
             <div className="relative flex-shrink-0">
               <img
                 src={user.avatar}
                 alt={user.name}
-                className="w-8 h-8 rounded-full object-cover ring-2 ring-white/10"
+                className="w-9 h-9 rounded-full object-cover ring-2 ring-white shadow-sm"
               />
-              <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-af-green rounded-full border-2 border-[#0B1120]" />
+              <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-af-green rounded-full border-2 border-white" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-sidebar-foreground truncate">{user.name}</p>
-              <p className="text-[11px] text-slate-500 truncate">{user.rank}</p>
+              <p className="text-sm font-bold text-slate-900 truncate tracking-tight">{user.name}</p>
+              <p className="text-[10px] font-bold text-slate-400 uppercase truncate">{user.rank}</p>
             </div>
             <span className={cn(
-              'text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider flex-shrink-0',
+              'text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm uppercase tracking-wider flex-shrink-0',
               accent.badge
             )}>
               {user.role}
@@ -249,15 +253,15 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         )}
 
         {user && isCollapsed && (
-          <div className="flex justify-center mb-2">
+          <div className="flex justify-center">
             <div className="relative">
               <img
                 src={user.avatar}
                 alt={user.name}
-                className="w-8 h-8 rounded-full object-cover ring-2 ring-white/10"
+                className="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-sm"
                 title={user.name}
               />
-              <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-af-green rounded-full border-2 border-[#0B1120]" />
+              <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-af-green rounded-full border-2 border-white" />
             </div>
           </div>
         )}
@@ -270,14 +274,14 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
             });
           }}
           className={cn(
-            'flex items-center gap-2.5 w-full px-3 py-2 rounded-lg',
-            'text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-all duration-150 text-sm',
+            'flex items-center gap-3 w-full px-3 py-2.5 rounded-xl transition-all duration-200 group',
+            'text-slate-400 hover:text-af-orange hover:bg-af-orange/5 text-sm font-bold',
             isCollapsed && 'justify-center'
           )}
           title={isCollapsed ? 'Logout' : undefined}
         >
-          <LogOut className="w-4 h-4 flex-shrink-0" />
-          {!isCollapsed && <span className="font-medium">Logout</span>}
+          <LogOut className="w-5 h-5 flex-shrink-0 group-hover:scale-110 transition-transform" />
+          {!isCollapsed && <span>Logout Terminal</span>}
         </button>
       </div>
     </aside>

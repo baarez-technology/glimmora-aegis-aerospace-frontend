@@ -49,12 +49,34 @@ export interface Module {
   title: string;
   description: string;
   videoUrl?: string;
+  videoStatus?: 'none' | 'processing' | 'ready' | 'error';
   documentation: string;
   procedures: Procedure[];
   diagrams: Diagram[];
   duration: string;
   order: number;
   isCompleted: boolean;
+}
+
+export interface InstructorVideoAssignment {
+  traineeId: string;
+  traineeName?: string;
+  assignedAt: string;
+}
+
+export interface InstructorVideo {
+  id: string;
+  instructorId: string;
+  title: string;
+  description: string;
+  videoUrl: string;
+  cloudinaryPublicId: string;
+  duration: string;
+  category: string;
+  tags: string[];
+  assignedTo: InstructorVideoAssignment[];
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Procedure {

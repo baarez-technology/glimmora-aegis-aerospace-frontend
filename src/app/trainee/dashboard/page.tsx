@@ -12,8 +12,8 @@ import { getCourses } from '@/lib/courses';
 import { getSimulations } from '@/lib/simulations';
 import { getAlerts } from '@/lib/alerts';
 import { formatRelativeTime } from '@/lib/utils';
-import { traineeAssignments } from '@/data/mockData';
-import type { Course, Simulation, Alert, TraineeProgress } from '@/types';
+import { getMyAssignedVideos } from '@/lib/instructorVideos';
+import type { Course, Simulation, Alert, TraineeProgress, InstructorVideo } from '@/types';
 import {
   LayoutDashboard,
   BookOpen,
@@ -40,22 +40,25 @@ export default function TraineeDashboardPage() {
   const [simulations, setSimulations] = useState<Simulation[]>([]);
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [progress, setProgress] = useState<TraineeProgress | null>(null);
+  const [assignedVideos, setAssignedVideos] = useState<InstructorVideo[]>([]);
 
   useEffect(() => {
     if (!user) return;
 
     const fetchData = async () => {
       try {
-        const [coursesData, simulationsData, alertsData, progressData] = await Promise.all([
+        const [coursesData, simulationsData, alertsData, progressData, assignedData] = await Promise.all([
           getCourses(),
           getSimulations(),
           getAlerts({ unread: true }),
           getProgress(),
+          getMyAssignedVideos(),
         ]);
 
         setCourses(coursesData);
         setSimulations(simulationsData);
         setAlerts(alertsData);
+        setAssignedVideos(assignedData);
         // getProgress returns TraineeProgress for trainee
         setProgress(progressData as TraineeProgress);
       } catch (error) {
@@ -172,13 +175,13 @@ export default function TraineeDashboardPage() {
             </CardContent>
           </Card>
 
-          {/* Assigned Training */}
-          {traineeAssignments.length > 0 && (
+          {/* Assigned Videos */}
+          {assignedVideos.length > 0 && (
             <Card className="bg-white border-slate-200">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
                   <ClipboardList className="w-5 h-5 text-af-orange" />
-                  Assigned Training
+                  Assigned Training Videos
                 </CardTitle>
                 <Button
                   variant="ghost"
@@ -190,31 +193,32 @@ export default function TraineeDashboardPage() {
                 </Button>
               </CardHeader>
               <CardContent className="space-y-3">
-                {traineeAssignments.slice(0, 2).map((assignment) => (
+                {assignedVideos.slice(0, 3).map((video) => (
                   <div
-                    key={assignment.id}
-                    className="p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer"
+                    key={video.id}
+                    className="p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer group"
                     onClick={() => navigate('/trainee/assignments')}
                   >
                     <div className="flex items-start justify-between mb-2">
-                      <div>
-                        <h4 className="text-sm font-medium text-slate-900">{assignment.title}</h4>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          By {assignment.instructorName} &bull; {assignment.videos.length} videos
-                        </p>
-                      </div>
-                      <StatusBadge status={assignment.status} size="sm" showDot={false} />
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <ProgressBar value={assignment.progress} size="sm" showLabel={false} />
-                      <span className="text-xs text-slate-500 shrink-0">{assignment.progress}%</span>
-                    </div>
-                    <div className="flex gap-2 mt-2">
-                      {assignment.videos.slice(0, 3).map((video) => (
-                        <div key={video.id} className="flex items-center gap-1 px-2 py-0.5 rounded bg-slate-200/50">
-                          <Video className="w-3 h-3 text-af-blue" />
-                          <span className="text-[10px] text-slate-600 truncate max-w-[100px]">{video.title}</span>
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded bg-af-orange/10 flex items-center justify-center">
+                          <Video className="w-5 h-5 text-af-orange" />
                         </div>
+                        <div>
+                          <h4 className="text-sm font-bold text-slate-900 group-hover:text-af-orange transition-colors">{video.title}</h4>
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
+                            {video.category} &bull; {video.duration}
+                          </p>
+                        </div>
+                      </div>
+                      <StatusBadge status="active" size="sm" showDot={false} />
+                    </div>
+                    <p className="text-xs text-slate-500 line-clamp-1 mb-2">{video.description}</p>
+                    <div className="flex gap-2">
+                      {video.tags.slice(0, 3).map((tag, idx) => (
+                        <span key={idx} className="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-bold uppercase">
+                          {tag}
+                        </span>
                       ))}
                     </div>
                   </div>

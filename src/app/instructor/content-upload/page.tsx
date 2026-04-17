@@ -1,12 +1,13 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { trainingVideos, traineeOverviews } from '@/data/mockData';
+import { listModules, generateModuleVideo, getModuleById } from '@/lib/modules';
 import { cn } from '@/lib/utils';
-import type { ExtractedTopic, TrainingVideo } from '@/types';
+import type { ExtractedTopic, TrainingVideo, Module } from '@/types';
 import {
   Upload,
   FileText,
@@ -24,6 +25,8 @@ import {
   AlertCircle,
   FileUp,
   Search,
+  Clapperboard,
+  RefreshCw,
 } from 'lucide-react';
 
 // Groq config (reuse from AI assistant)
@@ -39,11 +42,12 @@ const AI_MODEL = IS_OPENROUTER
   ? 'meta-llama/llama-3.1-8b-instruct'
   : 'llama-3.1-8b-instant';
 
-type Step = 'upload' | 'extracting' | 'topics' | 'videos' | 'assign' | 'done';
+type Step = 'upload' | 'extracting' | 'topics' | 'generate' | 'videos' | 'assign' | 'done';
 
 const STEPS: { key: Step; label: string; icon: React.ElementType }[] = [
   { key: 'upload', label: 'Upload Document', icon: Upload },
   { key: 'topics', label: 'AI Topic Extraction', icon: Brain },
+  { key: 'generate', label: 'Generate Videos', icon: Clapperboard },
   { key: 'videos', label: 'Select Videos', icon: Video },
   { key: 'assign', label: 'Assign Trainees', icon: Users },
   { key: 'done', label: 'Complete', icon: CheckCircle2 },
@@ -52,6 +56,12 @@ const STEPS: { key: Step; label: string; icon: React.ElementType }[] = [
 function getStepIndex(step: Step): number {
   if (step === 'extracting') return 1;
   return STEPS.findIndex((s) => s.key === step);
+}
+
+function topicMatchesModule(topic: ExtractedTopic, mod: Module): boolean {
+  const keywords = topic.keywords.map(k => k.toLowerCase());
+  const haystack = `${mod.title} ${mod.description}`.toLowerCase();
+  return keywords.some(kw => haystack.includes(kw));
 }
 
 export default function ContentUploadPage() {
@@ -65,7 +75,27 @@ export default function ContentUploadPage() {
   const [assignmentTitle, setAssignmentTitle] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [allModules, setAllModules] = useState<Module[]>([]);
+  const [matchedModules, setMatchedModules] = useState<Module[]>([]);
+  const [generatingIds, setGeneratingIds] = useState<Set<string>>(new Set());
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Poll processing modules every 5s while on the generate step
+  useEffect(() => {
+    if (currentStep !== 'generate') return;
+    const processing = matchedModules.filter(m => m.videoStatus === 'processing');
+    if (processing.length === 0) return;
+    const interval = setInterval(async () => {
+      const updates = await Promise.all(processing.map(m => getModuleById(m.id).catch(() => m)));
+      setMatchedModules(prev => prev.map(m => updates.find(u => u.id === m.id) ?? m));
+      // Clear spinner flags for modules no longer in processing state
+      const doneIds = updates.filter(u => u.videoStatus !== 'processing').map(u => u.id);
+      if (doneIds.length > 0) {
+        setGeneratingIds(prev => { const s = new Set(prev); doneIds.forEach(id => s.delete(id)); return s; });
+      }
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [currentStep, matchedModules]);
 
   // ── File Upload Handler ──────────────────────────────────────────────
   const handleFileUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -207,6 +237,12 @@ Keywords should be specific technical terms that can match training video tags.`
       const baseName = fileName.replace(/\.[^.]+$/, '').replace(/[_-]/g, ' ');
       setAssignmentTitle(`Training: ${baseName}`);
 
+      // Load modules and match to topics
+      const mods = await listModules();
+      setAllModules(mods);
+      const matched2 = mods.filter(m => topics.some(t => topicMatchesModule(t, m)));
+      setMatchedModules(matched2.length > 0 ? matched2 : mods.slice(0, 4));
+
       setCurrentStep('topics');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to extract topics');
@@ -224,6 +260,19 @@ Keywords should be specific technical terms that can match training video tags.`
       else next.add(videoId);
       return next;
     });
+  };
+
+  // ── Video Generation ─────────────────────────────────────────────────
+  const handleGenerateVideo = async (mod: Module) => {
+    setGeneratingIds(prev => new Set(prev).add(mod.id));
+    try {
+      await generateModuleVideo(mod.id);
+      // Server confirmed processing — switch to videoStatus tracking, clear spinner flag
+      setMatchedModules(prev => prev.map(m => m.id === mod.id ? { ...m, videoStatus: 'processing' as const } : m));
+      setGeneratingIds(prev => { const s = new Set(prev); s.delete(mod.id); return s; });
+    } catch {
+      setGeneratingIds(prev => { const s = new Set(prev); s.delete(mod.id); return s; });
+    }
   };
 
   // ── Trainee Selection ────────────────────────────────────────────────
@@ -262,6 +311,8 @@ Keywords should be specific technical terms that can match training video tags.`
     setAssignmentTitle('');
     setDueDate('');
     setError(null);
+    setMatchedModules([]);
+    setGeneratingIds(new Set());
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -548,10 +599,10 @@ Keywords should be specific technical terms that can match training video tags.`
                   <ChevronLeft className="w-4 h-4" /> Back
                 </Button>
                 <Button
-                  onClick={() => setCurrentStep('videos')}
+                  onClick={() => setCurrentStep('generate')}
                   className="bg-af-orange hover:bg-af-orange/90 text-white gap-2 shadow-md"
                 >
-                  View Matching Videos
+                  Generate Videos
                   <ChevronRight className="w-4 h-4" />
                 </Button>
               </div>
@@ -561,7 +612,110 @@ Keywords should be specific technical terms that can match training video tags.`
       )}
 
       {/* ═══════════════════════════════════════════════════════════════
-          STEP 3: Video Selection
+          STEP 3: Generate Videos
+          ═══════════════════════════════════════════════════════════════ */}
+      {currentStep === 'generate' && (
+        <div className="space-y-6">
+          <Card className="bg-white border-slate-200 shadow-sm">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                <Clapperboard className="w-5 h-5 text-af-blue" />
+                AI Video Generation
+              </CardTitle>
+              <Badge variant="outline" className="border-af-blue/50 text-af-blue bg-af-blue/5">
+                {matchedModules.filter(m => m.videoStatus === 'ready').length} / {matchedModules.length} Ready
+              </Badge>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-sm text-slate-500 mb-4">
+                These modules match your extracted topics. Generate AI training videos for each one.
+              </p>
+
+              {matchedModules.map(mod => (
+                <div key={mod.id} className="flex items-center gap-4 p-4 rounded-lg border border-slate-200 bg-slate-50 shadow-sm">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-bold text-slate-900 truncate">{mod.title}</p>
+                    <p className="text-xs text-slate-500 line-clamp-1">{mod.description}</p>
+                  </div>
+
+                  {/* Status badge */}
+                  {mod.videoStatus === 'ready' && (
+                    <Badge className="bg-green-100 text-green-700 border-green-200 gap-1 shrink-0">
+                      <CheckCircle2 className="w-3 h-3" /> Ready
+                    </Badge>
+                  )}
+                  {mod.videoStatus === 'processing' && (
+                    <Badge className="bg-blue-100 text-blue-700 border-blue-200 gap-1 shrink-0">
+                      <Loader2 className="w-3 h-3 animate-spin" /> Generating…
+                    </Badge>
+                  )}
+                  {mod.videoStatus === 'error' && (
+                    <Badge className="bg-red-100 text-red-700 border-red-200 gap-1 shrink-0">
+                      <AlertCircle className="w-3 h-3" /> Failed
+                    </Badge>
+                  )}
+                  {(!mod.videoStatus || mod.videoStatus === 'none') && (
+                    <Badge className="bg-slate-100 text-slate-500 border-slate-200 shrink-0">No Video</Badge>
+                  )}
+
+                  {/* Generate button */}
+                  <Button
+                    size="sm"
+                    disabled={mod.videoStatus === 'processing' || generatingIds.has(mod.id)}
+                    onClick={() => handleGenerateVideo(mod)}
+                    className={cn(
+                      'shrink-0 gap-1.5',
+                      mod.videoStatus === 'ready'
+                        ? 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200'
+                        : 'bg-af-blue hover:bg-af-navy text-white shadow-sm'
+                    )}
+                    variant={mod.videoStatus === 'ready' ? 'outline' : 'default'}
+                  >
+                    {mod.videoStatus === 'processing' || generatingIds.has(mod.id) ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : mod.videoStatus === 'ready' ? (
+                      <RefreshCw className="w-4 h-4" />
+                    ) : (
+                      <Sparkles className="w-4 h-4" />
+                    )}
+                    {mod.videoStatus === 'processing' || generatingIds.has(mod.id)
+                      ? 'Generating…'
+                      : mod.videoStatus === 'ready'
+                      ? 'Regenerate'
+                      : 'AI Generate'}
+                  </Button>
+                </div>
+              ))}
+
+              {matchedModules.length === 0 && (
+                <p className="text-center text-slate-400 text-sm py-8">
+                  No modules matched the extracted topics. You can still proceed to select videos.
+                </p>
+              )}
+
+              <div className="mt-6 flex justify-between">
+                <Button
+                  variant="outline"
+                  onClick={() => setCurrentStep('topics')}
+                  className="border-slate-200 text-slate-600 hover:bg-slate-50 gap-2"
+                >
+                  <ChevronLeft className="w-4 h-4" /> Back
+                </Button>
+                <Button
+                  onClick={() => setCurrentStep('videos')}
+                  className="bg-af-orange hover:bg-af-orange/90 text-white gap-2 shadow-md"
+                >
+                  Select Videos
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* ═══════════════════════════════════════════════════════════════
+          STEP 4: Video Selection
           ═══════════════════════════════════════════════════════════════ */}
       {currentStep === 'videos' && (
         <div className="space-y-6">
@@ -663,7 +817,7 @@ Keywords should be specific technical terms that can match training video tags.`
               <div className="mt-6 flex justify-between">
                 <Button
                   variant="outline"
-                  onClick={() => setCurrentStep('topics')}
+                  onClick={() => setCurrentStep('generate')}
                   className="border-slate-200 text-slate-600 hover:bg-slate-50 gap-2"
                 >
                   <ChevronLeft className="w-4 h-4" /> Back

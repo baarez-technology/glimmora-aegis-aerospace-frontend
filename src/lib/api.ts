@@ -16,6 +16,10 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
   });
 
   if (!response.ok) {
+    if (response.status === 401) {
+      localStorage.removeItem('iaf_training_session');
+      window.location.href = '/';
+    }
     const errorData = await response.json().catch(() => ({ message: 'An error occurred' }));
     throw new Error(errorData.message || errorData.error || `HTTP error! status: ${response.status}`);
   }

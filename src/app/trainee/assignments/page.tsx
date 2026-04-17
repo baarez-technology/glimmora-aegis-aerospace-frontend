@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Textarea } from '@/components/ui/textarea';
-import { traineeAssignments } from '@/data/mockData';
 import { cn } from '@/lib/utils';
 import type { TraineeAssignment, TrainingVideo } from '@/types';
+import { getMyAssignedVideos } from '@/lib/instructorVideos';
+import { getCurrentUser } from '@/lib/auth';
 import {
   ClipboardList,
   Video,
@@ -26,21 +27,70 @@ import {
   Target,
   X,
   Download,
+  RotateCcw,
+  Loader2,
 } from 'lucide-react';
 
 export default function TraineeAssignmentsPage() {
-  const [assignments] = useState<TraineeAssignment[]>(traineeAssignments);
-  const [expandedAssignment, setExpandedAssignment] = useState<string | null>(
-    assignments[0]?.id || null
-  );
+  const [assignments, setAssignments] = useState<TraineeAssignment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [expandedAssignment, setExpandedAssignment] = useState<string | null>(null);
   const [activeVideo, setActiveVideo] = useState<TrainingVideo | null>(null);
-  const [completedVideos, setCompletedVideos] = useState<Set<string>>(
-    new Set(assignments[0]?.completedVideos || [])
-  );
-  const [notes, setNotes] = useState<Record<string, string>>(
-    Object.fromEntries(assignments.map((a) => [a.id, a.notes || '']))
-  );
+  const [completedVideos, setCompletedVideos] = useState<Set<string>>(new Set());
+  const [notes, setNotes] = useState<Record<string, string>>({});
   const [savedNote, setSavedNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const videos = await getMyAssignedVideos();
+        if (!videos || videos.length === 0) {
+          setAssignments([]);
+          return;
+        }
+
+        const user = getCurrentUser();
+        const mappedVideos: TrainingVideo[] = videos.map(v => ({
+          id: v.id,
+          title: v.title,
+          description: v.description,
+          url: v.videoUrl,
+          thumbnail: 'https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=800&auto=format&fit=crop&q=60',
+          duration: v.duration || 'N/A',
+          category: v.category || 'General',
+          tags: v.tags || [],
+          source: 'Instructor Assign',
+          difficulty: 'intermediate'
+        }));
+
+        const unifiedAssignment: TraineeAssignment = {
+          id: 'instructor_assigned_group',
+          title: 'Instructor Assigned Content',
+          description: 'Videos explicitly assigned to you by your instructors.',
+          instructorId: 'multiple',
+          instructorName: 'Assigned Instructors',
+          assignedAt: new Date().toISOString(),
+          dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+          topics: [],
+          videos: mappedVideos,
+          sourceDocument: 'N/A',
+          trainees: user ? [user.id] : [],
+          status: 'active',
+          progress: 0,
+          completedVideos: [],
+          notes: ''
+        };
+
+        setAssignments([unifiedAssignment]);
+        setExpandedAssignment('instructor_assigned_group');
+      } catch (err) {
+        console.error('Failed to group videos into assignments', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, []);
 
   const toggleComplete = (videoId: string) => {
     setCompletedVideos((prev) => {
@@ -82,38 +132,40 @@ export default function TraineeAssignmentsPage() {
 
       {/* ── Video Player Modal ────────────────────────────────────── */}
       {activeVideo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
-          <div className="w-full max-w-4xl mx-4">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-lg font-medium text-iaf-sky">{activeVideo.title}</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm">
+          <div className="w-full max-w-4xl mx-4 bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+            <div className="flex items-center justify-between p-4 border-b border-slate-100">
+              <h3 className="text-lg font-semibold text-af-navy">{activeVideo.title}</h3>
               <button
                 onClick={() => setActiveVideo(null)}
-                className="text-iaf-sky/60 hover:text-iaf-sky transition-colors"
+                className="p-1 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
               >
-                <X className="w-6 h-6" />
+                <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="relative w-full aspect-video bg-iaf-navy rounded-lg overflow-hidden">
-              <iframe
-                src={activeVideo.url}
-                title={activeVideo.title}
-                className="w-full h-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
+            <div className="p-1 bg-slate-50">
+              <div className="relative w-full aspect-video bg-slate-950 rounded-xl overflow-hidden">
+                <iframe
+                  src={activeVideo.url}
+                  title={activeVideo.title}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
             </div>
-            <div className="mt-3 flex items-center justify-between">
-              <p className="text-sm text-iaf-sky/50">{activeVideo.description}</p>
+            <div className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white">
+              <p className="text-sm text-slate-500 max-w-2xl">{activeVideo.description}</p>
               <Button
                 onClick={() => {
                   toggleComplete(activeVideo.id);
                   setActiveVideo(null);
                 }}
                 className={cn(
-                  'gap-2 shrink-0 ml-4',
+                  'gap-2 shrink-0 self-end font-medium',
                   completedVideos.has(activeVideo.id)
-                    ? 'bg-iaf-navy-light text-iaf-sky'
-                    : 'bg-iaf-success hover:bg-iaf-success/80 text-white'
+                    ? 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    : 'bg-af-green hover:bg-af-green/90 text-white'
                 )}
               >
                 <CheckCircle2 className="w-4 h-4" />
@@ -126,51 +178,51 @@ export default function TraineeAssignmentsPage() {
 
       {/* ── Stats Bar ─────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <Card className="bg-iaf-navy/60 border-iaf-navy-light/30 p-4">
+        <Card className="bg-white border-slate-200 shadow-sm p-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-iaf-gold/20 flex items-center justify-center">
-              <ClipboardList className="w-5 h-5 text-iaf-gold" />
+            <div className="w-10 h-10 rounded-lg bg-af-orange/10 flex items-center justify-center">
+              <ClipboardList className="w-5 h-5 text-af-orange" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-iaf-sky">{assignments.length}</p>
-              <p className="text-xs text-iaf-sky/50">Active Assignments</p>
+              <p className="text-2xl font-bold text-slate-900">{assignments.length}</p>
+              <p className="text-xs text-slate-500 font-medium">Active Assignments</p>
             </div>
           </div>
         </Card>
-        <Card className="bg-iaf-navy/60 border-iaf-navy-light/30 p-4">
+        <Card className="bg-white border-slate-200 shadow-sm p-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-iaf-cyan/20 flex items-center justify-center">
-              <Video className="w-5 h-5 text-iaf-cyan" />
+            <div className="w-10 h-10 rounded-lg bg-af-blue/10 flex items-center justify-center">
+              <Video className="w-5 h-5 text-af-blue" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-iaf-sky">
+              <p className="text-2xl font-bold text-slate-900">
                 {assignments.reduce((sum, a) => sum + a.videos.length, 0)}
               </p>
-              <p className="text-xs text-iaf-sky/50">Total Videos</p>
+              <p className="text-xs text-slate-500 font-medium">Total Videos</p>
             </div>
           </div>
         </Card>
-        <Card className="bg-iaf-navy/60 border-iaf-navy-light/30 p-4">
+        <Card className="bg-white border-slate-200 shadow-sm p-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-iaf-success/20 flex items-center justify-center">
-              <CheckCircle2 className="w-5 h-5 text-iaf-success" />
+            <div className="w-10 h-10 rounded-lg bg-af-green/10 flex items-center justify-center">
+              <CheckCircle2 className="w-5 h-5 text-af-green" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-iaf-sky">{completedVideos.size}</p>
-              <p className="text-xs text-iaf-sky/50">Videos Completed</p>
+              <p className="text-2xl font-bold text-slate-900">{completedVideos.size}</p>
+              <p className="text-xs text-slate-500 font-medium">Videos Completed</p>
             </div>
           </div>
         </Card>
-        <Card className="bg-iaf-navy/60 border-iaf-navy-light/30 p-4">
+        <Card className="bg-white border-slate-200 shadow-sm p-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-iaf-warning/20 flex items-center justify-center">
-              <Target className="w-5 h-5 text-iaf-warning" />
+            <div className="w-10 h-10 rounded-lg bg-af-yellow/10 flex items-center justify-center">
+              <Target className="w-5 h-5 text-af-yellow" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-iaf-sky">
+              <p className="text-2xl font-bold text-slate-900">
                 {assignments.length > 0 ? getProgress(assignments[0]) : 0}%
               </p>
-              <p className="text-xs text-iaf-sky/50">Overall Progress</p>
+              <p className="text-xs text-slate-500 font-medium">Overall Progress</p>
             </div>
           </div>
         </Card>
@@ -178,11 +230,11 @@ export default function TraineeAssignmentsPage() {
 
       {/* ── Assignment Cards ──────────────────────────────────────── */}
       {assignments.length === 0 ? (
-        <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+        <Card className="bg-white border-slate-200 shadow-sm">
           <CardContent className="py-16 text-center">
-            <ClipboardList className="w-12 h-12 text-iaf-sky/30 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-iaf-sky">No Assignments Yet</h3>
-            <p className="text-sm text-iaf-sky/40 mt-2">
+            <ClipboardList className="w-12 h-12 text-slate-200 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-slate-900">No Assignments Yet</h3>
+            <p className="text-sm text-slate-500 mt-2">
               Your instructor will assign training materials here.
             </p>
           </CardContent>
@@ -197,149 +249,149 @@ export default function TraineeAssignmentsPage() {
             return (
               <Card
                 key={assignment.id}
-                className="bg-iaf-navy/60 border-iaf-navy-light/30 overflow-hidden"
+                className="bg-white border-slate-200 shadow-sm overflow-hidden group"
               >
                 {/* Assignment Header */}
                 <div
-                  className="flex items-center gap-4 p-4 cursor-pointer hover:bg-iaf-navy-light/20 transition-colors"
+                  className="flex items-center gap-4 p-5 cursor-pointer hover:bg-slate-50 transition-colors"
                   onClick={() => setExpandedAssignment(isExpanded ? null : assignment.id)}
                 >
-                  <div className="w-12 h-12 rounded-lg bg-iaf-gold/20 flex items-center justify-center shrink-0">
-                    <BookOpen className="w-6 h-6 text-iaf-gold" />
+                  <div className="w-12 h-12 rounded-xl bg-af-orange/10 flex items-center justify-center shrink-0 border border-af-orange/20">
+                    <BookOpen className="w-6 h-6 text-af-orange" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <h3 className="text-base font-semibold text-iaf-sky truncate">
+                      <h3 className="text-lg font-bold text-af-navy group-hover:text-af-blue transition-colors truncate">
                         {assignment.title}
                       </h3>
                       <Badge
                         variant="outline"
-                        className={cn('text-[10px] shrink-0 border', dueStatus.bg, dueStatus.color)}
+                        className={cn('text-[10px] uppercase font-bold tracking-wider shrink-0 border', dueStatus.bg, dueStatus.color)}
                       >
                         <Clock className="w-3 h-3 mr-1" />
                         {dueStatus.label}
                       </Badge>
                     </div>
-                    <div className="flex items-center gap-4 text-xs text-iaf-sky/40">
-                      <span className="flex items-center gap-1">
-                        <User className="w-3 h-3" />
+                    <div className="flex items-center gap-4 text-xs text-slate-500">
+                      <span className="flex items-center gap-1.5 font-medium">
+                        <User className="w-3.5 h-3.5" />
                         {assignment.instructorName}
                       </span>
-                      <span className="flex items-center gap-1">
-                        <Video className="w-3 h-3" />
-                        {assignment.videos.length} videos
+                      <span className="flex items-center gap-1.5 font-medium">
+                        <Video className="w-3.5 h-3.5" />
+                        {assignment.videos.length} Videos
                       </span>
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3 h-3" />
+                      <span className="flex items-center gap-1.5 font-medium">
+                        <Calendar className="w-3.5 h-3.5" />
                         Due {new Date(assignment.dueDate).toLocaleDateString()}
                       </span>
                     </div>
-                    <div className="mt-2">
+                    <div className="mt-3">
                       <ProgressBar value={progress} size="sm" showLabel />
                     </div>
                   </div>
-                  <div className="shrink-0">
+                  <div className="shrink-0 p-2 rounded-full hover:bg-slate-100 transition-colors">
                     {isExpanded ? (
-                      <ChevronUp className="w-5 h-5 text-iaf-sky/40" />
+                      <ChevronUp className="w-5 h-5 text-slate-400" />
                     ) : (
-                      <ChevronDown className="w-5 h-5 text-iaf-sky/40" />
+                      <ChevronDown className="w-5 h-5 text-slate-400" />
                     )}
                   </div>
                 </div>
 
                 {/* Expanded Content */}
                 {isExpanded && (
-                  <div className="border-t border-iaf-navy-light/30">
+                  <div className="border-t border-slate-100">
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-0">
                       {/* Video List */}
-                      <div className="lg:col-span-2 p-4 border-r border-iaf-navy-light/30">
-                        <h4 className="text-sm font-medium text-iaf-sky mb-3 flex items-center gap-2">
-                          <Video className="w-4 h-4 text-iaf-cyan" />
+                      <div className="lg:col-span-2 p-5 border-r border-slate-100 bg-white">
+                        <h4 className="text-sm font-bold text-af-navy mb-4 flex items-center gap-2">
+                          <Video className="w-4 h-4 text-af-blue" />
                           Assigned Videos
                         </h4>
-                        <div className="space-y-3">
+                        <div className="space-y-4">
                           {assignment.videos.map((video, idx) => {
                             const isCompleted = completedVideos.has(video.id);
                             return (
                               <div
                                 key={video.id}
                                 className={cn(
-                                  'flex items-center gap-4 p-3 rounded-lg transition-all',
+                                  'flex items-center gap-4 p-4 rounded-xl transition-all border',
                                   isCompleted
-                                    ? 'bg-iaf-success/5 border border-iaf-success/20'
-                                    : 'bg-iaf-navy-light/20 border border-iaf-navy-light/30 hover:bg-iaf-navy-light/40'
+                                    ? 'bg-af-green/5 border-af-green/20'
+                                    : 'bg-slate-50 border-slate-100 hover:border-af-blue/30 hover:bg-af-blue/5'
                                 )}
                               >
                                 {/* Completion Toggle */}
                                 <button
                                   onClick={() => toggleComplete(video.id)}
-                                  className="shrink-0"
+                                  className="shrink-0 group/check"
                                 >
                                   {isCompleted ? (
-                                    <CheckCircle2 className="w-6 h-6 text-iaf-success" />
+                                    <CheckCircle2 className="w-6 h-6 text-af-green" />
                                   ) : (
-                                    <Circle className="w-6 h-6 text-iaf-navy-light" />
+                                    <Circle className="w-6 h-6 text-slate-300 group-hover/check:text-af-blue transition-colors" />
                                   )}
                                 </button>
-
+                                
                                 {/* Video Thumbnail */}
-                                <div className="relative shrink-0 cursor-pointer" onClick={() => setActiveVideo(video)}>
+                                <div className="relative shrink-0 cursor-pointer shadow-sm" onClick={() => setActiveVideo(video)}>
                                   <img
                                     src={video.thumbnail}
                                     alt={video.title}
-                                    className="w-28 h-16 object-cover rounded-md"
+                                    className="w-32 h-20 object-cover rounded-lg"
                                   />
-                                  <div className="absolute inset-0 bg-black/30 rounded-md flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                                    <Play className="w-8 h-8 text-white" />
+                                  <div className="absolute inset-0 bg-slate-900/30 rounded-lg flex items-center justify-center opacity-0 hover:opacity-100 transition-all duration-300 scale-95 hover:scale-100 backdrop-blur-[1px]">
+                                    <Play className="w-8 h-8 text-white fill-white" />
                                   </div>
-                                  <div className="absolute bottom-1 right-1 px-1.5 py-0.5 bg-black/70 rounded text-[10px] text-white">
+                                  <div className="absolute bottom-1.5 right-1.5 px-2 py-0.5 bg-black/70 rounded-md text-[10px] font-bold text-white backdrop-blur-md">
                                     {video.duration}
                                   </div>
                                 </div>
-
+                                
                                 {/* Video Info */}
                                 <div className="flex-1 min-w-0">
                                   <h5
                                     className={cn(
-                                      'text-sm font-medium leading-tight',
-                                      isCompleted ? 'text-iaf-sky/50 line-through' : 'text-iaf-sky'
+                                      'text-sm font-bold leading-tight',
+                                      isCompleted ? 'text-slate-400 line-through' : 'text-slate-900'
                                     )}
                                   >
                                     {idx + 1}. {video.title}
                                   </h5>
-                                  <p className="text-xs text-iaf-sky/40 mt-1 line-clamp-1">
+                                  <p className="text-xs text-slate-500 mt-1.5 line-clamp-1 italic">
                                     {video.description}
                                   </p>
-                                  <div className="flex items-center gap-2 mt-1">
+                                  <div className="flex items-center gap-2 mt-2">
                                     <Badge
                                       variant="outline"
                                       className={cn(
-                                        'text-[10px]',
+                                        'text-[10px] font-bold tracking-tight px-1.5',
                                         video.difficulty === 'advanced'
-                                          ? 'border-iaf-alert/40 text-iaf-alert'
+                                          ? 'border-red-200 bg-red-50 text-red-600'
                                           : video.difficulty === 'intermediate'
-                                            ? 'border-iaf-warning/40 text-iaf-warning'
-                                            : 'border-iaf-success/40 text-iaf-success'
+                                            ? 'border-af-orange/20 bg-af-orange/5 text-af-orange'
+                                            : 'border-af-green/20 bg-af-green/5 text-af-green'
                                       )}
                                     >
                                       {video.difficulty}
                                     </Badge>
-                                    <span className="text-[10px] text-iaf-sky/30">{video.source}</span>
+                                    <span className="text-[10px] text-slate-400 font-medium">{video.source}</span>
                                   </div>
                                 </div>
-
+                                
                                 {/* Watch Button */}
                                 <Button
                                   size="sm"
                                   onClick={() => setActiveVideo(video)}
                                   className={cn(
-                                    'gap-1 shrink-0',
+                                    'gap-1.5 shrink-0 font-bold text-xs px-4',
                                     isCompleted
-                                      ? 'bg-iaf-navy-light text-iaf-sky hover:bg-iaf-navy-light/80'
-                                      : 'bg-iaf-gold hover:bg-iaf-gold-light text-iaf-navy-dark'
+                                      ? 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                      : 'bg-af-blue hover:bg-af-navy text-white shadow-sm'
                                   )}
                                 >
-                                  <Play className="w-3 h-3" />
+                                  {isCompleted ? <RotateCcw className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                                   {isCompleted ? 'Rewatch' : 'Watch'}
                                 </Button>
                               </div>
@@ -349,21 +401,21 @@ export default function TraineeAssignmentsPage() {
                       </div>
 
                       {/* Right Sidebar */}
-                      <div className="p-4 space-y-4">
+                      <div className="p-5 space-y-6 bg-slate-50/50">
                         {/* Topics */}
                         <div>
-                          <h4 className="text-sm font-medium text-iaf-sky mb-2 flex items-center gap-2">
-                            <Brain className="w-4 h-4 text-iaf-gold" />
+                          <h4 className="text-sm font-bold text-af-navy mb-3 flex items-center gap-2">
+                            <Brain className="w-4 h-4 text-af-orange" />
                             Topics Covered
                           </h4>
                           <div className="space-y-2">
                             {assignment.topics.map((topic) => (
                               <div
                                 key={topic.id}
-                                className="p-2 rounded-lg bg-iaf-navy-light/20 border border-iaf-navy-light/30"
+                                className="p-3 rounded-xl bg-white border border-slate-200 shadow-sm"
                               >
-                                <p className="text-xs font-medium text-iaf-sky">{topic.name}</p>
-                                <p className="text-[10px] text-iaf-sky/40 mt-0.5">
+                                <p className="text-xs font-bold text-af-navy">{topic.name}</p>
+                                <p className="text-[10px] text-slate-500 mt-1 leading-relaxed">
                                   {topic.description}
                                 </p>
                               </div>
@@ -373,24 +425,26 @@ export default function TraineeAssignmentsPage() {
 
                         {/* Source Document */}
                         <div>
-                          <h4 className="text-sm font-medium text-iaf-sky mb-2 flex items-center gap-2">
-                            <FileText className="w-4 h-4 text-iaf-cyan" />
+                          <h4 className="text-sm font-bold text-af-navy mb-3 flex items-center gap-2">
+                            <FileText className="w-4 h-4 text-af-blue" />
                             Source Document
                           </h4>
-                          <div className="flex items-center gap-2 p-2 rounded-lg bg-iaf-navy-light/20 border border-iaf-navy-light/30">
-                            <FileText className="w-4 h-4 text-iaf-sky/40 shrink-0" />
-                            <span className="text-xs text-iaf-sky/60 truncate">
-                              {assignment.sourceDocument}
-                            </span>
-                            <Download className="w-3 h-3 text-iaf-cyan shrink-0 cursor-pointer" />
+                          <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-slate-200 shadow-sm group/doc cursor-pointer hover:border-af-blue/30 transition-colors">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <FileText className="w-4 h-4 text-slate-400 shrink-0" />
+                              <span className="text-xs text-slate-600 font-medium truncate">
+                                {assignment.sourceDocument}
+                              </span>
+                            </div>
+                            <Download className="w-3.5 h-3.5 text-af-blue shrink-0 group-hover/doc:translate-y-0.5 transition-transform" />
                           </div>
                         </div>
 
                         {/* Notes */}
                         <div>
-                          <h4 className="text-sm font-medium text-iaf-sky mb-2 flex items-center gap-2">
-                            <StickyNote className="w-4 h-4 text-iaf-warning" />
-                            My Notes
+                          <h4 className="text-sm font-bold text-af-navy mb-3 flex items-center gap-2">
+                            <StickyNote className="w-4 h-4 text-af-yellow" />
+                            My Study Notes
                           </h4>
                           <Textarea
                             value={notes[assignment.id] || ''}
@@ -398,22 +452,22 @@ export default function TraineeAssignmentsPage() {
                               setNotes((prev) => ({ ...prev, [assignment.id]: e.target.value }))
                             }
                             placeholder="Add your study notes here..."
-                            className="bg-iaf-navy-light/30 border-iaf-navy-light/50 text-iaf-sky placeholder:text-iaf-sky/30 text-sm min-h-[100px]"
+                            className="bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 text-sm min-h-[120px] rounded-xl focus:ring-af-orange/20 focus:border-af-orange"
                           />
                           <Button
                             size="sm"
                             onClick={() => saveNotes(assignment.id)}
-                            className="mt-2 w-full bg-iaf-navy-light hover:bg-iaf-navy-light/80 text-iaf-sky gap-2"
+                            className="mt-3 w-full bg-slate-900 hover:bg-af-navy text-white font-bold gap-2 shadow-md shadow-slate-200"
                           >
                             {savedNote === assignment.id ? (
                               <>
-                                <CheckCircle2 className="w-3 h-3 text-iaf-success" />
-                                Saved!
+                                <CheckCircle2 className="w-4 h-4 text-af-green" />
+                                Notes Saved!
                               </>
                             ) : (
                               <>
-                                <Save className="w-3 h-3" />
-                                Save Notes
+                                <Save className="w-4 h-4" />
+                                Save Activity Notes
                               </>
                             )}
                           </Button>
