@@ -13,3 +13,7 @@ export async function markAlertAsRead(id: string): Promise<Alert> {
 export async function markAllAlertsAsRead(): Promise<{ message: string }> {
   return apiFetch<{ message: string }>('/alerts/read-all', { method: 'PATCH' });
 }
+
+export async function clearAlerts(): Promise<{ message: string }> {
+  return apiFetch<{ message: string }>('/alerts', { method: 'DELETE' });
+}

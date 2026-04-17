@@ -42,18 +42,39 @@ function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUploaded:
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState('General');
+  const [category, setCategory] = useState('Jet Engine Systems');
+  const [difficulty, setDifficulty] = useState('intermediate');
+  const [isPublic, setIsPublic] = useState(true);
   const [tags, setTags] = useState('');
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const categories = [
+    'Jet Engine Systems', 
+    'Hydraulics', 
+    'Electrical Systems', 
+    'Avionics', 
+    'Flight Control', 
+    'Weapons Systems', 
+    'Landing Gear', 
+    'Fuel Systems',
+    'General'
+  ];
 
   const handleSubmit = async () => {
     if (!file || !title.trim()) { setError('Title and video file are required.'); return; }
     setUploading(true);
     setError('');
     try {
-      const video = await uploadInstructorVideo(file, { title, description, category, tags });
+      const video = await uploadInstructorVideo(file, { 
+        title, 
+        description, 
+        category, 
+        difficulty,
+        isPublic,
+        tags 
+      });
       onUploaded(video);
     } catch (err: any) {
       setError(err.message || 'Upload failed');
@@ -64,7 +85,7 @@ function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUploaded:
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 space-y-4">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-slate-900">Upload Video to Library</h2>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-700"><X className="w-5 h-5" /></button>
@@ -80,7 +101,7 @@ function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUploaded:
         <div
           onClick={() => fileRef.current?.click()}
           className={cn(
-            'border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all',
+            'border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-all',
             file ? 'border-af-green/50 bg-af-green/5' : 'border-slate-200 hover:border-af-blue/40 hover:bg-slate-50'
           )}
         >
@@ -96,7 +117,7 @@ function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUploaded:
           )}
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-4">
           <div>
             <label className="text-xs font-semibold text-slate-600 mb-1 block">Title *</label>
             <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. AL-31FP Engine Startup" className="border-slate-200" />
@@ -105,15 +126,54 @@ function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUploaded:
             <label className="text-xs font-semibold text-slate-600 mb-1 block">Description</label>
             <Input value={description} onChange={e => setDescription(e.target.value)} placeholder="Brief description..." className="border-slate-200" />
           </div>
+          
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="text-xs font-semibold text-slate-600 mb-1 block">Category</label>
-              <Input value={category} onChange={e => setCategory(e.target.value)} placeholder="General" className="border-slate-200" />
+              <select 
+                value={category} 
+                onChange={e => setCategory(e.target.value)}
+                className="w-full h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-af-blue/20 transition-all"
+              >
+                {categories.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-600 mb-1 block">Tags (comma-separated)</label>
-              <Input value={tags} onChange={e => setTags(e.target.value)} placeholder="engine, startup, safety" className="border-slate-200" />
+              <label className="text-xs font-semibold text-slate-600 mb-1 block">Difficulty</label>
+              <select 
+                value={difficulty} 
+                onChange={e => setDifficulty(e.target.value)}
+                className="w-full h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-af-blue/20 transition-all capitalize"
+              >
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
             </div>
+          </div>
+
+          <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <div>
+              <p className="text-sm font-bold text-slate-900">Make Public</p>
+              <p className="text-[10px] text-slate-500">When enabled, this video appears in the trainee catalog for everyone.</p>
+            </div>
+            <button 
+              onClick={() => setIsPublic(!isPublic)}
+              className={cn(
+                "relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none",
+                isPublic ? "bg-af-blue" : "bg-slate-300"
+              )}
+            >
+              <span className={cn(
+                "inline-block h-4 w-4 transform rounded-full bg-white transition-transform",
+                isPublic ? "translate-x-6" : "translate-x-1"
+              )} />
+            </button>
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-slate-600 mb-1 block">Tags (comma-separated)</label>
+            <Input value={tags} onChange={e => setTags(e.target.value)} placeholder="engine, startup, safety" className="border-slate-200" />
           </div>
         </div>
 

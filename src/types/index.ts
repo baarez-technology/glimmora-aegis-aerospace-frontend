@@ -55,6 +55,8 @@ export interface Module {
   diagrams: Diagram[];
   duration: string;
   order: number;
+  category: CourseCategory | 'General';
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
   isCompleted: boolean;
 }
 
@@ -72,7 +74,8 @@ export interface InstructorVideo {
   videoUrl: string;
   cloudinaryPublicId: string;
   duration: string;
-  category: string;
+  category: CourseCategory | 'General';
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
   tags: string[];
   assignedTo: InstructorVideoAssignment[];
   createdAt: string;
@@ -300,7 +303,7 @@ export interface TrainingVideo {
   url: string;
   thumbnail: string;
   duration: string;
-  category: string;
+  category: CourseCategory | 'General';
   tags: string[];
   source: string;
   difficulty: 'beginner' | 'intermediate' | 'advanced';

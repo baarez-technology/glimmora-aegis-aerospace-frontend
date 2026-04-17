@@ -18,7 +18,14 @@ export async function getMyAssignedVideos(): Promise<InstructorVideo[]> {
 
 export async function uploadInstructorVideo(
   file: File,
-  meta: { title: string; description?: string; category?: string; tags?: string }
+  meta: { 
+    title: string; 
+    description?: string; 
+    category?: string; 
+    difficulty?: string;
+    isPublic?: boolean;
+    tags?: string 
+  }
 ): Promise<InstructorVideo> {
   const token = getToken();
   const formData = new FormData();
@@ -26,6 +33,8 @@ export async function uploadInstructorVideo(
   formData.append('title', meta.title);
   if (meta.description) formData.append('description', meta.description);
   if (meta.category) formData.append('category', meta.category);
+  if (meta.difficulty) formData.append('difficulty', meta.difficulty);
+  if (meta.isPublic !== undefined) formData.append('isPublic', String(meta.isPublic));
   if (meta.tags) formData.append('tags', meta.tags);
 
   const response = await fetch(`${BASE_URL}/instructor-videos/upload`, {

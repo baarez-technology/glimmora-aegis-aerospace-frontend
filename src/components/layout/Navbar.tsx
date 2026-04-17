@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { getCurrentUser } from '@/lib/auth';
 import type { User, Alert } from '@/types';
-import { getAlerts, markAlertAsRead } from '@/lib/alerts';
+import { getAlerts, markAlertAsRead, clearAlerts } from '@/lib/alerts';
 import {
   Bell,
   Search,
@@ -34,6 +34,15 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [showSearch, setShowSearch] = useState(false);
   const [alerts, setAlerts] = useState<Alert[]>([]);
+
+  const handleClear = async () => {
+    try {
+      await clearAlerts();
+      setAlerts([]);
+    } catch (err) {
+      console.error('Failed to clear alerts:', err);
+    }
+  };
   
   useEffect(() => {
     setUser(getCurrentUser());
@@ -67,10 +76,10 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
   };
 
   return (
-    <header className="fixed top-0 right-0 left-0 z-30 h-16 bg-white/90 backdrop-blur-xl border-b border-slate-100 shadow-sm">
+    <header className="sticky top-0 z-30 w-full h-16 bg-white/90 backdrop-blur-xl border-b border-slate-100 shadow-sm">
       <div className="flex items-center justify-between h-full px-4 lg:px-8">
         {/* Left Section */}
-        <div className="flex items-center gap-4 flex-1">
+        <div className="flex items-center gap-4">
           {showMenuButton && (
             <button
               onClick={onMenuToggle}
@@ -88,19 +97,9 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
             <span className="text-sm font-black text-slate-900 tracking-tighter">IAF TRAINING</span>
           </Link>
           
-          {/* Mobile Search Toggle */}
-          <button
-            onClick={() => setShowSearch(!showSearch)}
-            className="md:hidden p-2 rounded-xl hover:bg-slate-50 text-slate-400"
-          >
-            <Search className="w-5 h-5" />
-          </button>
-        </div>
-        
-        {/* Center Section - Search Bar */}
-        <div className="flex-1 flex justify-center">
+          {/* Desktop Search Bar */}
           <div className={cn(
-            'hidden md:flex items-center gap-3 bg-slate-50 border border-slate-100 rounded-xl px-4 py-2 transition-all hover:bg-white hover:border-af-blue/30 hover:shadow-sm focus-within:bg-white focus-within:border-af-blue/50 focus-within:shadow-md group',
+            'hidden md:flex items-center gap-3 bg-slate-50 border border-slate-100 rounded-xl px-4 py-2 transition-all hover:bg-white hover:border-af-blue/30 hover:shadow-sm focus-within:bg-white focus-within:border-af-blue/50 focus-within:shadow-md group ml-4',
             showSearch && 'flex absolute left-4 right-4 z-50 bg-white ring-1 ring-slate-200'
           )}>
             <Search className="w-4 h-4 text-slate-400 group-focus-within:text-af-blue" />
@@ -118,7 +117,16 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
               </button>
             )}
           </div>
+
+          {/* Mobile Search Toggle */}
+          <button
+            onClick={() => setShowSearch(!showSearch)}
+            className="md:hidden p-2 rounded-xl hover:bg-slate-50 text-slate-400"
+          >
+            <Search className="w-5 h-5" />
+          </button>
         </div>
+        
         
         {/* Right Section */}
         <div className="flex items-center justify-end gap-3 lg:gap-6 flex-1">
@@ -162,29 +170,54 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
             <DropdownMenuContent align="end" className="w-80 bg-white border-slate-200 shadow-2xl rounded-2xl p-2 mt-2">
               <div className="flex items-center justify-between px-3 py-3 border-b border-slate-50 mb-1">
                 <span className="text-xs font-black uppercase tracking-widest text-slate-900">Intelligence Feed</span>
-                <Badge variant="outline" className="text-[10px] bg-slate-50 border-slate-100 text-slate-400">{unreadAlerts.length} NEW</Badge>
+                <div className="flex items-center gap-2">
+                  {alerts.length > 0 && (
+                    <button 
+                      onClick={handleClear}
+                      className="text-[10px] font-bold text-af-blue hover:text-af-blue/80 transition-colors px-2 py-1 rounded hover:bg-af-blue/5"
+                    >
+                      CLEAR ALL
+                    </button>
+                  )}
+                  <Badge variant="outline" className="text-[10px] bg-slate-50 border-slate-100 text-slate-400">{unreadAlerts.length} NEW</Badge>
+                </div>
               </div>
               <div className="max-h-[320px] overflow-y-auto space-y-1">
-                {alerts.map((alert) => (
-                  <DropdownMenuItem
-                    key={alert.id}
-                    className="p-3 hover:bg-slate-50 rounded-xl cursor-pointer transition-all border border-transparent hover:border-slate-100"
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className={cn(
-                        'w-2 h-2 rounded-full mt-1.5 flex-shrink-0 shadow-sm',
-                        alert.type === 'critical' ? 'bg-af-orange' : 'bg-af-blue'
-                      )} />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-slate-900 truncate leading-tight">{alert.title}</p>
-                        <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">{alert.message}</p>
-                        <p className="text-[10px] font-bold text-slate-300 mt-2 uppercase tracking-tighter flex items-center gap-1">
-                           TIMESTAMP: {new Date(alert.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </p>
+                {alerts.length > 0 ? (
+                  alerts.map((alert) => (
+                    <DropdownMenuItem
+                      key={alert.id}
+                      onClick={() => {
+                        markAlertAsRead(alert.id);
+                        setAlerts(prev => prev.map(a => a.id === alert.id ? { ...a, isRead: true } : a));
+                      }}
+                      className="p-3 hover:bg-slate-50 rounded-xl cursor-pointer transition-all border border-transparent hover:border-slate-100"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className={cn(
+                          'w-2 h-2 rounded-full mt-1.5 flex-shrink-0 shadow-sm',
+                          alert.type === 'critical' ? 'bg-af-orange' : 'bg-af-blue',
+                          alert.isRead && 'opacity-0'
+                        )} />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-bold text-slate-900 truncate leading-tight">{alert.title}</p>
+                          <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">{alert.message}</p>
+                          <p className="text-[10px] font-bold text-slate-300 mt-2 uppercase tracking-tighter flex items-center gap-1">
+                             TIMESTAMP: {new Date(alert.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </p>
+                        </div>
                       </div>
+                    </DropdownMenuItem>
+                  ))
+                ) : (
+                  <div className="py-12 flex flex-col items-center justify-center text-center px-4">
+                    <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center mb-3">
+                       <Bell className="w-6 h-6 text-slate-300" />
                     </div>
-                  </DropdownMenuItem>
-                ))}
+                    <p className="text-xs font-black text-slate-900 uppercase tracking-widest">No Intelligence</p>
+                    <p className="text-[10px] text-slate-400 mt-1 uppercase tracking-tighter">Your tactical feed is currently clear.</p>
+                  </div>
+                )}
               </div>
             </DropdownMenuContent>
           </DropdownMenu>

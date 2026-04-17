@@ -123,7 +123,7 @@ function DashboardLayout() {
         />
         
         {/* Page Content */}
-        <main className="pt-16 min-h-screen">
+        <main className="min-h-screen">
           <Outlet />
         </main>
       </div>
