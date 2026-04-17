@@ -5,14 +5,18 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { trainingVideos, traineeOverviews } from '@/data/mockData';
-import { listModules, generateModuleVideo, getModuleById } from '@/lib/modules';
+import { listModules, generateModuleVideo, getModuleById, createModule } from '@/lib/modules';
+import { getCourses } from '@/lib/courses';
 import { cn } from '@/lib/utils';
-import type { ExtractedTopic, TrainingVideo, Module } from '@/types';
+import type { ExtractedTopic, TrainingVideo, Module, Course, Procedure } from '@/types';
 import {
   Upload,
   FileText,
   Sparkles,
   Video,
+  Database,
+  BookOpen,
+  ListOrdered,
   Check,
   ChevronRight,
   ChevronLeft,
@@ -78,6 +82,15 @@ export default function ContentUploadPage() {
   const [allModules, setAllModules] = useState<Module[]>([]);
   const [matchedModules, setMatchedModules] = useState<Module[]>([]);
   const [generatingIds, setGeneratingIds] = useState<Set<string>>(new Set());
+  // Generate + Store Module
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [generatedDocs, setGeneratedDocs] = useState('');
+  const [generatedProcedures, setGeneratedProcedures] = useState<Procedure[]>([]);
+  const [isGeneratingContent, setIsGeneratingContent] = useState(false);
+  const [selectedCourseId, setSelectedCourseId] = useState('');
+  const [moduleTitle, setModuleTitle] = useState('');
+  const [isSavingModule, setIsSavingModule] = useState(false);
+  const [savedModuleId, setSavedModuleId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Poll processing modules every 5s while on the generate step
@@ -237,11 +250,14 @@ Keywords should be specific technical terms that can match training video tags.`
       const baseName = fileName.replace(/\.[^.]+$/, '').replace(/[_-]/g, ' ');
       setAssignmentTitle(`Training: ${baseName}`);
 
-      // Load modules and match to topics
-      const mods = await listModules();
+      // Load modules, courses, and match to topics
+      const [mods, crses] = await Promise.all([listModules(), getCourses()]);
       setAllModules(mods);
+      setCourses(crses);
+      if (crses.length > 0) setSelectedCourseId(crses[0].id);
       const matched2 = mods.filter(m => topics.some(t => topicMatchesModule(t, m)));
       setMatchedModules(matched2.length > 0 ? matched2 : mods.slice(0, 4));
+      setModuleTitle(baseName);
 
       setCurrentStep('topics');
     } catch (err) {
@@ -293,6 +309,80 @@ Keywords should be specific technical terms that can match training video tags.`
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentStep]);
 
+  // ── Generate Documentation + Procedures via AI ───────────────────────
+  const handleGenerateContent = async () => {
+    if (!fileContent || extractedTopics.length === 0) return;
+    setIsGeneratingContent(true);
+    try {
+      const topicNames = extractedTopics.map(t => t.name).join(', ');
+      const response = await fetch(AI_API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${AI_API_KEY}`,
+          ...(IS_OPENROUTER && { 'HTTP-Referer': window.location.origin, 'X-Title': 'IAF Training Platform' }),
+        },
+        body: JSON.stringify({
+          model: AI_MODEL,
+          messages: [
+            {
+              role: 'system',
+              content: `You are an IAF technical training content author. Given topics and a document excerpt, generate a training module.
+IMPORTANT: Respond ONLY with valid JSON, no markdown.
+Format:
+{
+  "documentation": "Detailed technical documentation text (3-5 paragraphs)",
+  "procedures": [
+    { "id": "p1", "step": 1, "title": "Step title", "description": "What to do", "caution": "Optional caution", "warning": "Optional warning" }
+  ]
+}
+Generate 4-6 procedures. caution and warning are optional — only include if genuinely applicable.`,
+            },
+            {
+              role: 'user',
+              content: `Topics: ${topicNames}\n\nDocument excerpt:\n${fileContent.slice(0, 1500)}`,
+            },
+          ],
+          temperature: 0.4,
+          max_tokens: 2000,
+        }),
+      });
+      const data = await response.json();
+      const raw = data.choices?.[0]?.message?.content ?? '{}';
+      const json = JSON.parse(raw.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim());
+      setGeneratedDocs(json.documentation ?? '');
+      setGeneratedProcedures(json.procedures ?? []);
+    } catch (e) {
+      setError('Failed to generate module content');
+    } finally {
+      setIsGeneratingContent(false);
+    }
+  };
+
+  // ── Store as Module ───────────────────────────────────────────────────
+  const handleStoreModule = async () => {
+    if (!selectedCourseId || !moduleTitle.trim()) return;
+    setIsSavingModule(true);
+    try {
+      const mod = await createModule({
+        courseId: selectedCourseId,
+        title: moduleTitle,
+        description: extractedTopics[0]?.description ?? '',
+        documentation: generatedDocs,
+        procedures: generatedProcedures,
+        diagrams: [],
+        duration: '30 min',
+      });
+      setSavedModuleId(mod.id);
+      // Kick off video generation for the new module
+      await generateModuleVideo(mod.id);
+    } catch (e) {
+      setError('Failed to store module');
+    } finally {
+      setIsSavingModule(false);
+    }
+  };
+
   // ── Trainee Selection ────────────────────────────────────────────────
   const toggleTrainee = (traineeId: string) => {
     setSelectedTrainees((prev) => {
@@ -331,6 +421,11 @@ Keywords should be specific technical terms that can match training video tags.`
     setError(null);
     setMatchedModules([]);
     setGeneratingIds(new Set());
+    setGeneratedDocs('');
+    setGeneratedProcedures([]);
+    setIsGeneratingContent(false);
+    setSavedModuleId(null);
+    setModuleTitle('');
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -870,8 +965,117 @@ Keywords should be specific technical terms that can match training video tags.`
           ═══════════════════════════════════════════════════════════════ */}
       {currentStep === 'assign' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left: Assignment Details */}
+          {/* Left: Generate + Store + Assignment Details */}
           <div className="lg:col-span-2 space-y-6">
+
+            {/* ── Generate Module Content ── */}
+            <Card className="bg-white border-slate-200 shadow-sm">
+              <CardHeader className="flex flex-row items-center justify-between pb-3">
+                <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-af-blue" />
+                  Generate Module Content
+                </CardTitle>
+                <Button
+                  size="sm"
+                  onClick={handleGenerateContent}
+                  disabled={isGeneratingContent}
+                  className="bg-af-blue hover:bg-af-navy text-white gap-1.5"
+                >
+                  {isGeneratingContent ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                  {isGeneratingContent ? 'Generating…' : 'Generate'}
+                </Button>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-sm text-slate-500">AI will generate the Documentation, Procedures tabs shown in the module viewer.</p>
+
+                {generatedDocs && (
+                  <div className="space-y-3">
+                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                      <div className="flex items-center gap-2 mb-2">
+                        <BookOpen className="w-4 h-4 text-af-blue" />
+                        <span className="text-xs font-bold text-slate-700 uppercase tracking-wide">Documentation</span>
+                      </div>
+                      <p className="text-sm text-slate-700 line-clamp-4">{generatedDocs}</p>
+                    </div>
+
+                    {generatedProcedures.length > 0 && (
+                      <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                        <div className="flex items-center gap-2 mb-2">
+                          <ListOrdered className="w-4 h-4 text-af-orange" />
+                          <span className="text-xs font-bold text-slate-700 uppercase tracking-wide">Procedures ({generatedProcedures.length} steps)</span>
+                        </div>
+                        <div className="space-y-1.5">
+                          {generatedProcedures.map(p => (
+                            <div key={p.id} className="flex gap-2 text-sm">
+                              <span className="w-5 h-5 rounded-full bg-af-orange/10 text-af-orange text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">{p.step}</span>
+                              <div>
+                                <span className="font-semibold text-slate-800">{p.title}</span>
+                                <span className="text-slate-500 ml-1">— {p.description}</span>
+                                {p.caution && <p className="text-xs text-amber-600 mt-0.5">⚠ {p.caution}</p>}
+                                {p.warning && <p className="text-xs text-red-600 mt-0.5">⛔ {p.warning}</p>}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* ── Store as Module ── */}
+            <Card className="bg-white border-slate-200 shadow-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                  <Database className="w-5 h-5 text-af-green" />
+                  Store as Module
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-sm text-slate-500">Save this content as a new training module with auto-generated video.</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-sm font-semibold text-slate-700 mb-1 block">Module Title</label>
+                    <Input
+                      value={moduleTitle}
+                      onChange={e => setModuleTitle(e.target.value)}
+                      className="bg-white border-slate-200 text-slate-900"
+                      placeholder="Module title..."
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-semibold text-slate-700 mb-1 block">Course</label>
+                    <select
+                      value={selectedCourseId}
+                      onChange={e => setSelectedCourseId(e.target.value)}
+                      className="w-full h-10 px-3 rounded-md border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-af-blue/20 focus:border-af-blue"
+                    >
+                      {courses.map(c => (
+                        <option key={c.id} value={c.id}>{c.title}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                {savedModuleId ? (
+                  <div className="flex items-center gap-2 text-sm text-af-green font-semibold">
+                    <CheckCircle2 className="w-4 h-4" />
+                    Module stored! Video generation started.
+                  </div>
+                ) : (
+                  <Button
+                    onClick={handleStoreModule}
+                    disabled={isSavingModule || !selectedCourseId || !moduleTitle.trim()}
+                    className="bg-af-green hover:bg-af-green/90 text-white gap-2 disabled:opacity-40"
+                  >
+                    {isSavingModule ? <Loader2 className="w-4 h-4 animate-spin" /> : <Database className="w-4 h-4" />}
+                    {isSavingModule ? 'Storing…' : 'Store as Module'}
+                  </Button>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* ── Assignment Details ── */}
             <Card className="bg-white border-slate-200 shadow-sm">
               <CardHeader>
                 <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
