@@ -54,8 +54,8 @@ export default function AdminDashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-iaf-sky">
-        <Loader2 className="w-12 h-12 animate-spin text-iaf-gold mb-4" />
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-slate-500">
+        <Loader2 className="w-12 h-12 animate-spin text-af-blue mb-4" />
         <p className="text-lg font-medium">Loading Security Console...</p>
       </div>
     );
@@ -107,17 +107,17 @@ export default function AdminDashboardPage() {
         {/* Left Column */}
         <div className="lg:col-span-2 space-y-6">
           {/* System Status */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                <Server className="w-5 h-5 text-iaf-cyan" />
+              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                <Server className="w-5 h-5 text-af-blue" />
                 System Services
               </CardTitle>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => navigate('/admin/system')}
-                className="text-iaf-cyan hover:text-iaf-cyan hover:bg-iaf-cyan/10"
+                className="text-af-blue hover:text-af-blue/80 hover:bg-af-blue/10"
               >
                 Manage <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
@@ -127,19 +127,19 @@ export default function AdminDashboardPage() {
                 {systemStatus.map((service) => (
                   <div
                     key={service.service}
-                    className="flex items-center justify-between p-3 rounded-lg bg-iaf-navy-light/30"
+                    className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100"
                   >
                     <div className="flex items-center gap-3">
                       <div className={cn(
                         'w-2 h-2 rounded-full',
-                        service.status === 'operational' && 'bg-iaf-success',
-                        service.status === 'degraded' && 'bg-iaf-warning',
-                        service.status === 'down' && 'bg-iaf-alert'
+                        service.status === 'operational' && 'bg-af-green',
+                        service.status === 'degraded' && 'bg-af-yellow',
+                        service.status === 'down' && 'bg-af-orange'
                       )} />
-                      <span className="text-sm text-iaf-sky">{service.service}</span>
+                      <span className="text-sm text-slate-900">{service.service}</span>
                     </div>
                     <div className="flex items-center gap-4">
-                      <span className="text-xs text-iaf-sky/50">{service.uptime} uptime</span>
+                      <span className="text-xs text-slate-400">{service.uptime} uptime</span>
                       <StatusBadge status={service.status} size="sm" showDot={false} />
                     </div>
                   </div>
@@ -149,17 +149,17 @@ export default function AdminDashboardPage() {
           </Card>
 
           {/* Recent Audit Logs */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                <Terminal className="w-5 h-5 text-iaf-gold" />
+              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                <Terminal className="w-5 h-5 text-af-blue" />
                 Recent Activity Logs
               </CardTitle>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => navigate('/admin/audit')}
-                className="text-iaf-gold hover:text-iaf-gold-light hover:bg-iaf-gold/10"
+                className="text-af-blue hover:text-af-blue/80 hover:bg-af-blue/10"
               >
                 View All <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
@@ -169,21 +169,21 @@ export default function AdminDashboardPage() {
                 {dashboardData?.recentAuditLogs.slice(0, 5).map((log) => (
                   <div
                     key={log.id}
-                    className="flex items-center gap-4 p-3 rounded-lg bg-iaf-navy-light/30 hover:bg-iaf-navy-light/50 transition-colors"
+                    className="flex items-center gap-4 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors"
                   >
-                    <div className="w-8 h-8 rounded-full bg-iaf-navy-light flex items-center justify-center flex-shrink-0">
-                      <Activity className="w-4 h-4 text-iaf-sky/60" />
+                    <div className="w-8 h-8 rounded-full bg-slate-200 border border-slate-300 flex items-center justify-center flex-shrink-0">
+                      <Activity className="w-4 h-4 text-slate-500" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-iaf-sky">{log.action}</span>
-                        <span className="text-xs text-iaf-sky/50">• {log.module}</span>
+                        <span className="text-sm font-semibold text-slate-900">{log.action}</span>
+                        <span className="text-xs text-slate-400">• {log.module}</span>
                       </div>
-                      <p className="text-xs text-iaf-sky/60 truncate">{log.details}</p>
+                      <p className="text-xs text-slate-400 truncate">{log.details}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-xs text-iaf-sky/70">{log.userName}</p>
-                      <p className="text-xs text-iaf-sky/40">{formatRelativeTime(log.timestamp)}</p>
+                      <p className="text-xs text-slate-600 font-medium">{log.userName}</p>
+                      <p className="text-xs text-slate-500">{formatRelativeTime(log.timestamp)}</p>
                     </div>
                   </div>
                 ))}
@@ -195,64 +195,64 @@ export default function AdminDashboardPage() {
         {/* Right Column */}
         <div className="space-y-6">
           {/* Quick Actions */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200 shadow-sm">
             <CardHeader className="pb-2">
-              <CardTitle className="text-lg text-iaf-sky">Quick Actions</CardTitle>
+              <CardTitle className="text-lg text-slate-900">Quick Actions</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               <Button
                 variant="outline"
-                className="w-full justify-start gap-3 border-iaf-navy-light/50 text-iaf-sky hover:bg-iaf-gold/20 hover:border-iaf-gold/50 hover:text-iaf-gold transition-all duration-200"
+                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-blue/10 hover:border-af-blue/50 hover:text-af-blue transition-all duration-200"
                 onClick={() => navigate('/admin/users')}
               >
-                <Users className="w-4 h-4 text-iaf-gold" />
+                <Users className="w-4 h-4 text-af-blue" />
                 Manage Users
               </Button>
               <Button
                 variant="outline"
-                className="w-full justify-start gap-3 border-iaf-navy-light/50 text-iaf-sky hover:bg-iaf-cyan/20 hover:border-iaf-cyan/50 hover:text-iaf-cyan transition-all duration-200"
+                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-blue/10 hover:border-af-blue/50 hover:text-af-blue transition-all duration-200"
                 onClick={() => navigate('/admin/roles')}
               >
-                <Shield className="w-4 h-4 text-iaf-cyan" />
+                <Shield className="w-4 h-4 text-af-blue" />
                 Configure Roles
               </Button>
               <Button
                 variant="outline"
-                className="w-full justify-start gap-3 border-iaf-navy-light/50 text-iaf-sky hover:bg-iaf-success/20 hover:border-iaf-success/50 hover:text-iaf-success transition-all duration-200"
+                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-green/10 hover:border-af-green/50 hover:text-af-green transition-all duration-200"
                 onClick={() => navigate('/admin/security')}
               >
-                <Lock className="w-4 h-4 text-iaf-success" />
+                <Lock className="w-4 h-4 text-af-green" />
                 Security Settings
               </Button>
               <Button
                 variant="outline"
-                className="w-full justify-start gap-3 border-iaf-navy-light/50 text-iaf-sky hover:bg-iaf-warning/20 hover:border-iaf-warning/50 hover:text-iaf-warning transition-all duration-200"
+                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-yellow/10 hover:border-af-yellow/50 hover:text-slate-600 transition-all duration-200"
                 onClick={() => navigate('/admin/system')}
               >
-                <Settings className="w-4 h-4 text-iaf-warning" />
+                <Settings className="w-4 h-4 text-slate-500" />
                 System Config
               </Button>
             </CardContent>
           </Card>
 
           {/* Role Summary */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200 shadow-sm">
             <CardHeader className="pb-2">
-              <CardTitle className="text-lg text-iaf-sky">Role Distribution</CardTitle>
+              <CardTitle className="text-lg text-slate-900">Role Distribution</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {roles.map((role) => (
                 <div
                   key={role.id}
-                  className="flex items-center justify-between p-3 rounded-lg bg-iaf-navy-light/30"
+                  className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100"
                 >
                   <div>
-                    <p className="text-sm font-medium text-iaf-sky">{role.name}</p>
-                    <p className="text-xs text-iaf-sky/50">{role.permissions.length} permissions</p>
+                    <p className="text-sm font-semibold text-slate-900">{role.name}</p>
+                    <p className="text-xs text-slate-400">{role.permissions.length} permissions</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Users className="w-4 h-4 text-iaf-sky/40" />
-                    <span className="text-sm text-iaf-sky">{role.userCount}</span>
+                    <Users className="w-4 h-4 text-slate-500" />
+                    <span className="text-sm font-bold text-slate-900">{role.userCount}</span>
                   </div>
                 </div>
               ))}
@@ -260,26 +260,26 @@ export default function AdminDashboardPage() {
           </Card>
 
           {/* Security Alerts */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200 shadow-sm">
             <CardHeader className="pb-2">
-              <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-iaf-alert" />
+              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                <AlertTriangle className="w-5 h-5 text-af-orange" />
                 Security Status
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-iaf-success/10 border border-iaf-success/30">
-                <CheckCircle className="w-5 h-5 text-iaf-success" />
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-af-green/10 border border-af-green/30">
+                <CheckCircle className="w-5 h-5 text-af-green" />
                 <div>
-                  <p className="text-sm text-iaf-sky">All Systems Secure</p>
-                  <p className="text-xs text-iaf-sky/50">No security threats detected</p>
+                  <p className="text-sm font-semibold text-slate-900">All Systems Secure</p>
+                  <p className="text-xs text-slate-500">No security threats detected</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-iaf-warning/10 border border-iaf-warning/30">
-                <Clock className="w-5 h-5 text-iaf-warning" />
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-af-yellow/10 border border-af-yellow/30">
+                <Clock className="w-5 h-5 text-slate-400" />
                 <div>
-                  <p className="text-sm text-iaf-sky">Session Timeout</p>
-                  <p className="text-xs text-iaf-sky/50">Auto-logout in 15 minutes</p>
+                  <p className="text-sm font-semibold text-slate-900">Session Timeout</p>
+                  <p className="text-xs text-slate-500">Auto-logout in 15 minutes</p>
                 </div>
               </div>
             </CardContent>

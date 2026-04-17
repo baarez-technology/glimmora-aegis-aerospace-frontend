@@ -75,17 +75,17 @@ export default function InstructorDashboardPage() {
         {/* Left Column */}
         <div className="lg:col-span-2 space-y-6">
           {/* Trainee Performance */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                <GraduationCap className="w-5 h-5 text-iaf-gold" />
+              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                <GraduationCap className="w-5 h-5 text-af-orange" />
                 Trainee Performance
               </CardTitle>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => navigate('/instructor/trainees')}
-                className="text-iaf-gold hover:text-iaf-gold-light hover:bg-iaf-gold/10"
+                className="text-af-orange hover:text-af-orange/80 hover:bg-af-orange/10"
               >
                 View All <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
@@ -95,28 +95,28 @@ export default function InstructorDashboardPage() {
                 {traineeOverviews.slice(0, 5).map((trainee) => (
                   <div
                     key={trainee.id}
-                    className="flex items-center gap-4 p-3 rounded-lg bg-iaf-navy-light/30 hover:bg-iaf-navy-light/50 transition-colors cursor-pointer"
+                    className="flex items-center gap-4 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer"
                     onClick={() => navigate('/instructor/trainees')}
                   >
                     <img
                       src={trainee.avatar}
                       alt={trainee.name}
-                      className="w-10 h-10 rounded-full bg-iaf-navy-light"
+                      className="w-10 h-10 rounded-full bg-slate-200"
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-sm font-medium text-iaf-sky">{trainee.name}</h4>
+                        <h4 className="text-sm font-medium text-slate-900">{trainee.name}</h4>
                         <StatusBadge status={trainee.status} size="sm" showDot={false} />
                       </div>
-                      <p className="text-xs text-iaf-sky/50">{trainee.rank}</p>
+                      <p className="text-xs text-slate-500">{trainee.rank}</p>
                     </div>
                     <div className="flex items-center gap-6">
                       <div className="text-right">
-                        <p className="text-xs text-iaf-sky/50">Readiness</p>
+                         <p className="text-xs text-slate-500">Readiness</p>
                         <p className={cn(
                           'text-sm font-medium',
-                          trainee.readinessScore >= 80 ? 'text-iaf-success' :
-                          trainee.readinessScore >= 60 ? 'text-iaf-warning' : 'text-iaf-alert'
+                          trainee.readinessScore >= 80 ? 'text-af-green' :
+                          trainee.readinessScore >= 60 ? 'text-af-yellow' : 'text-af-orange'
                         )}>
                           {trainee.readinessScore}
                         </p>
@@ -132,17 +132,17 @@ export default function InstructorDashboardPage() {
           </Card>
 
           {/* Training Analytics Chart */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200">
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                <BarChart3 className="w-5 h-5 text-iaf-cyan" />
+              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-af-blue" />
                 Training Analytics
               </CardTitle>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => navigate('/instructor/analytics')}
-                className="text-iaf-cyan hover:text-iaf-cyan hover:bg-iaf-cyan/10"
+                className="text-af-blue hover:text-af-blue hover:bg-af-blue/10"
               >
                 Detailed View <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
@@ -153,26 +153,26 @@ export default function InstructorDashboardPage() {
                   <div key={index} className="flex-1 flex flex-col items-center gap-2">
                     <div className="w-full flex items-end justify-center gap-1">
                       <div
-                        className="w-4 bg-iaf-gold/60 rounded-t transition-all"
+                        className="w-4 bg-af-orange/60 rounded-t transition-all"
                         style={{ height: `${data.value * 1.5}px` }}
                       />
                       <div
-                        className="w-4 bg-iaf-cyan/60 rounded-t transition-all"
+                        className="w-4 bg-af-blue/60 rounded-t transition-all"
                         style={{ height: `${(data.value - 10) * 1.5}px` }}
                       />
                     </div>
-                    <span className="text-xs text-iaf-sky/50">{data.label}</span>
+                    <span className="text-xs text-slate-500">{data.label}</span>
                   </div>
                 ))}
               </div>
-              <div className="flex justify-center gap-6 mt-4">
+                  <div className="flex justify-center gap-6 mt-4">
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 bg-iaf-gold/60 rounded" />
-                  <span className="text-xs text-iaf-sky/60">Readiness Score</span>
+                  <div className="w-3 h-3 bg-af-orange/60 rounded" />
+                  <span className="text-xs text-slate-600">Readiness Score</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 bg-iaf-cyan/60 rounded" />
-                  <span className="text-xs text-iaf-sky/60">Completion Rate</span>
+                  <div className="w-3 h-3 bg-af-blue/60 rounded" />
+                  <span className="text-xs text-slate-600">Completion Rate</span>
                 </div>
               </div>
             </CardContent>
@@ -182,43 +182,43 @@ export default function InstructorDashboardPage() {
         {/* Right Column */}
         <div className="space-y-6">
           {/* Quick Actions */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200">
             <CardHeader className="pb-2">
-              <CardTitle className="text-lg text-iaf-sky">Quick Actions</CardTitle>
+              <CardTitle className="text-lg text-slate-900">Quick Actions</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               <Button
                 variant="outline"
-                className="w-full justify-start gap-3 border-iaf-navy-light/50 text-iaf-sky hover:bg-iaf-gold/20 hover:border-iaf-gold/50 hover:text-iaf-gold transition-all duration-200"
+                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-orange/10 hover:border-af-orange/50 hover:text-af-orange transition-all duration-200"
                 onClick={() => navigate('/instructor/sessions')}
               >
-                <Calendar className="w-4 h-4 text-iaf-gold group-hover:text-iaf-gold" />
+                <Calendar className="w-4 h-4 text-af-orange" />
                 Schedule Session
               </Button>
               <Button
                 variant="outline"
-                className="w-full justify-start gap-3 border-iaf-navy-light/50 text-iaf-sky hover:bg-iaf-cyan/20 hover:border-iaf-cyan/50 hover:text-iaf-cyan transition-all duration-200"
+                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-blue/10 hover:border-af-blue/50 hover:text-af-blue transition-all duration-200"
                 onClick={() => navigate('/instructor/content')}
               >
-                <BookOpen className="w-4 h-4 text-iaf-cyan" />
+                <BookOpen className="w-4 h-4 text-af-blue" />
                 Manage Content
               </Button>
               <Button
                 variant="outline"
-                className="w-full justify-start gap-3 border-iaf-navy-light/50 text-iaf-sky hover:bg-iaf-success/20 hover:border-iaf-success/50 hover:text-iaf-success transition-all duration-200"
+                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-green/10 hover:border-af-green/50 hover:text-af-green transition-all duration-200"
                 onClick={() => navigate('/instructor/scenarios')}
               >
-                <Target className="w-4 h-4 text-iaf-success" />
+                <Target className="w-4 h-4 text-af-green" />
                 Create Scenario
               </Button>
             </CardContent>
           </Card>
 
           {/* Upcoming Sessions */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                <Clock className="w-5 h-5 text-iaf-cyan" />
+              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                <Clock className="w-5 h-5 text-af-blue" />
                 Upcoming Sessions
               </CardTitle>
             </CardHeader>
@@ -226,18 +226,18 @@ export default function InstructorDashboardPage() {
               {upcomingSessions.map((session) => (
                 <div
                   key={session.id}
-                  className="p-3 rounded-lg bg-iaf-navy-light/30 border-l-2 border-iaf-cyan"
+                  className="p-3 rounded-lg bg-slate-50 border-l-2 border-af-blue"
                 >
-                  <h4 className="text-sm font-medium text-iaf-sky">{session.title}</h4>
+                  <h4 className="text-sm font-medium text-slate-900">{session.title}</h4>
                   <div className="flex items-center gap-2 mt-1">
-                    <Clock className="w-3 h-3 text-iaf-sky/40" />
-                    <span className="text-xs text-iaf-sky/50">
+                    <Clock className="w-3 h-3 text-slate-400" />
+                    <span className="text-xs text-slate-500">
                       {new Date(session.date).toLocaleDateString()} • {session.duration}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 mt-2">
-                    <Users className="w-3 h-3 text-iaf-sky/40" />
-                    <span className="text-xs text-iaf-sky/50">{session.participants.length} trainees</span>
+                    <Users className="w-3 h-3 text-slate-400" />
+                    <span className="text-xs text-slate-500">{session.participants.length} trainees</span>
                   </div>
                 </div>
               ))}
@@ -245,10 +245,10 @@ export default function InstructorDashboardPage() {
           </Card>
 
           {/* Alerts */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200">
             <CardHeader className="pb-2">
-              <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-iaf-warning" />
+              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                <AlertTriangle className="w-5 h-5 text-af-orange" />
                 Attention Required
               </CardTitle>
             </CardHeader>
@@ -258,13 +258,13 @@ export default function InstructorDashboardPage() {
                 .map((trainee) => (
                   <div
                     key={trainee.id}
-                    className="p-3 rounded-lg bg-iaf-alert/10 border border-iaf-alert/30"
+                    className="p-3 rounded-lg bg-red-50 border border-red-100"
                   >
                     <div className="flex items-center gap-2">
-                      <AlertTriangle className="w-4 h-4 text-iaf-alert" />
-                      <span className="text-sm text-iaf-sky">{trainee.name}</span>
+                      <AlertTriangle className="w-4 h-4 text-af-orange" />
+                      <span className="text-sm font-bold text-slate-900">{trainee.name}</span>
                     </div>
-                    <p className="text-xs text-iaf-sky/60 mt-1">
+                    <p className="text-xs text-slate-500 mt-1">
                       Low readiness score: {trainee.readinessScore}
                     </p>
                   </div>
@@ -273,16 +273,16 @@ export default function InstructorDashboardPage() {
           </Card>
 
           {/* Skill Distribution */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200">
             <CardHeader className="pb-2">
-              <CardTitle className="text-lg text-iaf-sky">Skill Distribution</CardTitle>
+              <CardTitle className="text-lg text-slate-900">Skill Distribution</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {analyticsData.skillDistribution.map((skill) => (
                 <div key={skill.label}>
                   <div className="flex justify-between items-center mb-1">
-                    <span className="text-xs text-iaf-sky/70">{skill.label}</span>
-                    <span className="text-xs text-iaf-sky">{skill.value}%</span>
+                    <span className="text-xs text-slate-500">{skill.label}</span>
+                    <span className="text-xs text-slate-900 font-medium">{skill.value}%</span>
                   </div>
                   <ProgressBar value={skill.value} size="sm" showLabel={false} />
                 </div>

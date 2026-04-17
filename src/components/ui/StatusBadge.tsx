@@ -22,7 +22,8 @@ type StatusType =
   | 'down'
   | 'beginner'
   | 'intermediate'
-  | 'advanced';
+  | 'advanced'
+  | 'overdue';
 
 interface StatusBadgeProps {
   status: StatusType;
@@ -135,6 +136,11 @@ const statusConfig: Record<StatusType, { label: string; className: string; dotCo
   },
   advanced: {
     label: 'Advanced',
+    className: 'bg-iaf-alert/20 text-iaf-alert border-iaf-alert/30',
+    dotColor: 'bg-iaf-alert',
+  },
+  overdue: {
+    label: 'Overdue',
     className: 'bg-iaf-alert/20 text-iaf-alert border-iaf-alert/30',
     dotColor: 'bg-iaf-alert',
   },

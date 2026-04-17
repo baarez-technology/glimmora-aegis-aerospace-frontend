@@ -10,18 +10,32 @@ module.exports = {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
-        // IAF Theme Colors
+        // Air Force Theme Colors
+        af: {
+          blue: "#00308F",
+          navy: "#0A192F",
+          midnight: "#1C2A44",
+          gray: {
+            light: "#E5E7EB",
+            steel: "#6B7280",
+            body: "#D1D5DB",
+          },
+          white: "#F9FAFB",
+          yellow: "#FACC15",
+          orange: "#F97316",
+          green: "#22C55E",
+        },
         iaf: {
-          navy: "#1D213C",
-          "navy-light": "#2A3050",
-          "navy-dark": "#131313",
-          sky: "#BAE2EE",
-          gold: "#D4AF37",
-          "gold-light": "#F4D03F",
-          cyan: "#00D9FF",
-          alert: "#FF4444",
-          success: "#00C851",
-          warning: "#FFBB33",
+          navy: "#0A192F",
+          "navy-light": "#1C2A44",
+          "navy-dark": "#050B14",
+          sky: "#E5E7EB",
+          gold: "#00308F", // Replaced gold with AF Blue
+          "gold-light": "#1C2A44",
+          cyan: "#00308F",
+          alert: "#F97316",
+          success: "#22C55E",
+          warning: "#FACC15",
         },
         primary: {
           DEFAULT: "hsl(var(--primary))",

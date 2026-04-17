@@ -17,9 +17,20 @@ import TraineeProgress from '@/app/trainee/progress/page';
 import TraineeDigitalTwin from '@/app/trainee/digital-twin/page';
 import TraineeSimulation from '@/app/trainee/simulation/page';
 import TraineeAIAssistant from '@/app/trainee/ai-assistant/page';
+import TraineeDocuments from '@/app/trainee/documents/page';
+import TraineeKnowledge from '@/app/trainee/knowledge/page';
+import TraineeQuiz from '@/app/trainee/quiz/page';
 
 // Instructor Pages
 import InstructorDashboard from '@/app/instructor/dashboard/page';
+import InstructorContentUpload from '@/app/instructor/content-upload/page';
+import InstructorTrainees from '@/app/instructor/trainees/page';
+import InstructorSessions from '@/app/instructor/sessions/page';
+import InstructorScenarios from '@/app/instructor/scenarios/page';
+import InstructorAnalytics from '@/app/instructor/analytics/page';
+
+// Trainee Extra Pages
+import TraineeAssignments from '@/app/trainee/assignments/page';
 
 // Admin Pages
 import AdminDashboard from '@/app/admin/dashboard/page';
@@ -50,10 +61,10 @@ function ProtectedRoute({ allowedRoles }: { allowedRoles?: string[] }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-iaf-navy-dark flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 border-2 border-iaf-gold border-t-transparent rounded-full animate-spin" />
-          <span className="text-iaf-sky">Loading...</span>
+          <div className="w-8 h-8 border-2 border-af-blue border-t-transparent rounded-full animate-spin" />
+          <span className="text-af-navy">Loading...</span>
         </div>
       </div>
     );
@@ -89,7 +100,7 @@ function DashboardLayout() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-iaf-navy-dark iaf-grid-pattern">
+    <div className="min-h-screen bg-background iaf-grid-pattern">
       {/* Sidebar - hidden on mobile */}
       {!isMobile && (
         <Sidebar
@@ -151,17 +162,21 @@ function App() {
               <Route path="/trainee/progress" element={<TraineeProgress />} />
               <Route path="/trainee/digital-twin" element={<TraineeDigitalTwin />} />
               <Route path="/trainee/simulation" element={<TraineeSimulation />} />
+              <Route path="/trainee/documents" element={<TraineeDocuments />} />
+              <Route path="/trainee/knowledge" element={<TraineeKnowledge />} />
+              <Route path="/trainee/quiz" element={<TraineeQuiz />} />
               <Route path="/trainee/ai-assistant" element={<TraineeAIAssistant />} />
+              <Route path="/trainee/assignments" element={<TraineeAssignments />} />
             </Route>
             
             {/* Instructor Routes */}
             <Route element={<ProtectedRoute allowedRoles={['instructor', 'admin']} />}>
               <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
-              <Route path="/instructor/trainees" element={<InstructorDashboard />} />
-              <Route path="/instructor/content" element={<InstructorDashboard />} />
-              <Route path="/instructor/sessions" element={<InstructorDashboard />} />
-              <Route path="/instructor/scenarios" element={<InstructorDashboard />} />
-              <Route path="/instructor/analytics" element={<InstructorDashboard />} />
+              <Route path="/instructor/trainees" element={<InstructorTrainees />} />
+              <Route path="/instructor/content" element={<InstructorContentUpload />} />
+              <Route path="/instructor/sessions" element={<InstructorSessions />} />
+              <Route path="/instructor/scenarios" element={<InstructorScenarios />} />
+              <Route path="/instructor/analytics" element={<InstructorAnalytics />} />
             </Route>
             
             {/* Admin Routes */}

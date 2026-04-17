@@ -20,10 +20,17 @@ import {
   AlertCircle,
 } from 'lucide-react';
 
-// ─── Groq API Config ──────────────────────────────────────────────────────────
-const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY as string;
-const GROQ_MODEL   = 'llama-3.1-8b-instant';
-const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+// ─── AI API Config ──────────────────────────────────────────────────────────
+const AI_API_KEY = import.meta.env.VITE_GROQ_API_KEY || import.meta.env.VITE_OPENROUTER_API_KEY;
+const IS_OPENROUTER = AI_API_KEY?.startsWith('sk-or-');
+
+const AI_API_URL = IS_OPENROUTER 
+  ? 'https://openrouter.ai/api/v1/chat/completions'
+  : 'https://api.groq.com/openai/v1/chat/completions';
+
+const AI_MODEL = IS_OPENROUTER
+  ? 'meta-llama/llama-3.1-8b-instruct'
+  : 'llama-3.1-8b-instant';
 
 const SYSTEM_PROMPT = `You are an expert AI training assistant for the Indian Air Force (IAF).
 You specialise in:
@@ -107,17 +114,21 @@ export default function AIAssistantPage() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
 
-  const callGroq = async (userText: string, history: Message[]): Promise<string> => {
-    if (!GROQ_API_KEY) throw new Error('VITE_GROQ_API_KEY is not set. Add it to your app/.env file.');
+  const callAI = async (userText: string, history: Message[]): Promise<string> => {
+    if (!AI_API_KEY) throw new Error('AI API Key is not set. Add it to your app/.env file.');
 
-    const response = await fetch(GROQ_API_URL, {
+    const response = await fetch(AI_API_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${GROQ_API_KEY}`,
+        Authorization: `Bearer ${AI_API_KEY}`,
+        ...(IS_OPENROUTER && {
+          'HTTP-Referer': window.location.origin,
+          'X-Title': 'IAF Training Platform',
+        }),
       },
       body: JSON.stringify({
-        model: GROQ_MODEL,
+        model: AI_MODEL,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           ...toGroqHistory(history),
@@ -153,13 +164,13 @@ export default function AIAssistantPage() {
     setIsTyping(true);
 
     try {
-      const aiText = await callGroq(userMessage.content, messages);
+      const aiText = await callAI(userMessage.content, messages);
       setMessages((prev) => [...prev, {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
         content: aiText,
         timestamp: new Date().toISOString(),
-        sources: ['Groq · Llama 3.1 · IAF Training Context'],
+        sources: [IS_OPENROUTER ? 'OpenRouter · Llama 3.1' : 'Groq · Llama 3.1', 'IAF Training Context'],
       }]);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Unknown error';
@@ -207,20 +218,20 @@ export default function AIAssistantPage() {
       </div>
 
       {/* API key missing banner */}
-      {!GROQ_API_KEY && (
+      {!AI_API_KEY && (
         <div className="shrink-0 flex items-center gap-2 rounded-lg border border-yellow-500/40 bg-yellow-500/10 px-4 py-2 text-sm text-yellow-300">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>
-            <strong>VITE_GROQ_API_KEY</strong> is not set. Get a free key at{' '}
-            <a href="https://console.groq.com" target="_blank" rel="noreferrer" className="underline">
-              console.groq.com
+            <strong>AI API Key</strong> is not set. Get a key at{' '}
+            <a href="https://openrouter.ai" target="_blank" rel="noreferrer" className="underline">
+              openrouter.ai
             </a>{' '}
-            and add it to your <code>app/.env</code> file, then restart the dev server.
+            and add it to your <code>app/.env</code> file as <code>VITE_OPENROUTER_API_KEY</code>.
           </span>
         </div>
       )}
 
-      {apiError && GROQ_API_KEY && (
+      {apiError && AI_API_KEY && (
         <div className="shrink-0 flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm text-red-300">
           <AlertCircle className="w-4 h-4 shrink-0" />
           {apiError}
@@ -270,7 +281,7 @@ export default function AIAssistantPage() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-[10px] text-iaf-sky/30">Powered by Groq · Llama 3.1</p>
+              <p className="mt-3 text-[10px] text-iaf-sky/30">Powered by {IS_OPENROUTER ? 'OpenRouter' : 'Groq'} · Llama 3.1</p>
             </CardContent>
           </Card>
         </div>
@@ -368,7 +379,7 @@ export default function AIAssistantPage() {
               </Button>
             </div>
             <p className="text-xs text-iaf-sky/40 mt-2 text-center">
-              Powered by Groq · Llama 3.1 · Free tier · Responses based on IAF training context
+              Powered by {IS_OPENROUTER ? 'OpenRouter' : 'Groq'} · Llama 3.1 · Responses based on IAF training context
             </p>
           </div>
         </Card>

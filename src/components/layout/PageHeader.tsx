@@ -31,18 +31,18 @@ export function PageHeader({
               variant="ghost"
               size="icon"
               onClick={() => navigate(-1)}
-              className="text-iaf-sky/70 hover:text-iaf-sky hover:bg-iaf-navy-light/50"
+              className="text-af-midnight/70 hover:text-af-navy hover:bg-af-gray-light/50"
             >
               <ChevronLeft className="w-5 h-5" />
             </Button>
           )}
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              {Icon && <Icon className="w-6 h-6 text-iaf-gold flex-shrink-0" />}
-              <h1 className="text-2xl font-bold text-iaf-sky" style={{ fontFamily: "'Rajdhani', sans-serif" }}>{title}</h1>
+              {Icon && <Icon className="w-6 h-6 text-af-blue flex-shrink-0" />}
+              <h1 className="text-2xl font-bold text-af-navy" style={{ fontFamily: "'Rajdhani', sans-serif" }}>{title}</h1>
             </div>
             {subtitle && (
-              <p className="text-sm text-iaf-sky/60 mt-1 truncate">{subtitle}</p>
+              <p className="text-sm text-af-midnight/60 mt-1 truncate">{subtitle}</p>
             )}
           </div>
         </div>

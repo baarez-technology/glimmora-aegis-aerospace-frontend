@@ -261,3 +261,58 @@ export interface ChartData {
   value: number;
   date?: string;
 }
+
+// Content Upload & Assignment Types
+export interface ExtractedTopic {
+  id: string;
+  name: string;
+  description: string;
+  keywords: string[];
+  confidence: number;
+}
+
+export interface TrainingVideo {
+  id: string;
+  title: string;
+  description: string;
+  url: string;
+  thumbnail: string;
+  duration: string;
+  category: string;
+  tags: string[];
+  source: string;
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+}
+
+export interface ContentUpload {
+  id: string;
+  fileName: string;
+  fileType: 'pdf' | 'docx';
+  uploadedAt: string;
+  uploadedBy: string;
+  extractedTopics: ExtractedTopic[];
+  selectedVideos: TrainingVideo[];
+  status: 'uploading' | 'extracting' | 'ready' | 'assigned';
+}
+
+export interface Assignment {
+  id: string;
+  title: string;
+  description: string;
+  instructorId: string;
+  instructorName: string;
+  assignedAt: string;
+  dueDate: string;
+  topics: ExtractedTopic[];
+  videos: TrainingVideo[];
+  sourceDocument: string;
+  trainees: string[];
+  status: 'active' | 'completed' | 'overdue';
+}
+
+export interface TraineeAssignment extends Assignment {
+  progress: number;
+  completedVideos: string[];
+  notes: string;
+  lastAccessed?: string;
+}
