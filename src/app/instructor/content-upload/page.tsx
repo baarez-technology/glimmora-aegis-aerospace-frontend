@@ -647,18 +647,17 @@ Keywords should be specific technical terms that can match training video tags.`
             <CardContent className="space-y-3">
               <div className="flex items-center justify-between mb-4">
                 <p className="text-sm text-slate-500">
-                  AI video generation started automatically for all matched modules. Videos are stored to your library when ready.
+                  Videos are generated automatically and stored to your library when ready.
                 </p>
-                {matchedModules.some(m => !m.videoStatus || m.videoStatus === 'none' || m.videoStatus === 'error') && (
-                  <Button
-                    size="sm"
-                    onClick={handleGenerateAll}
-                    className="bg-af-blue hover:bg-af-navy text-white gap-1.5 shrink-0 ml-4"
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    Generate All
-                  </Button>
-                )}
+                <Button
+                  size="sm"
+                  onClick={handleGenerateAll}
+                  disabled={matchedModules.every(m => m.videoStatus === 'processing' || generatingIds.has(m.id))}
+                  className="bg-af-blue hover:bg-af-navy text-white gap-1.5 shrink-0 ml-4 disabled:opacity-40"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  Generate All
+                </Button>
               </div>
 
               {matchedModules.map(mod => (
