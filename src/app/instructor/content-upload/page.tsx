@@ -8,7 +8,7 @@ import { trainingVideos, traineeOverviews } from '@/data/mockData';
 import { listModules, generateModuleVideo, getModuleById, createModule } from '@/lib/modules';
 import { getCourses } from '@/lib/courses';
 import { cn } from '@/lib/utils';
-import type { ExtractedTopic, TrainingVideo, Module, Course, Procedure } from '@/types';
+import type { ExtractedTopic, TrainingVideo, Module, Course, Procedure, Diagram } from '@/types';
 import {
   Upload,
   FileText,
@@ -31,6 +31,7 @@ import {
   Search,
   Clapperboard,
   RefreshCw,
+  Image as ImageIcon,
 } from 'lucide-react';
 
 // Groq config (reuse from AI assistant)
@@ -92,6 +93,11 @@ export default function ContentUploadPage() {
   const [isSavingModule, setIsSavingModule] = useState(false);
   const [savedModuleId, setSavedModuleId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  type ModuleContent = { documentation: string; procedures: Procedure[]; diagrams: Omit<Diagram, 'imageUrl'>[] };
+  const [moduleContents, setModuleContents] = useState<Record<string, ModuleContent>>({});
+  const [generatingContentIds, setGeneratingContentIds] = useState<Set<string>>(new Set());
+  const [activeModuleTabs, setActiveModuleTabs] = useState<Record<string, string>>({});
 
   // Poll processing modules every 5s while on the generate step
   useEffect(() => {
@@ -215,7 +221,36 @@ Keywords should be specific technical terms that can match training video tags.`
 
       // Parse JSON from response (handle potential markdown wrapping)
       const jsonStr = aiResponse.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-      const topics: ExtractedTopic[] = JSON.parse(jsonStr);
+      let rawTopics = JSON.parse(jsonStr);
+      
+      // Safety: If AI returned an object with a key instead of an array
+      const toTopicArray = (obj: Record<string, any>) =>
+        Object.entries(obj).map(([key, value], idx) => {
+          if (typeof value === 'object' && value !== null) {
+            return { id: `t${idx}`, name: key.replace(/_/g, ' '), ...value };
+          }
+          return { id: `t${idx}`, name: key.replace(/_/g, ' '), description: String(value), keywords: [], confidence: 0.8 };
+        });
+
+      if (!Array.isArray(rawTopics)) {
+        if (rawTopics.topics && Array.isArray(rawTopics.topics)) {
+          rawTopics = rawTopics.topics;
+        } else if (rawTopics.topics && typeof rawTopics.topics === 'object') {
+          // AI returned { topics: { "Topic Name": {...}, ... } }
+          rawTopics = toTopicArray(rawTopics.topics);
+        } else {
+          rawTopics = toTopicArray(rawTopics);
+        }
+      }
+
+      // Final sanitization to ensure React doesn't crash on objects-as-children
+      const topics: ExtractedTopic[] = rawTopics.map((t: any, idx: number) => ({
+        id: t.id || `t${idx}`,
+        name: typeof t.name === 'object' ? JSON.stringify(t.name) : String(t.name || 'Untitled Topic'),
+        description: typeof t.description === 'object' ? JSON.stringify(t.description) : String(t.description || ''),
+        keywords: Array.isArray(t.keywords) ? t.keywords.map((k: any) => String(k)) : [],
+        confidence: typeof t.confidence === 'number' ? t.confidence : 0.8
+      }));
 
       setExtractedTopics(topics);
 
@@ -305,6 +340,7 @@ Keywords should be specific technical terms that can match training video tags.`
   // ── Video Generation ─────────────────────────────────────────────────
   const handleGenerateVideo = async (mod: Module) => {
     setGeneratingIds(prev => new Set(prev).add(mod.id));
+    generateModuleContent(mod);
     try {
       await generateModuleVideo(mod.id);
       setMatchedModules(prev => prev.map(m => m.id === mod.id ? { ...m, videoStatus: 'processing' as const } : m));
@@ -319,6 +355,69 @@ Keywords should be specific technical terms that can match training video tags.`
       m => !m.videoStatus || m.videoStatus === 'none' || m.videoStatus === 'error'
     );
     pending.forEach(mod => handleGenerateVideo(mod));
+  };
+
+  // ── Generate Documentation + Procedures + Diagrams per Module ────────
+  const generateModuleContent = async (mod: Module) => {
+    setGeneratingContentIds(prev => new Set(prev).add(mod.id));
+    try {
+      const relevantTopicNames = extractedTopics
+        .filter(t => topicMatchesModule(t, mod))
+        .map(t => t.name);
+      const topicNames = relevantTopicNames.length > 0 ? relevantTopicNames.join(', ') : mod.title;
+
+      const response = await fetch(AI_API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${AI_API_KEY}`,
+          ...(IS_OPENROUTER && { 'HTTP-Referer': window.location.origin, 'X-Title': 'IAF Training Platform' }),
+        },
+        body: JSON.stringify({
+          model: AI_MODEL,
+          messages: [
+            {
+              role: 'system',
+              content: `You are an IAF technical training content author. Generate training module content.
+IMPORTANT: Respond ONLY with valid JSON, no markdown.
+Format:
+{
+  "documentation": "Detailed technical documentation (3-5 paragraphs)",
+  "procedures": [
+    { "id": "p1", "step": 1, "title": "Step title", "description": "Description", "caution": "Optional caution", "warning": "Optional warning" }
+  ],
+  "diagrams": [
+    { "id": "d1", "title": "Diagram title", "description": "What this diagram illustrates" }
+  ]
+}
+Generate 4-6 procedures and 2-3 diagrams. caution and warning are optional.`,
+            },
+            {
+              role: 'user',
+              content: `Module: ${mod.title}\nTopics: ${topicNames}\n\nDocument:\n${fileContent.slice(0, 1500)}`,
+            },
+          ],
+          temperature: 0.4,
+          max_tokens: 2000,
+        }),
+      });
+      const data = await response.json();
+      const raw = data.choices?.[0]?.message?.content ?? '{}';
+      const json = JSON.parse(raw.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim());
+      setModuleContents(prev => ({
+        ...prev,
+        [mod.id]: {
+          documentation: String(json.documentation ?? ''),
+          procedures: Array.isArray(json.procedures) ? json.procedures : [],
+          diagrams: Array.isArray(json.diagrams) ? json.diagrams : [],
+        },
+      }));
+      setActiveModuleTabs(prev => ({ ...prev, [mod.id]: 'documentation' }));
+    } catch {
+      // Best-effort
+    } finally {
+      setGeneratingContentIds(prev => { const s = new Set(prev); s.delete(mod.id); return s; });
+    }
   };
 
   // Auto-generate all when entering the generate step
@@ -451,6 +550,9 @@ Generate 4-6 procedures. caution and warning are optional — only include if ge
     setError(null);
     setMatchedModules([]);
     setGeneratingIds(new Set());
+    setModuleContents({});
+    setGeneratingContentIds(new Set());
+    setActiveModuleTabs({});
     setGeneratedDocs('');
     setGeneratedProcedures([]);
     setIsGeneratingContent(false);
@@ -718,7 +820,7 @@ Generate 4-6 procedures. caution and warning are optional — only include if ge
                         {Math.round(topic.confidence * 100)}%
                       </Badge>
                     </div>
-                    <p className="text-xs text-slate-500 mb-3">{topic.description}</p>
+                    <p className="text-xs text-slate-500 mb-3">{String(topic.description ?? '')}</p>
                     <div className="flex flex-wrap gap-1">
                       {topic.keywords.map((kw, i) => (
                         <span
@@ -785,61 +887,190 @@ Generate 4-6 procedures. caution and warning are optional — only include if ge
                 </Button>
               </div>
 
-              {matchedModules.map(mod => (
-                <div key={mod.id} className="flex items-center gap-4 p-4 rounded-lg border border-slate-200 bg-slate-50 shadow-sm">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-slate-900 truncate">{mod.title}</p>
-                    <p className="text-xs text-slate-500 line-clamp-1">{mod.description}</p>
+              {matchedModules.map(mod => {
+                const content = moduleContents[mod.id];
+                const isGeneratingContent = generatingContentIds.has(mod.id);
+                const isGeneratingVideo = mod.videoStatus === 'processing' || generatingIds.has(mod.id);
+                const hasContent = !!content || isGeneratingContent;
+                const activeTab = activeModuleTabs[mod.id] ?? 'video';
+
+                return (
+                  <div key={mod.id} className="rounded-lg border border-slate-200 bg-slate-50 shadow-sm overflow-hidden">
+                    {/* Header row */}
+                    <div className="flex items-center gap-4 p-4">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-bold text-slate-900 truncate">{String(mod.title ?? '')}</p>
+                        <p className="text-xs text-slate-500 line-clamp-1">{String(mod.description ?? '')}</p>
+                      </div>
+
+                      {mod.videoStatus === 'ready' && (
+                        <Badge className="bg-green-100 text-green-700 border-green-200 gap-1 shrink-0">
+                          <CheckCircle2 className="w-3 h-3" /> Ready
+                        </Badge>
+                      )}
+                      {mod.videoStatus === 'processing' && (
+                        <Badge className="bg-blue-100 text-blue-700 border-blue-200 gap-1 shrink-0">
+                          <Loader2 className="w-3 h-3 animate-spin" /> Generating…
+                        </Badge>
+                      )}
+                      {mod.videoStatus === 'error' && (
+                        <Badge className="bg-red-100 text-red-700 border-red-200 gap-1 shrink-0">
+                          <AlertCircle className="w-3 h-3" /> Failed
+                        </Badge>
+                      )}
+                      {(!mod.videoStatus || mod.videoStatus === 'none') && !isGeneratingContent && !content && (
+                        <Badge className="bg-slate-100 text-slate-500 border-slate-200 shrink-0">No Content</Badge>
+                      )}
+                      {isGeneratingContent && !isGeneratingVideo && (
+                        <Badge className="bg-purple-100 text-purple-700 border-purple-200 gap-1 shrink-0">
+                          <Loader2 className="w-3 h-3 animate-spin" /> Creating…
+                        </Badge>
+                      )}
+
+                      <Button
+                        size="sm"
+                        disabled={isGeneratingVideo}
+                        onClick={() => handleGenerateVideo(mod)}
+                        className={cn(
+                          'shrink-0 gap-1.5',
+                          mod.videoStatus === 'ready'
+                            ? 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200'
+                            : 'bg-af-blue hover:bg-af-navy text-white shadow-sm'
+                        )}
+                        variant={mod.videoStatus === 'ready' ? 'outline' : 'default'}
+                      >
+                        {isGeneratingVideo ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : mod.videoStatus === 'ready' ? (
+                          <RefreshCw className="w-4 h-4" />
+                        ) : (
+                          <Sparkles className="w-4 h-4" />
+                        )}
+                        {isGeneratingVideo ? 'Generating…' : mod.videoStatus === 'ready' ? 'Regenerate' : 'AI Generate'}
+                      </Button>
+                    </div>
+
+                    {/* Tabs — appear once generation starts */}
+                    {hasContent && (
+                      <div className="border-t border-slate-200">
+                        {/* Tab bar */}
+                        <div className="flex bg-white border-b border-slate-200">
+                          {([
+                            { key: 'video', label: 'Video', Icon: Video },
+                            { key: 'documentation', label: 'Documentation', Icon: BookOpen },
+                            { key: 'procedures', label: 'Procedures', Icon: ListOrdered },
+                            { key: 'diagrams', label: 'Diagrams', Icon: ImageIcon },
+                          ] as const).map(({ key, label, Icon }) => (
+                            <button
+                              key={key}
+                              onClick={() => setActiveModuleTabs(prev => ({ ...prev, [mod.id]: key }))}
+                              className={cn(
+                                'flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold transition-colors border-b-2 -mb-px',
+                                activeTab === key
+                                  ? 'border-af-orange text-af-orange bg-af-orange/5'
+                                  : 'border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+                              )}
+                            >
+                              <Icon className="w-3.5 h-3.5" />
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* Tab content */}
+                        <div className="p-4">
+                          {/* Video Tab */}
+                          {activeTab === 'video' && (
+                            <div>
+                              {mod.videoStatus === 'ready' && mod.videoUrl ? (
+                                <video src={mod.videoUrl} controls className="w-full rounded-lg border border-slate-200" style={{ maxHeight: 200 }} />
+                              ) : isGeneratingVideo ? (
+                                <div className="flex flex-col items-center gap-2 py-6 text-slate-400">
+                                  <Loader2 className="w-8 h-8 animate-spin text-af-blue" />
+                                  <p className="text-sm">Video is being generated…</p>
+                                </div>
+                              ) : (
+                                <div className="flex flex-col items-center gap-2 py-6 text-slate-400">
+                                  <Clapperboard className="w-8 h-8" />
+                                  <p className="text-sm">Video generation in progress</p>
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Documentation Tab */}
+                          {activeTab === 'documentation' && (
+                            <div>
+                              {isGeneratingContent && !content?.documentation ? (
+                                <div className="flex items-center gap-2 text-slate-400 text-sm py-4">
+                                  <Loader2 className="w-4 h-4 animate-spin" /> Generating documentation…
+                                </div>
+                              ) : content?.documentation ? (
+                                <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{content.documentation}</p>
+                              ) : (
+                                <p className="text-sm text-slate-400 text-center py-4">No documentation yet</p>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Procedures Tab */}
+                          {activeTab === 'procedures' && (
+                            <div className="space-y-2">
+                              {isGeneratingContent && (!content?.procedures?.length) ? (
+                                <div className="flex items-center gap-2 text-slate-400 text-sm py-4">
+                                  <Loader2 className="w-4 h-4 animate-spin" /> Generating procedures…
+                                </div>
+                              ) : content?.procedures?.length ? (
+                                content.procedures.map(p => (
+                                  <div key={p.id} className="flex gap-3 p-3 rounded-lg bg-white border border-slate-200">
+                                    <span className="w-6 h-6 rounded-full bg-af-orange/10 text-af-orange text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">{p.step}</span>
+                                    <div className="flex-1">
+                                      <p className="text-sm font-semibold text-slate-800">{p.title}</p>
+                                      <p className="text-xs text-slate-500 mt-0.5">{p.description}</p>
+                                      {p.caution && <p className="text-xs text-amber-600 mt-1">⚠ {p.caution}</p>}
+                                      {p.warning && <p className="text-xs text-red-600 mt-1">⛔ {p.warning}</p>}
+                                    </div>
+                                  </div>
+                                ))
+                              ) : (
+                                <p className="text-sm text-slate-400 text-center py-4">No procedures yet</p>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Diagrams Tab */}
+                          {activeTab === 'diagrams' && (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              {isGeneratingContent && (!content?.diagrams?.length) ? (
+                                <div className="col-span-2 flex items-center gap-2 text-slate-400 text-sm py-4">
+                                  <Loader2 className="w-4 h-4 animate-spin" /> Generating diagrams…
+                                </div>
+                              ) : content?.diagrams?.length ? (
+                                content.diagrams.map(d => (
+                                  <div key={d.id} className="flex gap-3 p-3 rounded-lg bg-white border border-slate-200">
+                                    <div className="w-12 h-12 rounded-lg bg-af-blue/10 flex items-center justify-center shrink-0">
+                                      <ImageIcon className="w-6 h-6 text-af-blue" />
+                                    </div>
+                                    <div className="min-w-0">
+                                      <p className="text-sm font-semibold text-slate-800">{d.title}</p>
+                                      <p className="text-xs text-slate-500 mt-0.5">{d.description}</p>
+                                    </div>
+                                  </div>
+                                ))
+                              ) : (
+                                <div className="col-span-2 flex flex-col items-center gap-2 py-6 text-slate-400">
+                                  <ImageIcon className="w-8 h-8" />
+                                  <p className="text-sm">No diagrams yet</p>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
-
-                  {/* Status badge */}
-                  {mod.videoStatus === 'ready' && (
-                    <Badge className="bg-green-100 text-green-700 border-green-200 gap-1 shrink-0">
-                      <CheckCircle2 className="w-3 h-3" /> Ready
-                    </Badge>
-                  )}
-                  {mod.videoStatus === 'processing' && (
-                    <Badge className="bg-blue-100 text-blue-700 border-blue-200 gap-1 shrink-0">
-                      <Loader2 className="w-3 h-3 animate-spin" /> Generating…
-                    </Badge>
-                  )}
-                  {mod.videoStatus === 'error' && (
-                    <Badge className="bg-red-100 text-red-700 border-red-200 gap-1 shrink-0">
-                      <AlertCircle className="w-3 h-3" /> Failed
-                    </Badge>
-                  )}
-                  {(!mod.videoStatus || mod.videoStatus === 'none') && (
-                    <Badge className="bg-slate-100 text-slate-500 border-slate-200 shrink-0">No Video</Badge>
-                  )}
-
-                  {/* Generate button */}
-                  <Button
-                    size="sm"
-                    disabled={mod.videoStatus === 'processing' || generatingIds.has(mod.id)}
-                    onClick={() => handleGenerateVideo(mod)}
-                    className={cn(
-                      'shrink-0 gap-1.5',
-                      mod.videoStatus === 'ready'
-                        ? 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200'
-                        : 'bg-af-blue hover:bg-af-navy text-white shadow-sm'
-                    )}
-                    variant={mod.videoStatus === 'ready' ? 'outline' : 'default'}
-                  >
-                    {mod.videoStatus === 'processing' || generatingIds.has(mod.id) ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : mod.videoStatus === 'ready' ? (
-                      <RefreshCw className="w-4 h-4" />
-                    ) : (
-                      <Sparkles className="w-4 h-4" />
-                    )}
-                    {mod.videoStatus === 'processing' || generatingIds.has(mod.id)
-                      ? 'Generating…'
-                      : mod.videoStatus === 'ready'
-                      ? 'Regenerate'
-                      : 'AI Generate'}
-                  </Button>
-                </div>
-              ))}
+                );
+              })}
 
               {matchedModules.length === 0 && (
                 <p className="text-center text-slate-400 text-sm py-8">
