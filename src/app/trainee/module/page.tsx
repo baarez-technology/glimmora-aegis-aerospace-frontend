@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -6,11 +6,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Badge } from '@/components/ui/badge';
-import { courses, modules } from '@/data/mockData';
+import { getCourseById } from '@/lib/courses';
+import { listModules, getModuleById } from '@/lib/modules';
+import type { Course, Module } from '@/types';
 import { cn } from '@/lib/utils';
 import {
   Play,
-  Pause,
   ChevronLeft,
   ChevronRight,
   CheckCircle,
@@ -20,18 +21,61 @@ import {
   AlertTriangle,
   BookOpen,
   Clock,
+  Loader2,
 } from 'lucide-react';
 
 export default function ModuleViewerPage() {
   const { id } = useParams<{ id: string }>();
   const [activeTab, setActiveTab] = useState('video');
-  const [isPlaying, setIsPlaying] = useState(false);
   const [currentModuleIndex, setCurrentModuleIndex] = useState(0);
   const [completedSteps, setCompletedSteps] = useState<string[]>([]);
+  const [course, setCourse] = useState<Course | null>(null);
+  const [courseModules, setCourseModules] = useState<Module[]>([]);
+  const [loading, setLoading] = useState(true);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
-  const course = courses.find(c => c.id === id) || courses[0];
-  const courseModules = modules.filter(m => m.courseId === course.id);
-  const currentModule = courseModules[currentModuleIndex] || modules[0];
+  useEffect(() => {
+    if (!id) return;
+    setLoading(true);
+    Promise.all([getCourseById(id), listModules({ courseId: id })])
+      .then(([fetchedCourse, fetchedModules]) => {
+        setCourse(fetchedCourse);
+        setCourseModules(fetchedModules);
+      })
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  const currentModule = courseModules[currentModuleIndex] ?? null;
+
+  useEffect(() => {
+    if (!currentModule || currentModule.videoStatus !== 'processing') return;
+    const interval = setInterval(async () => {
+      try {
+        const updated = await getModuleById(currentModule.id);
+        if (updated.videoStatus !== 'processing') {
+          setCourseModules(prev => prev.map(m => (m.id === updated.id ? updated : m)));
+          clearInterval(interval);
+        }
+      } catch { /* silent */ }
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [currentModule?.id, currentModule?.videoStatus]);
+
+  if (loading) {
+    return (
+      <div className="p-6 flex items-center justify-center min-h-64">
+        <span className="text-slate-500">Loading...</span>
+      </div>
+    );
+  }
+
+  if (!course || !currentModule) {
+    return (
+      <div className="p-6 flex items-center justify-center min-h-64">
+        <span className="text-slate-500">Course not found.</span>
+      </div>
+    );
+  }
 
   const toggleStepComplete = (stepId: string) => {
     setCompletedSteps(prev =>
@@ -63,10 +107,10 @@ export default function ModuleViewerPage() {
       />
 
       {/* Progress Bar */}
-      <div className="bg-iaf-navy-light/30 rounded-lg p-4">
+      <div className="bg-white border border-slate-200 shadow-sm rounded-lg p-4">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-sm text-iaf-sky/70">Course Progress</span>
-          <span className="text-sm font-medium text-iaf-sky">{course.progress}%</span>
+          <span className="text-sm font-medium text-slate-500">Course Progress</span>
+          <span className="text-sm font-bold text-slate-900">{course.progress}%</span>
         </div>
         <ProgressBar value={course.progress} showLabel={false} />
       </div>
@@ -75,31 +119,31 @@ export default function ModuleViewerPage() {
         {/* Main Content */}
         <div className="lg:col-span-2 space-y-4">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="bg-iaf-navy-light/50 border border-iaf-navy-light/50">
+            <TabsList className="bg-slate-50 border border-slate-200 p-1 rounded-xl">
               <TabsTrigger
                 value="video"
-                className="data-[state=active]:bg-iaf-gold data-[state=active]:text-iaf-navy-dark"
+                className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-af-blue font-semibold text-slate-600"
               >
                 <Play className="w-4 h-4 mr-2" />
                 Video
               </TabsTrigger>
               <TabsTrigger
                 value="documentation"
-                className="data-[state=active]:bg-iaf-gold data-[state=active]:text-iaf-navy-dark"
+                className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-af-blue font-semibold text-slate-600"
               >
                 <FileText className="w-4 h-4 mr-2" />
                 Documentation
               </TabsTrigger>
               <TabsTrigger
                 value="procedures"
-                className="data-[state=active]:bg-iaf-gold data-[state=active]:text-iaf-navy-dark"
+                className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-af-blue font-semibold text-slate-600"
               >
                 <ListOrdered className="w-4 h-4 mr-2" />
                 Procedures
               </TabsTrigger>
               <TabsTrigger
                 value="diagrams"
-                className="data-[state=active]:bg-iaf-gold data-[state=active]:text-iaf-navy-dark"
+                className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-af-blue font-semibold text-slate-600"
               >
                 <ImageIcon className="w-4 h-4 mr-2" />
                 Diagrams
@@ -108,46 +152,43 @@ export default function ModuleViewerPage() {
 
             {/* Video Tab */}
             <TabsContent value="video" className="mt-4">
-              <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+              <Card className="bg-white border-slate-200 shadow-sm">
                 <CardContent className="p-0">
-                  <div className="relative aspect-video bg-iaf-navy-dark rounded-t-lg overflow-hidden">
-                    <img
-                      src={course.thumbnail}
-                      alt={currentModule.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                      <button
-                        onClick={() => setIsPlaying(!isPlaying)}
-                        className="w-20 h-20 rounded-full bg-iaf-gold/90 hover:bg-iaf-gold flex items-center justify-center transition-colors"
-                      >
-                        {isPlaying ? (
-                          <Pause className="w-8 h-8 text-iaf-navy-dark" />
-                        ) : (
-                          <Play className="w-8 h-8 text-iaf-navy-dark ml-1" />
-                        )}
-                      </button>
-                    </div>
-                    
-                    {/* Video Controls */}
-                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
-                      <div className="flex items-center gap-4">
-                        <button
-                          onClick={() => setIsPlaying(!isPlaying)}
-                          className="text-white hover:text-iaf-gold"
-                        >
-                          {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
-                        </button>
-                        <div className="flex-1 h-1 bg-white/30 rounded-full overflow-hidden">
-                          <div className="w-1/3 h-full bg-iaf-gold" />
-                        </div>
-                        <span className="text-xs text-white/70">12:34 / {currentModule.duration}</span>
+                  <div className="relative aspect-video bg-slate-950 rounded-t-lg overflow-hidden">
+                    {currentModule.videoStatus === 'ready' && currentModule.videoUrl ? (
+                      <video
+                        ref={videoRef}
+                        src={currentModule.videoUrl}
+                        controls
+                        className="w-full h-full object-contain"
+                        preload="metadata"
+                      />
+                    ) : currentModule.videoStatus === 'processing' ? (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-slate-900">
+                        <Loader2 className="w-10 h-10 text-af-blue animate-spin" />
+                        <p className="text-sm text-white/70">AI is generating your training video…</p>
                       </div>
-                    </div>
+                    ) : currentModule.videoStatus === 'error' ? (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-900">
+                        <AlertTriangle className="w-10 h-10 text-red-500" />
+                        <p className="text-sm text-white/70">Video generation failed. Contact your instructor.</p>
+                      </div>
+                    ) : (
+                      <>
+                        <img
+                          src={course.thumbnail}
+                          alt={currentModule.title}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                          <p className="text-white/60 text-sm font-medium">No video available for this module.</p>
+                        </div>
+                      </>
+                    )}
                   </div>
-                  <div className="p-4">
-                    <h3 className="text-lg font-semibold text-iaf-sky mb-2">{currentModule.title}</h3>
-                    <p className="text-sm text-iaf-sky/60">{currentModule.description}</p>
+                  <div className="p-5">
+                    <h3 className="text-lg font-bold text-slate-900 mb-2">{currentModule.title}</h3>
+                    <p className="text-sm text-slate-500">{currentModule.description}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -155,21 +196,21 @@ export default function ModuleViewerPage() {
 
             {/* Documentation Tab */}
             <TabsContent value="documentation" className="mt-4">
-              <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+              <Card className="bg-white border-slate-200 shadow-sm">
                 <CardHeader>
-                  <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-iaf-gold" />
+                  <CardTitle className="text-lg text-slate-900 font-bold flex items-center gap-2">
+                    <FileText className="w-5 h-5 text-af-blue" />
                     Module Documentation
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="prose prose-invert max-w-none">
-                    <p className="text-iaf-sky/80 leading-relaxed whitespace-pre-line">
+                  <div className="prose max-w-none">
+                    <p className="text-slate-600 leading-relaxed whitespace-pre-line">
                       {currentModule.documentation}
                     </p>
-                    <div className="mt-6 p-4 bg-iaf-cyan/10 border border-iaf-cyan/30 rounded-lg">
-                      <h4 className="text-sm font-medium text-iaf-cyan mb-2">Key Points</h4>
-                      <ul className="list-disc list-inside text-sm text-iaf-sky/70 space-y-1">
+                    <div className="mt-6 p-4 bg-af-blue/5 border border-af-blue/20 rounded-lg">
+                      <h4 className="text-sm font-bold text-af-navy mb-2">Key Points</h4>
+                      <ul className="list-disc list-inside text-sm text-slate-600 space-y-1">
                         <li>Always follow the checklist in sequence</li>
                         <li>Monitor EGT closely during startup</li>
                         <li>Abort start if EGT exceeds limits</li>
@@ -183,10 +224,10 @@ export default function ModuleViewerPage() {
 
             {/* Procedures Tab */}
             <TabsContent value="procedures" className="mt-4">
-              <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+              <Card className="bg-white border-slate-200 shadow-sm">
                 <CardHeader>
-                  <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                    <ListOrdered className="w-5 h-5 text-iaf-gold" />
+                  <CardTitle className="text-lg text-slate-900 font-bold flex items-center gap-2">
+                    <ListOrdered className="w-5 h-5 text-af-orange" />
                     Step-by-Step Procedures
                   </CardTitle>
                 </CardHeader>
@@ -197,8 +238,8 @@ export default function ModuleViewerPage() {
                       className={cn(
                         'p-4 rounded-lg border transition-all cursor-pointer',
                         completedSteps.includes(procedure.id)
-                          ? 'bg-iaf-success/10 border-iaf-success/30'
-                          : 'bg-iaf-navy-light/30 border-iaf-navy-light/50 hover:border-iaf-gold/30'
+                          ? 'bg-af-green/5 border-af-green/20'
+                          : 'bg-slate-50 border-slate-200 hover:border-af-blue/30 hover:bg-slate-100'
                       )}
                       onClick={() => toggleStepComplete(procedure.id)}
                     >
@@ -206,28 +247,28 @@ export default function ModuleViewerPage() {
                         <div className={cn(
                           'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0',
                           completedSteps.includes(procedure.id)
-                            ? 'bg-iaf-success text-white'
-                            : 'bg-iaf-navy-light text-iaf-sky'
+                            ? 'bg-af-green text-white shadow-sm'
+                            : 'bg-white text-slate-500 border border-slate-200 shadow-sm'
                         )}>
                           {completedSteps.includes(procedure.id) ? (
                             <CheckCircle className="w-5 h-5" />
                           ) : (
-                            <span className="text-sm font-medium">{procedure.step}</span>
+                            <span className="text-sm font-bold">{procedure.step}</span>
                           )}
                         </div>
                         <div className="flex-1">
-                          <h4 className="text-sm font-medium text-iaf-sky">{procedure.title}</h4>
-                          <p className="text-sm text-iaf-sky/60 mt-1">{procedure.description}</p>
+                          <h4 className="text-sm font-bold text-slate-900">{procedure.title}</h4>
+                          <p className="text-sm text-slate-500 mt-1">{procedure.description}</p>
                           {procedure.caution && (
-                            <div className="mt-2 p-2 bg-iaf-warning/10 border border-iaf-warning/30 rounded flex items-start gap-2">
-                              <AlertTriangle className="w-4 h-4 text-iaf-warning flex-shrink-0 mt-0.5" />
-                              <span className="text-xs text-iaf-warning">{procedure.caution}</span>
+                            <div className="mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded flex items-start gap-2">
+                              <AlertTriangle className="w-4 h-4 text-yellow-600 flex-shrink-0 mt-0.5" />
+                              <span className="text-xs text-yellow-800 font-medium">{procedure.caution}</span>
                             </div>
                           )}
                           {procedure.warning && (
-                            <div className="mt-2 p-2 bg-iaf-alert/10 border border-iaf-alert/30 rounded flex items-start gap-2">
-                              <AlertTriangle className="w-4 h-4 text-iaf-alert flex-shrink-0 mt-0.5" />
-                              <span className="text-xs text-iaf-alert">{procedure.warning}</span>
+                            <div className="mt-2 p-3 bg-red-50 border border-red-200 rounded flex items-start gap-2">
+                              <AlertTriangle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
+                              <span className="text-xs text-red-800 font-medium">{procedure.warning}</span>
                             </div>
                           )}
                         </div>
@@ -240,27 +281,27 @@ export default function ModuleViewerPage() {
 
             {/* Diagrams Tab */}
             <TabsContent value="diagrams" className="mt-4">
-              <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+              <Card className="bg-white border-slate-200 shadow-sm">
                 <CardHeader>
-                  <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                    <ImageIcon className="w-5 h-5 text-iaf-gold" />
+                  <CardTitle className="text-lg text-slate-900 font-bold flex items-center gap-2">
+                    <ImageIcon className="w-5 h-5 text-af-blue" />
                     Technical Diagrams
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {currentModule.diagrams.map((diagram) => (
-                    <div key={diagram.id} className="space-y-2">
+                    <div key={diagram.id} className="space-y-3">
                       <img
                         src={diagram.imageUrl}
                         alt={diagram.title}
-                        className="w-full rounded-lg border border-iaf-navy-light/50"
+                        className="w-full rounded-lg border border-slate-200 shadow-sm"
                       />
                       <div className="flex items-center justify-between">
                         <div>
-                          <h4 className="text-sm font-medium text-iaf-sky">{diagram.title}</h4>
-                          <p className="text-xs text-iaf-sky/50">{diagram.description}</p>
+                          <h4 className="text-sm font-bold text-slate-900">{diagram.title}</h4>
+                          <p className="text-xs text-slate-500">{diagram.description}</p>
                         </div>
-                        <Button variant="outline" size="sm" className="border-iaf-navy-light text-iaf-sky">
+                        <Button variant="outline" size="sm" className="border-slate-200 text-slate-600 hover:bg-slate-50">
                           View Full Size
                         </Button>
                       </div>
@@ -272,12 +313,12 @@ export default function ModuleViewerPage() {
           </Tabs>
 
           {/* Navigation Buttons */}
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between pt-4">
             <Button
               variant="outline"
               onClick={goToPrevModule}
               disabled={currentModuleIndex === 0}
-              className="border-iaf-navy-light text-iaf-sky hover:bg-iaf-navy-light/50 disabled:opacity-50"
+              className="border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-50 font-bold"
             >
               <ChevronLeft className="w-4 h-4 mr-2" />
               Previous Module
@@ -285,7 +326,7 @@ export default function ModuleViewerPage() {
             <Button
               onClick={goToNextModule}
               disabled={currentModuleIndex === courseModules.length - 1}
-              className="bg-iaf-gold hover:bg-iaf-gold-light text-iaf-navy-dark disabled:opacity-50"
+              className="bg-af-blue hover:bg-af-navy text-white disabled:opacity-50 font-bold shadow-sm"
             >
               Next Module
               <ChevronRight className="w-4 h-4 ml-2" />
@@ -295,9 +336,9 @@ export default function ModuleViewerPage() {
 
         {/* Sidebar - Module List */}
         <div className="space-y-4">
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
-            <CardHeader>
-              <CardTitle className="text-lg text-iaf-sky">Module List</CardTitle>
+          <Card className="bg-white border-slate-200 shadow-sm">
+            <CardHeader className="border-b border-slate-50 pb-4 mb-4">
+              <CardTitle className="text-lg text-slate-900 font-bold">Module List</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {courseModules.map((module, index) => (
@@ -305,19 +346,19 @@ export default function ModuleViewerPage() {
                   key={module.id}
                   onClick={() => setCurrentModuleIndex(index)}
                   className={cn(
-                    'w-full text-left p-3 rounded-lg transition-colors flex items-start gap-3',
+                    'w-full text-left p-3 rounded-xl transition-colors flex items-start gap-3 border group',
                     currentModuleIndex === index
-                      ? 'bg-iaf-gold/20 border border-iaf-gold/50'
-                      : 'bg-iaf-navy-light/30 hover:bg-iaf-navy-light/50 border border-transparent'
+                      ? 'bg-af-blue/5 border-af-blue/30 ring-1 ring-af-blue/20'
+                      : 'bg-white hover:bg-slate-50 border-slate-100 shadow-sm hover:border-slate-300'
                   )}
                 >
                   <div className={cn(
-                    'w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-xs',
+                    'w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold',
                     module.isCompleted
-                      ? 'bg-iaf-success text-white'
+                      ? 'bg-af-green text-white shadow-sm'
                       : currentModuleIndex === index
-                      ? 'bg-iaf-gold text-iaf-navy-dark'
-                      : 'bg-iaf-navy-light text-iaf-sky/60'
+                      ? 'bg-af-blue text-white shadow-sm'
+                      : 'bg-white text-slate-500 border border-slate-200'
                   )}>
                     {module.isCompleted ? (
                       <CheckCircle className="w-4 h-4" />
@@ -327,14 +368,14 @@ export default function ModuleViewerPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className={cn(
-                      'text-sm font-medium truncate',
-                      currentModuleIndex === index ? 'text-iaf-gold' : 'text-iaf-sky'
+                      'text-sm font-bold truncate transition-colors',
+                      currentModuleIndex === index ? 'text-slate-900' : 'text-slate-600 group-hover:text-slate-900'
                     )}>
                       {module.title}
                     </p>
-                    <div className="flex items-center gap-2 mt-1">
-                      <Clock className="w-3 h-3 text-iaf-sky/40" />
-                      <span className="text-xs text-iaf-sky/50">{module.duration}</span>
+                    <div className="flex items-center gap-1.5 mt-1">
+                      <Clock className="w-3 h-3 text-slate-400" />
+                      <span className="text-xs font-medium text-slate-500">{module.duration}</span>
                     </div>
                   </div>
                 </button>
@@ -343,30 +384,30 @@ export default function ModuleViewerPage() {
           </Card>
 
           {/* Course Info */}
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
-            <CardHeader>
-              <CardTitle className="text-lg text-iaf-sky">Course Info</CardTitle>
+          <Card className="bg-white border-slate-200 shadow-sm">
+            <CardHeader className="border-b border-slate-50 pb-4 mb-4">
+              <CardTitle className="text-lg text-slate-900 font-bold">Course Info</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-iaf-sky/60">Category</span>
-                <Badge variant="outline" className="border-iaf-navy-light text-iaf-sky">
+                <span className="text-sm text-slate-500 font-medium">Category</span>
+                <Badge variant="outline" className="border-slate-200 text-slate-700 bg-slate-50 font-bold">
                   {course.category}
                 </Badge>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-iaf-sky/60">Difficulty</span>
-                <Badge variant="outline" className="border-iaf-navy-light text-iaf-sky capitalize">
+                <span className="text-sm text-slate-500 font-medium">Difficulty</span>
+                <Badge variant="outline" className="border-slate-200 text-slate-700 bg-slate-50 font-bold capitalize">
                   {course.difficulty}
                 </Badge>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-iaf-sky/60">Duration</span>
-                <span className="text-sm text-iaf-sky">{course.duration}</span>
+                <span className="text-sm text-slate-500 font-medium">Duration</span>
+                <span className="text-sm font-bold text-slate-900">{course.duration}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-iaf-sky/60">Modules</span>
-                <span className="text-sm text-iaf-sky">{course.moduleCount}</span>
+                <span className="text-sm text-slate-500 font-medium">Modules</span>
+                <span className="text-sm font-bold text-slate-900">{course.moduleCount}</span>
               </div>
             </CardContent>
           </Card>

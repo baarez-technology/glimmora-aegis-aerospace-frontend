@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { getCurrentUser } from '@/lib/auth';
-import type { User } from '@/types';
-import { alerts } from '@/data/mockData';
+import type { User, Alert } from '@/types';
+import { getAlerts, markAlertAsRead, clearAlerts } from '@/lib/alerts';
 import {
   Bell,
   Search,
@@ -33,11 +33,31 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
   const [user, setUser] = useState<User | null>(null);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [showSearch, setShowSearch] = useState(false);
+  const [alerts, setAlerts] = useState<Alert[]>([]);
+
+  const handleClear = async () => {
+    try {
+      await clearAlerts();
+      setAlerts([]);
+    } catch (err) {
+      console.error('Failed to clear alerts:', err);
+    }
+  };
   
   useEffect(() => {
     setUser(getCurrentUser());
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
-    return () => clearInterval(timer);
+    
+    // Fetch user-specific alerts from API
+    getAlerts().then(data => setAlerts(Array.isArray(data) ? data : [])).catch(console.error);
+    const alertTimer = setInterval(() => {
+      getAlerts().then(data => setAlerts(Array.isArray(data) ? data : [])).catch(console.error);
+    }, 15000);
+
+    return () => {
+      clearInterval(timer);
+      clearInterval(alertTimer);
+    };
   }, []);
   
   const unreadAlerts = alerts.filter(a => !a.isRead);
@@ -45,25 +65,25 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
   const getRoleBadge = (role: string) => {
     switch (role) {
       case 'trainee':
-        return { label: 'TRAINEE', color: 'bg-iaf-cyan/20 text-iaf-cyan border-iaf-cyan/30' };
+        return { label: 'TRAINEE', color: 'bg-af-green/10 text-af-green border-af-green/20' };
       case 'instructor':
-        return { label: 'INSTRUCTOR', color: 'bg-iaf-gold/20 text-iaf-gold border-iaf-gold/30' };
+        return { label: 'INSTRUCTOR', color: 'bg-af-orange/10 text-af-orange border-af-orange/20' };
       case 'admin':
-        return { label: 'ADMIN', color: 'bg-iaf-alert/20 text-iaf-alert border-iaf-alert/30' };
+        return { label: 'ADMIN', color: 'bg-af-blue/10 text-af-blue border-af-blue/20' };
       default:
-        return { label: 'USER', color: 'bg-gray-500/20 text-gray-400 border-gray-500/30' };
+        return { label: 'USER', color: 'bg-slate-100 text-slate-500 border-slate-200' };
     }
   };
 
   return (
-    <header className="fixed top-0 right-0 left-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-af-gray-light">
-      <div className="flex items-center justify-between h-full px-4 lg:px-6">
+    <header className="sticky top-0 z-30 w-full h-16 bg-white/90 backdrop-blur-xl border-b border-slate-100 shadow-sm">
+      <div className="flex items-center justify-between h-full px-4 lg:px-8">
         {/* Left Section */}
-        <div className="flex items-center gap-4 flex-1">
+        <div className="flex items-center gap-4">
           {showMenuButton && (
             <button
               onClick={onMenuToggle}
-              className="p-2 rounded-md hover:bg-af-gray-light/50 text-af-midnight/70 hover:text-af-navy transition-colors"
+              className="p-2 rounded-xl hover:bg-slate-50 text-slate-400 hover:text-af-blue transition-colors"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -71,56 +91,55 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
           
           {/* Logo - visible on mobile */}
           <Link to="/" className="flex items-center gap-2 lg:hidden">
-            <div className="w-8 h-8 rounded-full bg-af-blue flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-af-blue flex items-center justify-center shadow-lg shadow-af-blue/20">
               <Plane className="w-5 h-5 text-white" />
             </div>
-            <span className="text-sm font-bold text-af-navy">IAF TRAINING</span>
+            <span className="text-sm font-black text-slate-900 tracking-tighter">IAF TRAINING</span>
           </Link>
           
+          {/* Desktop Search Bar */}
+          <div className={cn(
+            'hidden md:flex items-center gap-3 bg-slate-50 border border-slate-100 rounded-xl px-4 py-2 transition-all hover:bg-white hover:border-af-blue/30 hover:shadow-sm focus-within:bg-white focus-within:border-af-blue/50 focus-within:shadow-md group ml-4',
+            showSearch && 'flex absolute left-4 right-4 z-50 bg-white ring-1 ring-slate-200'
+          )}>
+            <Search className="w-4 h-4 text-slate-400 group-focus-within:text-af-blue" />
+            <input
+              type="text"
+              placeholder="Search registries, modules, manuals..."
+              className="bg-transparent border-none outline-none text-sm text-slate-700 placeholder:text-slate-400 w-64 lg:w-96 font-medium"
+            />
+            {showSearch && (
+              <button
+                onClick={() => setShowSearch(false)}
+                className="p-1 hover:bg-slate-100 rounded-lg transition-colors"
+              >
+                <X className="w-4 h-4 text-slate-400" />
+              </button>
+            )}
+          </div>
+
           {/* Mobile Search Toggle */}
           <button
             onClick={() => setShowSearch(!showSearch)}
-            className="md:hidden p-2 rounded-md hover:bg-af-gray-light/50 text-af-midnight/70"
+            className="md:hidden p-2 rounded-xl hover:bg-slate-50 text-slate-400"
           >
             <Search className="w-5 h-5" />
           </button>
         </div>
         
-        {/* Center Section - Search Bar */}
-        <div className="flex-1 flex justify-center">
-          <div className={cn(
-            'hidden md:flex items-center gap-2 bg-af-gray-light/50 rounded-lg px-4 py-2.5 border border-af-gray-light hover:border-af-blue/50 transition-colors',
-            showSearch && 'flex absolute left-16 right-4 z-50 bg-white'
-          )}>
-            <Search className="w-4 h-4 text-af-midnight/80" />
-            <input
-              type="text"
-              placeholder="Search courses, modules, documentation..."
-              className="bg-transparent border-none outline-none text-sm text-af-navy placeholder:text-af-midnight/50 w-64 lg:w-80"
-            />
-            {showSearch && (
-              <button
-                onClick={() => setShowSearch(false)}
-                className="p-1 hover:bg-af-gray-light rounded"
-              >
-                <X className="w-4 h-4 text-af-midnight/60" />
-              </button>
-            )}
-          </div>
-        </div>
         
         {/* Right Section */}
-        <div className="flex items-center justify-end gap-4 flex-1">
+        <div className="flex items-center justify-end gap-3 lg:gap-6 flex-1">
           {/* Date/Time */}
           <div className="hidden lg:flex flex-col items-end">
-            <span className="text-xs text-af-midnight/60">
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
               {currentTime.toLocaleDateString('en-IN', { 
                 day: '2-digit', 
                 month: 'short', 
                 year: 'numeric' 
               })}
             </span>
-            <span className="text-sm font-mono text-af-navy">
+            <span className="text-sm font-black text-slate-900 tracking-tight">
               {currentTime.toLocaleTimeString('en-IN', { 
                 hour: '2-digit', 
                 minute: '2-digit',
@@ -131,54 +150,74 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
           </div>
           
           {/* Security Badge */}
-          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-iaf-success/10 border border-iaf-success/30 rounded-md">
-            <Shield className="w-4 h-4 text-iaf-success" />
-            <span className="text-xs font-medium text-iaf-success">SECURE</span>
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-af-green/10 border border-af-green/10 rounded-full shadow-sm">
+            <Shield className="w-3.5 h-3.5 text-af-green" />
+            <span className="text-[10px] font-black text-af-green tracking-widest">SECURE</span>
           </div>
           
           {/* Notifications */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="relative p-2 rounded-md hover:bg-af-gray-light/50 text-af-midnight/70 hover:text-af-navy transition-colors">
+              <button className="relative p-2.5 rounded-xl hover:bg-slate-50 text-slate-400 hover:text-af-blue transition-all border border-transparent hover:border-slate-100">
                 <Bell className="w-5 h-5" />
                 {unreadAlerts.length > 0 && (
-                  <span className="absolute top-1 right-1 w-4 h-4 bg-iaf-alert rounded-full text-[10px] font-bold text-white flex items-center justify-center">
+                  <span className="absolute top-2 right-2 w-4 h-4 bg-af-orange border-2 border-white rounded-full text-[9px] font-black text-white flex items-center justify-center shadow-lg">
                     {unreadAlerts.length}
                   </span>
                 )}
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-80 bg-white border-slate-200 shadow-lg">
-              <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100">
-                <span className="text-sm font-semibold text-slate-900">Notifications</span>
-                <span className="text-xs text-slate-500">{unreadAlerts.length} unread</span>
+            <DropdownMenuContent align="end" className="w-80 bg-white border-slate-200 shadow-2xl rounded-2xl p-2 mt-2">
+              <div className="flex items-center justify-between px-3 py-3 border-b border-slate-50 mb-1">
+                <span className="text-xs font-black uppercase tracking-widest text-slate-900">Intelligence Feed</span>
+                <div className="flex items-center gap-2">
+                  {alerts.length > 0 && (
+                    <button 
+                      onClick={handleClear}
+                      className="text-[10px] font-bold text-af-blue hover:text-af-blue/80 transition-colors px-2 py-1 rounded hover:bg-af-blue/5"
+                    >
+                      CLEAR ALL
+                    </button>
+                  )}
+                  <Badge variant="outline" className="text-[10px] bg-slate-50 border-slate-100 text-slate-400">{unreadAlerts.length} NEW</Badge>
+                </div>
               </div>
-              <div className="max-h-64 overflow-y-auto">
-                {alerts.map((alert) => (
-                  <DropdownMenuItem
-                    key={alert.id}
-                    className="px-3 py-2 hover:bg-slate-50 focus:bg-slate-50 cursor-pointer border-l-2 border-transparent transition-all"
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className={cn(
-                        'w-2 h-2 rounded-full mt-1.5 flex-shrink-0',
-                        alert.type === 'critical' && 'bg-iaf-alert',
-                        alert.type === 'warning' && 'bg-iaf-warning',
-                        alert.type === 'info' && 'bg-iaf-cyan'
-                      )} />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-slate-900 truncate">{alert.title}</p>
-                        <p className="text-xs text-slate-500 line-clamp-2">{alert.message}</p>
-                        <p className="text-xs text-slate-400 mt-1">
-                          {new Date(alert.timestamp).toLocaleTimeString()}
-                        </p>
+              <div className="max-h-[320px] overflow-y-auto space-y-1">
+                {alerts.length > 0 ? (
+                  alerts.map((alert) => (
+                    <DropdownMenuItem
+                      key={alert.id}
+                      onClick={() => {
+                        markAlertAsRead(alert.id);
+                        setAlerts(prev => prev.map(a => a.id === alert.id ? { ...a, isRead: true } : a));
+                      }}
+                      className="p-3 hover:bg-slate-50 rounded-xl cursor-pointer transition-all border border-transparent hover:border-slate-100"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className={cn(
+                          'w-2 h-2 rounded-full mt-1.5 flex-shrink-0 shadow-sm',
+                          alert.type === 'critical' ? 'bg-af-orange' : 'bg-af-blue',
+                          alert.isRead && 'opacity-0'
+                        )} />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-bold text-slate-900 truncate leading-tight">{alert.title}</p>
+                          <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">{alert.message}</p>
+                          <p className="text-[10px] font-bold text-slate-300 mt-2 uppercase tracking-tighter flex items-center gap-1">
+                             TIMESTAMP: {new Date(alert.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </p>
+                        </div>
                       </div>
-                      {!alert.isRead && (
-                        <div className="w-2 h-2 bg-af-orange rounded-full flex-shrink-0" />
-                      )}
+                    </DropdownMenuItem>
+                  ))
+                ) : (
+                  <div className="py-12 flex flex-col items-center justify-center text-center px-4">
+                    <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center mb-3">
+                       <Bell className="w-6 h-6 text-slate-300" />
                     </div>
-                  </DropdownMenuItem>
-                ))}
+                    <p className="text-xs font-black text-slate-900 uppercase tracking-widest">No Intelligence</p>
+                    <p className="text-[10px] text-slate-400 mt-1 uppercase tracking-tighter">Your tactical feed is currently clear.</p>
+                  </div>
+                )}
               </div>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -187,35 +226,43 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
           {user && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-2 p-1 rounded-full hover:bg-af-gray-light/50 transition-colors">
-                  <img
-                    src={user.avatar}
-                    alt={user.name}
-                    className="w-8 h-8 rounded-full bg-iaf-navy-light"
-                  />
+                <button className="flex items-center gap-3 p-1.5 pr-3 rounded-full hover:bg-slate-50 border border-transparent hover:border-slate-100 transition-all group">
+                  <div className="relative">
+                    <img
+                      src={user.avatar}
+                      alt={user.name}
+                      className="w-8 h-8 rounded-full bg-slate-100 ring-2 ring-white shadow-sm"
+                    />
+                    <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-af-green rounded-full border-2 border-white" />
+                  </div>
                   <div className="hidden sm:block text-left">
-                    <p className="text-sm font-medium text-af-navy">{user.name}</p>
-                    <Badge variant="outline" className={cn('text-[10px] px-1 py-0', getRoleBadge(user.role).color)}>
-                      {getRoleBadge(user.role).label}
-                    </Badge>
+                    <p className="text-xs font-bold text-slate-900 leading-none group-hover:text-af-blue transition-colors">{user.name}</p>
+                    <p className="text-[9px] font-black text-slate-400 mt-1 uppercase tracking-tighter">{user.rank}</p>
                   </div>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 bg-white border-slate-200 shadow-lg">
-                <div className="px-3 py-2 border-b border-slate-100">
-                  <p className="text-sm font-semibold text-slate-900">{user.name}</p>
-                  <p className="text-xs text-slate-500">{user.email}</p>
-                  <p className="text-xs text-slate-400 mt-1">{user.rank}</p>
+              <DropdownMenuContent align="end" className="w-64 bg-white border-slate-200 shadow-2xl rounded-2xl p-2 mt-2">
+                <div className="px-4 py-4 border-b border-slate-50 mb-2">
+                  <div className="flex items-center gap-3 mb-3">
+                     <img src={user.avatar} className="w-12 h-12 rounded-2xl object-cover shadow-md" />
+                     <div>
+                        <p className="text-sm font-black text-slate-900 leading-tight">{user.name}</p>
+                        <p className="text-[10px] font-bold text-slate-400 mt-0.5">{user.email}</p>
+                     </div>
+                  </div>
+                  <Badge variant="outline" className={cn('text-[10px] font-black w-full justify-center py-1 tracking-widest', getRoleBadge(user.role).color)}>
+                    {getRoleBadge(user.role).label}
+                  </Badge>
                 </div>
-                <DropdownMenuItem className="text-slate-700 hover:text-af-blue hover:bg-slate-50 cursor-pointer">
-                  <UserIcon className="w-4 h-4 mr-2" />
-                  Profile
+                <DropdownMenuItem className="p-3 text-slate-700 hover:text-af-blue hover:bg-slate-50 rounded-xl cursor-pointer font-bold text-xs gap-3">
+                  <UserIcon className="w-4 h-4 text-slate-400" />
+                  Personal Dossier
                 </DropdownMenuItem>
-                <DropdownMenuItem className="text-slate-700 hover:text-af-blue hover:bg-slate-50 cursor-pointer">
-                  <Settings className="w-4 h-4 mr-2" />
-                  Settings
+                <DropdownMenuItem className="p-3 text-slate-700 hover:text-af-blue hover:bg-slate-50 rounded-xl cursor-pointer font-bold text-xs gap-3">
+                  <Settings className="w-4 h-4 text-slate-400" />
+                  Terminal Settings
                 </DropdownMenuItem>
-                <DropdownMenuSeparator className="bg-slate-100" />
+                <DropdownMenuSeparator className="bg-slate-50 my-1 mx-2" />
                 <DropdownMenuItem
                   onClick={() => {
                     import('@/lib/auth').then(({ logout }) => {
@@ -223,10 +270,10 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
                       window.location.href = '/login';
                     });
                   }}
-                  className="text-af-orange hover:text-af-orange hover:bg-red-50 cursor-pointer"
+                  className="p-3 text-af-orange hover:text-white hover:bg-af-orange rounded-xl cursor-pointer font-black text-xs gap-3 transition-all"
                 >
-                  <LogOut className="w-4 h-4 mr-2" />
-                  Logout
+                  <LogOut className="w-4 h-4" />
+                  SIGN OUT
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

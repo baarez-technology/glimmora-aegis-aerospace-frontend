@@ -28,6 +28,8 @@ import InstructorTrainees from '@/app/instructor/trainees/page';
 import InstructorSessions from '@/app/instructor/sessions/page';
 import InstructorScenarios from '@/app/instructor/scenarios/page';
 import InstructorAnalytics from '@/app/instructor/analytics/page';
+import InstructorModuleVideos from '@/app/instructor/modules/page';
+import InstructorVideoLibrary from '@/app/instructor/video-library/page';
 
 // Trainee Extra Pages
 import TraineeAssignments from '@/app/trainee/assignments/page';
@@ -121,7 +123,7 @@ function DashboardLayout() {
         />
         
         {/* Page Content */}
-        <main className="pt-16 min-h-screen">
+        <main className="min-h-screen">
           <Outlet />
         </main>
       </div>
@@ -177,6 +179,8 @@ function App() {
               <Route path="/instructor/sessions" element={<InstructorSessions />} />
               <Route path="/instructor/scenarios" element={<InstructorScenarios />} />
               <Route path="/instructor/analytics" element={<InstructorAnalytics />} />
+              <Route path="/instructor/modules" element={<InstructorModuleVideos />} />
+              <Route path="/instructor/video-library" element={<InstructorVideoLibrary />} />
             </Route>
             
             {/* Admin Routes */}

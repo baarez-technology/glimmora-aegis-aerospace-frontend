@@ -31,3 +31,33 @@ export async function completeModule(id: string): Promise<{ success: boolean; me
 export async function deleteModule(id: string): Promise<{ message: string }> {
   return apiFetch<{ message: string }>(`/modules/${id}`, { method: 'DELETE' });
 }
+
+export async function uploadModuleVideo(
+  id: string,
+  file: File
+): Promise<{ videoUrl: string; module: Module }> {
+  const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+  const session = localStorage.getItem('iaf_training_session');
+  const token = session ? JSON.parse(session).token : null;
+
+  const formData = new FormData();
+  formData.append('video', file);
+
+  const response = await fetch(`${BASE_URL}/modules/${id}/video/upload`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ message: 'Upload failed' }));
+    throw new Error(err.message || err.error || `HTTP ${response.status}`);
+  }
+  return response.json();
+}
+
+export async function generateModuleVideo(
+  id: string
+): Promise<{ message: string; videoStatus: string; moduleId: string }> {
+  return apiFetch(`/modules/${id}/video/generate`, { method: 'POST' });
+}

@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { simulations } from '@/data/mockData';
+import { getSimulations } from '@/lib/simulations';
+import type { Simulation } from '@/types';
 import { cn, getDifficultyBadgeColor } from '@/lib/utils';
+import { Loader2 } from 'lucide-react';
 import {
   Plane,
   Play,
@@ -15,6 +17,7 @@ import {
   RotateCcw,
   Settings,
   BarChart3,
+  Activity,
 } from 'lucide-react';
 
 const simulationTypes = [
@@ -25,9 +28,21 @@ const simulationTypes = [
 ];
 
 export default function SimulationPage() {
+  const [simulations, setSimulations] = useState<Simulation[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [selectedType, setSelectedType] = useState('all');
-  const [selectedSimulation, setSelectedSimulation] = useState<typeof simulations[0] | null>(null);
+  const [selectedSimulation, setSelectedSimulation] = useState<Simulation | null>(null);
   const [isLaunching, setIsLaunching] = useState(false);
+
+  useEffect(() => {
+    getSimulations().then(data => {
+      setSimulations(Array.isArray(data) ? data : []);
+      setIsLoading(false);
+    }).catch(err => {
+      console.error(err);
+      setIsLoading(false);
+    });
+  }, []);
 
   const filteredSimulations = selectedType === 'all'
     ? simulations
@@ -55,7 +70,7 @@ export default function SimulationPage() {
     }
   };
 
-  const getStatusButton = (simulation: typeof simulations[0]) => {
+  const getStatusButton = (simulation: Simulation) => {
     switch (simulation.status) {
       case 'completed':
         return (
@@ -66,7 +81,7 @@ export default function SimulationPage() {
               e.stopPropagation();
               setSelectedSimulation(simulation);
             }}
-            className="border-iaf-success/50 text-iaf-success hover:bg-iaf-success/10"
+            className="border-af-green/50 text-af-green hover:bg-af-green/10"
           >
             <BarChart3 className="w-4 h-4 mr-1" />
             Results
@@ -80,7 +95,7 @@ export default function SimulationPage() {
               e.stopPropagation();
               setSelectedSimulation(simulation);
             }}
-            className="bg-iaf-cyan hover:bg-iaf-cyan/80 text-iaf-navy-dark"
+            className="bg-af-blue hover:bg-af-midnight text-white"
           >
             <Play className="w-4 h-4 mr-1" />
             Resume
@@ -94,7 +109,7 @@ export default function SimulationPage() {
               e.stopPropagation();
               setSelectedSimulation(simulation);
             }}
-            className="bg-iaf-gold hover:bg-iaf-gold-light text-iaf-navy-dark"
+            className="bg-af-orange hover:bg-af-orange/80 text-white"
           >
             <Play className="w-4 h-4 mr-1" />
             Launch
@@ -103,8 +118,17 @@ export default function SimulationPage() {
     }
   };
 
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-slate-500">
+        <Loader2 className="w-12 h-12 animate-spin text-af-blue mb-4" />
+        <p className="text-lg font-bold text-slate-400">Loading Simulation Missions...</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 space-y-6 text-slate-900">
       <PageHeader
         title="Mission Simulation"
         subtitle="Launch training simulations and mission rehearsals"
@@ -121,10 +145,10 @@ export default function SimulationPage() {
                 key={type.id}
                 onClick={() => setSelectedType(type.id)}
                 className={cn(
-                  'px-4 py-2 text-sm rounded-lg border transition-colors',
+                  'px-4 py-2 text-sm rounded-lg border transition-all duration-200',
                   selectedType === type.id
-                    ? 'bg-iaf-gold/20 border-iaf-gold text-iaf-gold'
-                    : 'bg-iaf-navy/50 border-iaf-navy-light/50 text-iaf-sky/60 hover:text-iaf-sky hover:border-iaf-sky/30'
+                    ? 'bg-af-blue border-af-blue text-white shadow-md'
+                    : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'
                 )}
               >
                 {type.label}
@@ -138,40 +162,42 @@ export default function SimulationPage() {
               <Card
                 key={simulation.id}
                 className={cn(
-                  'bg-iaf-navy/60 border-iaf-navy-light/30 cursor-pointer transition-all',
-                  selectedSimulation?.id === simulation.id && 'border-iaf-gold/50 ring-1 ring-iaf-gold/30'
+                  'bg-white border-slate-200 cursor-pointer transition-all hover:shadow-md group',
+                  selectedSimulation?.id === simulation.id && 'border-af-blue ring-1 ring-af-blue/20 bg-af-blue/5'
                 )}
                 onClick={() => setSelectedSimulation(simulation)}
               >
                 <CardContent className="p-4">
                   <div className="flex items-start gap-4">
                     <div className={cn(
-                      'w-12 h-12 rounded-lg flex items-center justify-center',
-                      simulation.type === 'maintenance' && 'bg-iaf-warning/20 text-iaf-warning',
-                      simulation.type === 'flight-readiness' && 'bg-iaf-cyan/20 text-iaf-cyan',
-                      simulation.type === 'mission-rehearsal' && 'bg-iaf-gold/20 text-iaf-gold'
+                      'w-12 h-12 rounded-lg flex items-center justify-center transition-colors',
+                      simulation.type === 'maintenance' && 'bg-af-orange/10 text-af-orange',
+                      simulation.type === 'flight-readiness' && 'bg-af-blue/10 text-af-blue',
+                      simulation.type === 'mission-rehearsal' && 'bg-af-blue/10 text-af-blue'
                     )}>
                       {getTypeIcon(simulation.type)}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-semibold text-iaf-sky truncate">{simulation.title}</h3>
+                        <h3 className="text-sm font-bold text-slate-900 truncate group-hover:text-af-blue transition-colors">
+                          {simulation.title}
+                        </h3>
                         <StatusBadge status={simulation.status} size="sm" showDot={false} />
                       </div>
-                      <p className="text-xs text-iaf-sky/50 mt-1 line-clamp-2">{simulation.description}</p>
+                      <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">{simulation.description}</p>
                       <div className="flex items-center gap-3 mt-3">
-                        <Badge variant="outline" className={getDifficultyBadgeColor(simulation.difficulty)}>
+                        <Badge variant="outline" className={cn('capitalize border-0 bg-slate-100/80', getDifficultyBadgeColor(simulation.difficulty))}>
                           {simulation.difficulty}
                         </Badge>
-                        <span className="text-xs text-iaf-sky/50 flex items-center gap-1">
+                        <span className="text-xs text-slate-400 flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           {simulation.duration}
                         </span>
-                        <span className="text-xs text-iaf-sky/50">{simulation.aircraft}</span>
+                        <span className="text-xs text-slate-400 font-medium">{simulation.aircraft}</span>
                       </div>
                     </div>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-iaf-navy-light/30 flex justify-end">
+                  <div className="mt-4 pt-3 border-t border-slate-100 flex justify-end">
                     {getStatusButton(simulation)}
                   </div>
                 </CardContent>
@@ -182,70 +208,74 @@ export default function SimulationPage() {
 
         {/* Mission Briefing Panel */}
         <div>
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30 sticky top-20">
+          <Card className="bg-white border-slate-200 shadow-sm sticky top-24 max-h-[calc(100vh-8rem)] flex flex-col overflow-hidden">
+            <div className="h-1.5 bg-af-blue" />
             <CardHeader>
-              <CardTitle className="text-lg text-iaf-sky flex items-center gap-2">
-                <Target className="w-5 h-5 text-iaf-gold" />
+              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                <Target className="w-5 h-5 text-af-orange" />
                 Mission Briefing
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="overflow-y-auto p-6">
               {selectedSimulation ? (
                 <div className="space-y-4">
                   <div>
-                    <h3 className="text-xl font-semibold text-iaf-sky">{selectedSimulation.title}</h3>
+                    <h3 className="text-xl font-bold text-slate-900 tracking-tight">{selectedSimulation.title}</h3>
                     <div className="flex items-center gap-2 mt-2">
                       <StatusBadge status={selectedSimulation.status} size="sm" />
-                      <Badge variant="outline" className={getDifficultyBadgeColor(selectedSimulation.difficulty)}>
+                      <Badge variant="outline" className={cn('capitalize border-0 bg-slate-100', getDifficultyBadgeColor(selectedSimulation.difficulty))}>
                         {selectedSimulation.difficulty}
                       </Badge>
                     </div>
                   </div>
 
-                  <div className="p-3 bg-iaf-navy-light/30 rounded-lg">
-                    <p className="text-sm text-iaf-sky/80">{selectedSimulation.briefing}</p>
+                  <div className="p-4 bg-slate-50 rounded-lg border border-slate-100">
+                    <p className="text-sm text-slate-600 leading-relaxed">{selectedSimulation.briefing}</p>
                   </div>
 
                   <div>
-                    <h4 className="text-sm font-medium text-iaf-sky mb-2">Mission Objectives</h4>
-                    <ul className="space-y-2">
+                    <h4 className="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+                       <Activity className="w-4 h-4 text-af-blue" />
+                       Mission Objectives
+                    </h4>
+                    <ul className="space-y-2.5">
                       {selectedSimulation.objectives.map((objective, index) => (
-                        <li key={index} className="flex items-start gap-2">
-                          <CheckCircle className="w-4 h-4 text-iaf-gold mt-0.5 flex-shrink-0" />
-                          <span className="text-sm text-iaf-sky/70">{objective}</span>
+                        <li key={index} className="flex items-start gap-2.5">
+                          <CheckCircle className="w-4 h-4 text-af-green mt-0.5 flex-shrink-0" />
+                          <span className="text-sm text-slate-600">{objective}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 pt-4 border-t border-iaf-navy-light/30">
+                  <div className="grid grid-cols-2 gap-4 pt-5 border-t border-slate-100">
                     <div>
-                      <p className="text-xs text-iaf-sky/50">Aircraft</p>
-                      <p className="text-sm text-iaf-sky">{selectedSimulation.aircraft}</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Aircraft</p>
+                      <p className="text-sm font-medium text-slate-700">{selectedSimulation.aircraft}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-iaf-sky/50">Duration</p>
-                      <p className="text-sm text-iaf-sky">{selectedSimulation.duration}</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Duration</p>
+                      <p className="text-sm font-medium text-slate-700">{selectedSimulation.duration}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-iaf-sky/50">Type</p>
-                      <p className="text-sm text-iaf-sky capitalize">{selectedSimulation.type.replace('-', ' ')}</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Type</p>
+                      <p className="text-sm font-medium text-slate-700 capitalize">{selectedSimulation.type.replace('-', ' ')}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-iaf-sky/50">Difficulty</p>
-                      <p className="text-sm text-iaf-sky capitalize">{selectedSimulation.difficulty}</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Difficulty</p>
+                      <p className="text-sm font-medium text-slate-700 capitalize">{selectedSimulation.difficulty}</p>
                     </div>
                   </div>
 
                   <Button
                     onClick={handleLaunch}
                     disabled={isLaunching || selectedSimulation.status === 'completed'}
-                    className="w-full bg-iaf-gold hover:bg-iaf-gold-light text-iaf-navy-dark"
+                    className="w-full bg-af-orange hover:bg-af-orange/90 text-white font-bold h-11 shadow-sm mt-4"
                   >
                     {isLaunching ? (
                       <>
                         <RotateCcw className="w-4 h-4 mr-2 animate-spin" />
-                        Launching...
+                        Launching Engine...
                       </>
                     ) : selectedSimulation.status === 'completed' ? (
                       <>
@@ -255,22 +285,22 @@ export default function SimulationPage() {
                     ) : selectedSimulation.status === 'in-progress' ? (
                       <>
                         <Play className="w-4 h-4 mr-2" />
-                        Resume Simulation
+                        Resume Mission
                       </>
                     ) : (
                       <>
                         <Play className="w-4 h-4 mr-2" />
-                        Start Simulation
+                        Execute Mission
                       </>
                     )}
                   </Button>
                 </div>
               ) : (
-                <div className="text-center py-12">
-                  <Plane className="w-16 h-16 text-iaf-sky/20 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-iaf-sky mb-2">Select a Simulation</h3>
-                  <p className="text-sm text-iaf-sky/50">
-                    Choose a simulation from the list to view the mission briefing
+                <div className="text-center py-16">
+                  <Plane className="w-16 h-16 text-slate-200 mx-auto mb-4" />
+                  <h3 className="text-lg font-bold text-slate-400 mb-2">Select a Mission</h3>
+                  <p className="text-sm text-slate-400 max-w-[200px] mx-auto">
+                    Choose a simulation from the registry to view mission intelligence
                   </p>
                 </div>
               )}

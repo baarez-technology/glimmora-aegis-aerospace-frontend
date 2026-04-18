@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { chatMessages } from '@/data/mockData';
 import { cn } from '@/lib/utils';
 import {
   Bot,
@@ -73,7 +72,7 @@ function renderMarkdown(text: string) {
       const parts = raw.split(/\*\*(.*?)\*\*/g);
       return parts.map((part, j) =>
         j % 2 === 1
-          ? <strong key={j} className="text-white font-semibold">{part}</strong>
+          ? <strong key={j} className="text-af-navy font-bold">{part}</strong>
           : <span key={j}>{part}</span>
       );
     };
@@ -104,7 +103,12 @@ const toGroqHistory = (msgs: Message[]) =>
   msgs.filter((m) => !m.error).map(({ role, content }) => ({ role, content }));
 
 export default function AIAssistantPage() {
-  const [messages, setMessages] = useState<Message[]>(chatMessages);
+  const [messages, setMessages] = useState<Message[]>([{
+    id: 'welcome',
+    role: 'assistant',
+    content: 'Welcome to the IAF Training Intelligence Platform. I am your AI training assistant powered by Llama 3.1. How can I help you today with aircraft systems, maintenance procedures, or mission briefings?',
+    timestamp: new Date().toISOString(),
+  }]);
   const [input, setInput]       = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
@@ -209,7 +213,7 @@ export default function AIAssistantPage() {
           icon={Bot}
           actions={
             <Button variant="outline" size="sm" onClick={clearChat}
-              className="border-iaf-navy-light text-iaf-sky hover:bg-iaf-navy-light/50">
+              className="border-slate-200 text-slate-600 hover:bg-slate-50">
               <RotateCcw className="w-4 h-4 mr-2" />
               Clear Chat
             </Button>
@@ -219,11 +223,11 @@ export default function AIAssistantPage() {
 
       {/* API key missing banner */}
       {!AI_API_KEY && (
-        <div className="shrink-0 flex items-center gap-2 rounded-lg border border-yellow-500/40 bg-yellow-500/10 px-4 py-2 text-sm text-yellow-300">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+        <div className="shrink-0 flex items-center gap-2 rounded-lg border border-yellow-200 bg-yellow-50 px-4 py-2 text-sm text-yellow-800 shadow-sm">
+          <AlertCircle className="w-4 h-4 shrink-0 text-yellow-600" />
           <span>
-            <strong>AI API Key</strong> is not set. Get a key at{' '}
-            <a href="https://openrouter.ai" target="_blank" rel="noreferrer" className="underline">
+            <strong className="font-bold text-yellow-900">AI API Key</strong> is not set. Get a key at{' '}
+            <a href="https://openrouter.ai" target="_blank" rel="noreferrer" className="underline font-bold">
               openrouter.ai
             </a>{' '}
             and add it to your <code>app/.env</code> file as <code>VITE_OPENROUTER_API_KEY</code>.
@@ -232,8 +236,8 @@ export default function AIAssistantPage() {
       )}
 
       {apiError && AI_API_KEY && (
-        <div className="shrink-0 flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm text-red-300">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+        <div className="shrink-0 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800 shadow-sm">
+          <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
           {apiError}
         </div>
       )}
@@ -242,52 +246,55 @@ export default function AIAssistantPage() {
       <div className="flex flex-1 gap-4 min-h-0 overflow-hidden">
 
         {/* ── Left sidebar ─────────────────────────────────────────── */}
-        <div className="hidden lg:flex flex-col gap-4 w-60 shrink-0 overflow-y-auto">
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+        <div className="hidden lg:flex flex-col gap-4 w-64 shrink-0 overflow-y-auto">
+          <Card className="bg-white border-slate-200 shadow-sm">
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-4">
-                <Lightbulb className="w-5 h-5 text-iaf-gold" />
-                <h3 className="text-sm font-medium text-iaf-sky">Quick Questions</h3>
+                <Lightbulb className="w-5 h-5 text-af-orange" />
+                <h3 className="text-sm font-bold text-af-navy uppercase tracking-wider">Quick Launch</h3>
               </div>
               <div className="space-y-2">
                 {quickQuestions.map((item, index) => (
                   <button key={index} onClick={() => setInput(item.query)}
-                    className="w-full flex items-center gap-3 p-3 rounded-lg bg-iaf-navy-light/30 hover:bg-iaf-navy-light/50 transition-colors text-left">
-                    <item.icon className="w-4 h-4 text-iaf-sky/60 shrink-0" />
-                    <span className="text-sm text-iaf-sky/80 leading-tight">{item.label}</span>
+                    className="w-full flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 hover:bg-af-blue/5 hover:border-af-blue/20 transition-all duration-200 text-left group">
+                    <item.icon className="w-4 h-4 text-slate-400 group-hover:text-af-blue shrink-0 transition-colors" />
+                    <span className="text-sm text-slate-600 group-hover:text-slate-900 leading-tight font-medium">{item.label}</span>
                   </button>
                 ))}
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-iaf-navy/60 border-iaf-navy-light/30">
+          <Card className="bg-white border-slate-200 shadow-sm">
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-3">
-                <Sparkles className="w-5 h-5 text-iaf-cyan" />
-                <h3 className="text-sm font-medium text-iaf-sky">AI Capabilities</h3>
+                <Sparkles className="w-5 h-5 text-af-blue" />
+                <h3 className="text-sm font-bold text-af-navy uppercase tracking-wider">Capabilities</h3>
               </div>
-              <ul className="space-y-2 text-sm text-iaf-sky/60">
+              <ul className="space-y-2.5 text-sm text-slate-600">
                 {[
-                  'Answer technical questions',
-                  'Explain procedures step-by-step',
-                  'Reference training materials',
-                  'Provide troubleshooting guidance',
-                  'Multi-turn conversation memory',
+                  'Explain aircraft procedures',
+                  'Technical manual reference',
+                  'Troubleshooting guidance',
+                  'Maintenance checklists',
+                  'Session memory',
                 ].map((cap) => (
-                  <li key={cap} className="flex items-start gap-2">
-                    <span className="text-iaf-cyan shrink-0 mt-0.5">•</span>
-                    <span>{cap}</span>
+                  <li key={cap} className="flex items-start gap-2.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-af-blue/40 mt-1.5 shrink-0" />
+                    <span className="font-medium text-xs">{cap}</span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-[10px] text-iaf-sky/30">Powered by {IS_OPENROUTER ? 'OpenRouter' : 'Groq'} · Llama 3.1</p>
+              <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
+                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-tight">{IS_OPENROUTER ? 'OpenRouter' : 'Groq'} · Llama 3</p>
+                <div className="w-2 h-2 rounded-full bg-af-green animate-pulse shadow-sm shadow-af-green/50" />
+              </div>
             </CardContent>
           </Card>
         </div>
 
         {/* ── Chat panel ───────────────────────────────────────────── */}
-        <Card className="flex flex-col flex-1 min-w-0 min-h-0 bg-iaf-navy/60 border-iaf-navy-light/30 overflow-hidden">
+        <Card className="flex flex-col flex-1 min-w-0 min-h-0 bg-white border-slate-200 shadow-md overflow-hidden rounded-2xl">
 
           {/* Scrollable message list */}
           <ScrollArea className="flex-1 min-h-0 px-4 pt-4">
@@ -298,42 +305,45 @@ export default function AIAssistantPage() {
 
                   {/* Avatar */}
                   <div className={cn(
-                    'w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5',
-                    message.role === 'assistant' ? 'bg-iaf-gold/20' : 'bg-iaf-cyan/20',
+                    'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm border',
+                    message.role === 'assistant' ? 'bg-af-orange/10 border-af-orange/20' : 'bg-af-blue/10 border-af-blue/20',
                   )}>
                     {message.role === 'assistant'
-                      ? <Bot className="w-4 h-4 text-iaf-gold" />
-                      : <User className="w-4 h-4 text-iaf-cyan" />}
+                      ? <Bot className="w-5 h-5 text-af-orange" />
+                      : <User className="w-5 h-5 text-af-blue" />}
                   </div>
 
                   {/* Bubble */}
                   <div className={cn(
-                    'max-w-[78%] rounded-lg p-3 text-sm text-iaf-sky',
+                    'max-w-[82%] rounded-2xl p-4 text-sm shadow-sm border transition-all',
                     message.role === 'assistant'
                       ? message.error
-                        ? 'bg-red-900/30 border border-red-500/30'
-                        : 'bg-iaf-navy-light/50'
-                      : 'bg-iaf-cyan/10 border border-iaf-cyan/30',
+                        ? 'bg-red-50 border-red-200 text-red-900'
+                        : 'bg-slate-50 border-slate-100 text-slate-800'
+                      : 'bg-af-blue text-white border-af-blue/20 shadow-af-blue/10',
                   )}>
                     {message.role === 'assistant' && !message.error
-                      ? <div className="leading-relaxed">{renderMarkdown(message.content)}</div>
-                      : <p className="whitespace-pre-line leading-relaxed">{message.content}</p>
+                      ? <div className="leading-relaxed font-medium">{renderMarkdown(message.content)}</div>
+                      : <p className="whitespace-pre-line leading-relaxed font-medium">{message.content}</p>
                     }
 
                     {message.sources && message.sources.length > 0 && (
-                      <div className="mt-3 pt-2 border-t border-iaf-navy-light/30">
-                        <p className="text-xs text-iaf-sky/50 mb-1">Sources:</p>
-                        <div className="flex flex-wrap gap-1">
+                      <div className={cn(
+                        'mt-4 pt-3 border-t',
+                        message.role === 'user' ? 'border-white/20' : 'border-slate-200'
+                      )}>
+                        <p className={cn('text-[10px] font-bold uppercase tracking-wider mb-2', message.role === 'user' ? 'text-white/60' : 'text-slate-400')}>Reference Sources:</p>
+                        <div className="flex flex-wrap gap-1.5">
                           {message.sources.map((src, idx) => (
                             <span key={idx}
-                              className="text-[10px] px-2 py-0.5 bg-iaf-navy-light rounded text-iaf-sky/60">
+                              className={cn('text-[10px] px-2 py-0.5 rounded font-bold transition-colors', message.role === 'user' ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-slate-200 text-slate-600 hover:bg-slate-300')}>
                               {src}
                             </span>
                           ))}
                         </div>
                       </div>
                     )}
-                    <p className="text-[10px] text-iaf-sky/40 mt-2">
+                    <p className={cn('text-[10px] font-bold mt-2 opacity-60', message.role === 'user' ? 'text-right' : 'text-left')}>
                       {new Date(message.timestamp).toLocaleTimeString()}
                     </p>
                   </div>
@@ -342,14 +352,14 @@ export default function AIAssistantPage() {
 
               {/* Typing indicator */}
               {isTyping && (
-                <div className="flex gap-3 items-start">
-                  <div className="w-8 h-8 rounded-full bg-iaf-gold/20 flex items-center justify-center shrink-0">
-                    <Bot className="w-4 h-4 text-iaf-gold" />
+                <div className="flex gap-3 items-start animate-in fade-in slide-in-from-bottom-2 duration-300">
+                  <div className="w-9 h-9 rounded-xl bg-af-orange/10 border border-af-orange/20 flex items-center justify-center shrink-0">
+                    <Bot className="w-5 h-5 text-af-orange" />
                   </div>
-                  <div className="bg-iaf-navy-light/50 rounded-lg p-3 flex items-center gap-1">
-                    <span className="w-2 h-2 bg-iaf-sky/40 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                    <span className="w-2 h-2 bg-iaf-sky/40 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                    <span className="w-2 h-2 bg-iaf-sky/40 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                  <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex items-center gap-1.5 shadow-sm">
+                    <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                    <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                    <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" />
                   </div>
                 </div>
               )}
@@ -359,27 +369,27 @@ export default function AIAssistantPage() {
             </div>
           </ScrollArea>
 
-          {/* Input bar — pinned to bottom, never scrolls away */}
-          <div className="shrink-0 p-4 border-t border-iaf-navy-light/30">
-            <div className="flex gap-2">
+          {/* Input bar — pinned to bottom */}
+          <div className="shrink-0 p-4 bg-white border-t border-slate-100 shadow-inner">
+            <div className="flex gap-3">
               <Input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
-                placeholder="Ask about aircraft systems, procedures, or training materials..."
-                className="flex-1 bg-iaf-navy-light/50 border-iaf-navy-light text-iaf-sky placeholder:text-iaf-sky/40"
+                placeholder="Type your question here..."
+                className="flex-1 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-af-blue focus:ring-af-blue/10 rounded-xl px-4 py-6"
                 disabled={isTyping}
               />
               <Button
                 onClick={handleSend}
                 disabled={!input.trim() || isTyping}
-                className="bg-iaf-gold hover:bg-iaf-gold-light text-iaf-navy-dark disabled:opacity-50 shrink-0"
+                className="bg-af-blue hover:bg-af-navy text-white disabled:opacity-50 shrink-0 rounded-xl px-6 h-[52px] shadow-lg shadow-af-blue/20 transition-all active:scale-95"
               >
-                <Send className="w-4 h-4" />
+                <Send className="w-5 h-5" />
               </Button>
             </div>
-            <p className="text-xs text-iaf-sky/40 mt-2 text-center">
-              Powered by {IS_OPENROUTER ? 'OpenRouter' : 'Groq'} · Llama 3.1 · Responses based on IAF training context
+            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-3 text-center">
+              Mission Control Intelligence System · Verified Procedures Only
             </p>
           </div>
         </Card>

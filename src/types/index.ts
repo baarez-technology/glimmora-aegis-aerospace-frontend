@@ -49,12 +49,37 @@ export interface Module {
   title: string;
   description: string;
   videoUrl?: string;
+  videoStatus?: 'none' | 'processing' | 'ready' | 'error';
   documentation: string;
   procedures: Procedure[];
   diagrams: Diagram[];
   duration: string;
   order: number;
+  category: CourseCategory | 'General';
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
   isCompleted: boolean;
+}
+
+export interface InstructorVideoAssignment {
+  traineeId: string;
+  traineeName?: string;
+  assignedAt: string;
+}
+
+export interface InstructorVideo {
+  id: string;
+  instructorId: string;
+  title: string;
+  description: string;
+  videoUrl: string;
+  cloudinaryPublicId: string;
+  duration: string;
+  category: CourseCategory | 'General';
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  tags: string[];
+  assignedTo: InstructorVideoAssignment[];
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Procedure {
@@ -278,7 +303,7 @@ export interface TrainingVideo {
   url: string;
   thumbnail: string;
   duration: string;
-  category: string;
+  category: CourseCategory | 'General';
   tags: string[];
   source: string;
   difficulty: 'beginner' | 'intermediate' | 'advanced';
