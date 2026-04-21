@@ -29,6 +29,10 @@ import {
   Brain,
   FileQuestion,
   Video,
+  GitBranch,
+  MessageSquare,
+  Coins,
+  ClipboardCheck,
 } from 'lucide-react';
 
 interface NavItem {
@@ -45,11 +49,13 @@ const navItems: NavItem[] = [
   { label: 'My Progress', href: '/trainee/progress', icon: GraduationCap, roles: ['trainee'] },
   { label: 'Digital Twin', href: '/trainee/digital-twin', icon: Cpu, roles: ['trainee'] },
   { label: 'Simulation', href: '/trainee/simulation', icon: Plane, roles: ['trainee'] },
+  { label: 'Procedures', href: '/trainee/procedures', icon: GitBranch, roles: ['trainee'] },
   { label: 'Document Library', href: '/trainee/documents', icon: Library, roles: ['trainee'] },
   { label: 'Knowledge Base', href: '/trainee/knowledge', icon: Brain, roles: ['trainee'] },
   { label: 'Assessment Center', href: '/trainee/quiz', icon: FileQuestion, roles: ['trainee'] },
   { label: 'AI Assistant', href: '/trainee/ai-assistant', icon: Bot, roles: ['trainee'] },
   { label: 'Assignments', href: '/trainee/assignments', icon: ClipboardList, roles: ['trainee'] },
+  { label: 'Feedback', href: '/trainee/feedback', icon: MessageSquare, roles: ['trainee'] },
 
   // Instructor Navigation
   { label: 'Dashboard', href: '/instructor/dashboard', icon: LayoutDashboard, roles: ['instructor'] },
@@ -58,6 +64,8 @@ const navItems: NavItem[] = [
   { label: 'Sessions', href: '/instructor/sessions', icon: Calendar, roles: ['instructor'] },
   { label: 'Scenarios', href: '/instructor/scenarios', icon: Target, roles: ['instructor'] },
   { label: 'Analytics', href: '/instructor/analytics', icon: BarChart3, roles: ['instructor'] },
+  { label: 'AI Chat', href: '/instructor/ai-chat', icon: Bot, roles: ['instructor'] },
+  { label: 'Grading', href: '/instructor/grading', icon: ClipboardCheck, roles: ['instructor'] },
   { label: 'Module Videos', href: '/instructor/modules', icon: Video, roles: ['instructor', 'admin'] },
   { label: 'Video Library', href: '/instructor/video-library', icon: Library, roles: ['instructor', 'admin'] },
 
@@ -68,6 +76,8 @@ const navItems: NavItem[] = [
   { label: 'Security', href: '/admin/security', icon: Lock, roles: ['admin'] },
   { label: 'System', href: '/admin/system', icon: Settings, roles: ['admin'] },
   { label: 'Audit Logs', href: '/admin/audit', icon: ClipboardList, roles: ['admin'] },
+  { label: 'AI Analytics', href: '/admin/ai-analytics', icon: Brain, roles: ['admin'] },
+  { label: 'Token Usage', href: '/admin/token-usage', icon: Coins, roles: ['admin'] },
 ];
 
 interface SidebarProps {

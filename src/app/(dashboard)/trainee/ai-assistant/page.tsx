@@ -19,6 +19,10 @@ import {
   Lightbulb,
   RotateCcw,
   AlertCircle,
+  FileText,
+  ExternalLink,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 
 // ─── AI API Config ──────────────────────────────────────────────────────────
@@ -103,6 +107,64 @@ function renderMarkdown(text: string) {
 
 const toGroqHistory = (msgs: Message[]) =>
   msgs.filter((m) => !m.error).map(({ role, content }) => ({ role, content }));
+
+// Source citation data for AI responses
+const documentSources = [
+  { doc: 'FCOM Vol.1 - Engine Systems', section: 'Section 3.2.1', relevance: 95, keywords: ['engine', 'turbofan', 'start', 'al-31', 'thrust'] },
+  { doc: 'QRH - Emergency Procedures', section: 'Section 4.1', relevance: 92, keywords: ['emergency', 'fire', 'failure', 'shutdown', 'mayday'] },
+  { doc: 'AMM - Hydraulic Systems', section: 'Chapter 29', relevance: 88, keywords: ['hydraulic', 'pressure', 'pump', 'fluid', 'brake'] },
+  { doc: 'FCOM Vol.2 - Avionics', section: 'Section 7.3', relevance: 85, keywords: ['avionics', 'radar', 'navigation', 'display', 'hud'] },
+  { doc: 'SOP - Pre-flight Checklist', section: 'Appendix A', relevance: 90, keywords: ['pre-flight', 'checklist', 'inspection', 'walkthrough'] },
+  { doc: 'FCOM Vol.3 - Flight Controls', section: 'Section 5.1', relevance: 87, keywords: ['control', 'fly-by-wire', 'actuator', 'surface'] },
+];
+
+function getRelevantSources(content: string) {
+  const lower = content.toLowerCase();
+  return documentSources
+    .filter(s => s.keywords.some(k => lower.includes(k)))
+    .sort((a, b) => b.relevance - a.relevance)
+    .slice(0, 3);
+}
+
+function SourceCitations({ messageContent }: { messageContent: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const sources = getRelevantSources(messageContent);
+  if (sources.length === 0) return null;
+
+  return (
+    <div className="mt-3 pt-3 border-t border-slate-200">
+      <button
+        onClick={() => setExpanded(!expanded)}
+        className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-af-blue hover:text-af-blue/80 transition-colors"
+      >
+        <FileText className="w-3 h-3" />
+        Document Sources ({sources.length})
+        {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+      </button>
+      {expanded && (
+        <div className="mt-2 space-y-1.5">
+          {sources.map((src, i) => (
+            <div key={i} className="flex items-center justify-between p-2 bg-white rounded-lg border border-slate-200 hover:border-af-blue/30 transition-colors">
+              <div className="flex items-center gap-2 min-w-0">
+                <FileText className="w-3.5 h-3.5 text-af-blue flex-shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold text-slate-900 truncate">{src.doc}</p>
+                  <p className="text-[10px] text-slate-400">{src.section}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <span className="text-[10px] font-bold text-af-green bg-af-green/10 px-1.5 py-0.5 rounded">{src.relevance}%</span>
+                <button className="p-1 hover:bg-af-blue/10 rounded transition-colors">
+                  <ExternalLink className="w-3 h-3 text-af-blue" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function AIAssistantPage() {
   const [messages, setMessages] = useState<Message[]>([{
@@ -345,6 +407,12 @@ export default function AIAssistantPage() {
                         </div>
                       </div>
                     )}
+
+                    {/* Enhanced Source Citations */}
+                    {message.role === 'assistant' && !message.error && message.id !== 'welcome' && (
+                      <SourceCitations messageContent={message.content} />
+                    )}
+
                     <p className={cn('text-[10px] font-bold mt-2 opacity-60', message.role === 'user' ? 'text-right' : 'text-left')}>
                       {new Date(message.timestamp).toLocaleTimeString()}
                     </p>

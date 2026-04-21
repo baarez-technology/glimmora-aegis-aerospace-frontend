@@ -22,6 +22,8 @@ import {
   CheckCircle,
   BarChart3,
   Loader2,
+  ShieldCheck,
+  AlertTriangle,
 } from 'lucide-react';
 
 export default function ProgressPage() {
@@ -119,6 +121,13 @@ export default function ProgressPage() {
           >
             <Activity className="w-4 h-4 mr-2" />
             Activity
+          </TabsTrigger>
+          <TabsTrigger
+            value="compliance"
+            className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-af-blue font-semibold"
+          >
+            <ShieldCheck className="w-4 h-4 mr-2" />
+            Compliance
           </TabsTrigger>
         </TabsList>
 
@@ -354,6 +363,92 @@ export default function ProgressPage() {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+        {/* Compliance Tab */}
+        <TabsContent value="compliance" className="mt-6 space-y-6">
+          {(() => {
+            const complianceItems = [
+              { name: 'Emergency Procedures Certification', status: 'compliant' as const, expiry: '2025-06-15' },
+              { name: 'Flight Safety Training', status: 'compliant' as const, expiry: '2025-03-20' },
+              { name: 'CRM Recurrent Training', status: 'pending' as const, expiry: '2025-02-28' },
+              { name: 'Medical Certificate', status: 'compliant' as const, expiry: '2025-12-01' },
+              { name: 'Security Clearance', status: 'compliant' as const, expiry: '2026-01-15' },
+              { name: 'Simulator Proficiency Check', status: 'non-compliant' as const, expiry: '2024-12-31' },
+              { name: 'Type Rating Currency', status: 'compliant' as const, expiry: '2025-09-30' },
+            ];
+            const compliantCount = complianceItems.filter(i => i.status === 'compliant').length;
+            const compliancePct = Math.round((compliantCount / complianceItems.length) * 100);
+            const statusConfig = {
+              'compliant': { label: 'Compliant', bg: 'bg-af-green/10', text: 'text-af-green', border: 'border-af-green/20', icon: CheckCircle },
+              'non-compliant': { label: 'Non-Compliant', bg: 'bg-red-50', text: 'text-red-500', border: 'border-red-200', icon: AlertTriangle },
+              'pending': { label: 'Pending', bg: 'bg-af-orange/10', text: 'text-af-orange', border: 'border-af-orange/20', icon: Clock },
+            };
+            const getDaysRemaining = (expiry: string) => {
+              const diff = new Date(expiry).getTime() - Date.now();
+              return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+            };
+
+            return (
+              <>
+                {/* Compliance Summary */}
+                <Card className="bg-white border-slate-200 shadow-sm overflow-hidden">
+                  <div className={cn('h-1', compliancePct >= 80 ? 'bg-af-green' : compliancePct >= 50 ? 'bg-af-orange' : 'bg-red-500')} />
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-6">
+                      <div className={cn('w-20 h-20 rounded-2xl flex items-center justify-center', compliancePct >= 80 ? 'bg-af-green/10' : 'bg-af-orange/10')}>
+                        <ShieldCheck className={cn('w-10 h-10', compliancePct >= 80 ? 'text-af-green' : 'text-af-orange')} />
+                      </div>
+                      <div>
+                        <p className="text-4xl font-black text-slate-900">{compliancePct}%</p>
+                        <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mt-1">Overall Compliance</p>
+                        <p className="text-sm text-slate-500 mt-1">{compliantCount} of {complianceItems.length} requirements met</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Compliance Items */}
+                <Card className="bg-white border-slate-200 shadow-sm">
+                  <CardHeader className="border-b border-slate-100">
+                    <CardTitle className="text-lg text-slate-900 font-bold">Compliance Requirements</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-0">
+                    <div className="divide-y divide-slate-50">
+                      {complianceItems.map((item) => {
+                        const config = statusConfig[item.status];
+                        const StatusIcon = config.icon;
+                        const days = getDaysRemaining(item.expiry);
+                        const maxDays = 365;
+                        const pct = Math.min(100, Math.round((days / maxDays) * 100));
+                        return (
+                          <div key={item.name} className="flex items-center gap-4 p-5 hover:bg-slate-50/50 transition-colors">
+                            <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center', config.bg)}>
+                              <StatusIcon className={cn('w-5 h-5', config.text)} />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <h4 className="text-sm font-bold text-slate-900">{item.name}</h4>
+                              <p className="text-xs text-slate-400 mt-0.5">
+                                {item.status === 'non-compliant' ? 'Expired' : item.status === 'pending' ? 'Due' : 'Expires'}: {new Date(item.expiry).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                              </p>
+                            </div>
+                            <div className="w-32 hidden md:block">
+                              <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div className={cn('h-full rounded-full transition-all', item.status === 'compliant' ? 'bg-af-green' : item.status === 'pending' ? 'bg-af-orange' : 'bg-red-400')} style={{ width: `${pct}%` }} />
+                              </div>
+                              <p className="text-[10px] text-slate-400 mt-1 text-right">{days > 0 ? `${days}d remaining` : 'Expired'}</p>
+                            </div>
+                            <span className={cn('text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full border', config.bg, config.text, config.border)}>
+                              {config.label}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </CardContent>
+                </Card>
+              </>
+            );
+          })()}
         </TabsContent>
       </Tabs>
     </div>

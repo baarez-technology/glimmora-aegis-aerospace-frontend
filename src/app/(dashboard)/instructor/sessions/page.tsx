@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,6 +18,11 @@ import {
   BookOpen,
   CheckCircle,
   CalendarClock,
+  Play,
+  Pause,
+  RotateCcw,
+  Square,
+  RefreshCw,
 } from 'lucide-react';
 
 function cn(...classes: (string | boolean | undefined)[]) {
@@ -47,7 +52,10 @@ interface SessionFormData {
 export default function InstructorSessionsPage() {
   const [sessions, setSessions] = useState<TrainingSession[]>(trainingSessions);
   const [showModal, setShowModal] = useState(false);
-  const [filterStatus, setFilterStatus] = useState<'all' | 'scheduled' | 'completed'>('all');
+  const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [timers, setTimers] = useState<Record<string, number>>({});
+  const [paused, setPaused] = useState<Record<string, boolean>>({});
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const [form, setForm] = useState<SessionFormData>({
     title: '',
     type: 'classroom',
@@ -56,11 +64,64 @@ export default function InstructorSessionsPage() {
     participants: [],
   });
 
+  // Timer tick for in-progress sessions
+  useEffect(() => {
+    intervalRef.current = setInterval(() => {
+      setTimers((prev) => {
+        const next = { ...prev };
+        sessions.forEach((s) => {
+          if (s.status === 'in-progress' && !paused[s.id]) {
+            next[s.id] = (next[s.id] || 0) + 1;
+          }
+        });
+        return next;
+      });
+    }, 1000);
+    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
+  }, [sessions, paused]);
+
+  const formatElapsed = (seconds: number) => {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    return h > 0
+      ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+      : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
+
+  const handleStart = (id: string) => {
+    setSessions((prev) => prev.map((s) => s.id === id ? { ...s, status: 'in-progress' as any } : s));
+    setTimers((prev) => ({ ...prev, [id]: 0 }));
+    setPaused((prev) => ({ ...prev, [id]: false }));
+  };
+
+  const handlePause = (id: string) => {
+    setPaused((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleReset = (id: string) => {
+    setSessions((prev) => prev.map((s) => s.id === id ? { ...s, status: 'scheduled' as any } : s));
+    setTimers((prev) => { const n = { ...prev }; delete n[id]; return n; });
+    setPaused((prev) => { const n = { ...prev }; delete n[id]; return n; });
+  };
+
+  const handleComplete = (id: string) => {
+    setSessions((prev) => prev.map((s) => s.id === id ? { ...s, status: 'completed' as any } : s));
+    setPaused((prev) => ({ ...prev, [id]: true }));
+  };
+
+  const handleReplay = (id: string) => {
+    setSessions((prev) => prev.map((s) => s.id === id ? { ...s, status: 'scheduled' as any } : s));
+    setTimers((prev) => { const n = { ...prev }; delete n[id]; return n; });
+    setPaused((prev) => { const n = { ...prev }; delete n[id]; return n; });
+  };
+
   const filtered = sessions.filter(
     (s) => filterStatus === 'all' || s.status === filterStatus
   );
 
   const scheduled = sessions.filter((s) => s.status === 'scheduled').length;
+  const inProgress = sessions.filter((s) => s.status === 'in-progress').length;
   const completed = sessions.filter((s) => s.status === 'completed').length;
 
   const handleSubmit = () => {
@@ -151,7 +212,7 @@ export default function InstructorSessionsPage() {
 
       {/* Filter Tabs */}
       <div className="flex gap-2">
-        {(['all', 'scheduled', 'completed'] as const).map((s) => (
+        {(['all', 'scheduled', 'in-progress', 'completed'] as const).map((s) => (
           <button
             key={s}
             onClick={() => setFilterStatus(s)}
@@ -208,6 +269,41 @@ export default function InstructorSessionsPage() {
               <div className="flex items-center gap-2 text-xs text-slate-500">
                 <Users className="w-3.5 h-3.5" />
                 <span>{session.participants.length} trainee{session.participants.length !== 1 ? 's' : ''}</span>
+              </div>
+
+              {/* Session Controls */}
+              <div className="flex items-center gap-2 pt-3 mt-3 border-t border-slate-100">
+                {session.status === 'scheduled' && (
+                  <Button size="sm" className="flex-1 bg-af-green text-white hover:bg-af-green/90 h-8 text-xs" onClick={() => handleStart(session.id)}>
+                    <Play className="w-3.5 h-3.5 mr-1" /> Start
+                  </Button>
+                )}
+                {session.status === 'in-progress' && (
+                  <>
+                    <span className="text-xs font-mono font-bold text-af-blue bg-af-blue/10 px-2 py-1 rounded">
+                      {formatElapsed(timers[session.id] || 0)}
+                    </span>
+                    <Button size="sm" variant="outline" className={cn('h-8 w-8 p-0', paused[session.id] ? 'border-af-green text-af-green' : 'border-af-yellow text-af-yellow')} onClick={() => handlePause(session.id)}>
+                      {paused[session.id] ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+                    </Button>
+                    <Button size="sm" variant="outline" className="h-8 w-8 p-0 border-red-300 text-red-500 hover:bg-red-50" onClick={() => handleReset(session.id)}>
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    </Button>
+                    <Button size="sm" className="flex-1 bg-af-blue text-white hover:bg-af-blue/90 h-8 text-xs" onClick={() => handleComplete(session.id)}>
+                      <Square className="w-3.5 h-3.5 mr-1" /> Complete
+                    </Button>
+                  </>
+                )}
+                {session.status === 'completed' && (
+                  <>
+                    {timers[session.id] != null && (
+                      <span className="text-xs font-mono text-slate-400">{formatElapsed(timers[session.id])}</span>
+                    )}
+                    <Button size="sm" variant="outline" className="flex-1 border-af-blue text-af-blue hover:bg-af-blue/10 h-8 text-xs" onClick={() => handleReplay(session.id)}>
+                      <RefreshCw className="w-3.5 h-3.5 mr-1" /> Replay
+                    </Button>
+                  </>
+                )}
               </div>
             </CardContent>
           </Card>
