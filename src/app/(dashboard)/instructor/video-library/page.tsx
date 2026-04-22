@@ -16,6 +16,9 @@ import {
 import { apiFetch } from '@/lib/api';
 import type { InstructorVideo } from '@/types';
 import { cn } from '@/lib/utils';
+import { PageTransition } from '@/components/ui/PageTransition';
+import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
+import { CountUp } from '@/components/ui/CountUp';
 import {
   Library,
   Upload,
@@ -86,11 +89,11 @@ function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUploaded:
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto border border-slate-200">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-slate-900">Upload Video to Library</h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-700"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-700 transition-colors"><X className="w-5 h-5" /></button>
         </div>
 
         {error && (
@@ -103,7 +106,7 @@ function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUploaded:
         <div
           onClick={() => fileRef.current?.click()}
           className={cn(
-            'border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-all',
+            'border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all',
             file ? 'border-af-green/50 bg-af-green/5' : 'border-slate-200 hover:border-af-blue/40 hover:bg-slate-50'
           )}
         >
@@ -113,39 +116,39 @@ function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUploaded:
             <p className="text-sm font-bold text-af-green">{file.name} ({(file.size / 1024 / 1024).toFixed(1)} MB)</p>
           ) : (
             <>
-              <Upload className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-              <p className="text-sm text-slate-500">Click to select MP4 or WebM (max 50 MB)</p>
+              <Upload className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+              <p className="text-sm text-slate-500 font-medium">Click to select MP4 or WebM (max 50 MB)</p>
             </>
           )}
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="text-xs font-semibold text-slate-600 mb-1 block">Title *</label>
-            <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. AL-31FP Engine Startup" className="border-slate-200" />
+            <label className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 block">Title *</label>
+            <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. AL-31FP Engine Startup" className="bg-slate-50 border-slate-200 focus:bg-white transition-all" />
           </div>
           <div>
-            <label className="text-xs font-semibold text-slate-600 mb-1 block">Description</label>
-            <Input value={description} onChange={e => setDescription(e.target.value)} placeholder="Brief description..." className="border-slate-200" />
+            <label className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 block">Description</label>
+            <Input value={description} onChange={e => setDescription(e.target.value)} placeholder="Brief description..." className="bg-slate-50 border-slate-200 focus:bg-white transition-all" />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-600 mb-1 block">Category</label>
+              <label className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 block">Category</label>
               <select
                 value={category}
                 onChange={e => setCategory(e.target.value)}
-                className="w-full h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-af-blue/20 transition-all"
+                className="w-full h-10 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-af-blue/10 focus:bg-white transition-all"
               >
                 {categories.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-600 mb-1 block">Difficulty</label>
+              <label className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 block">Difficulty</label>
               <select
                 value={difficulty}
                 onChange={e => setDifficulty(e.target.value)}
-                className="w-full h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-af-blue/20 transition-all capitalize"
+                className="w-full h-10 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-af-blue/10 focus:bg-white transition-all capitalize"
               >
                 <option value="beginner">Beginner</option>
                 <option value="intermediate">Intermediate</option>
@@ -154,35 +157,35 @@ function UploadModal({ onClose, onUploaded }: { onClose: () => void; onUploaded:
             </div>
           </div>
 
-          <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
+          <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100">
             <div>
               <p className="text-sm font-bold text-slate-900">Make Public</p>
-              <p className="text-[10px] text-slate-500">When enabled, this video appears in the trainee catalog for everyone.</p>
+              <p className="text-[10px] text-slate-500 font-medium">When enabled, this video appears in the trainee catalog for everyone.</p>
             </div>
             <button
               onClick={() => setIsPublic(!isPublic)}
               className={cn(
                 "relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none",
-                isPublic ? "bg-af-blue" : "bg-slate-300"
+                isPublic ? "bg-af-blue shadow-sm shadow-af-blue/20" : "bg-slate-300"
               )}
             >
               <span className={cn(
-                "inline-block h-4 w-4 transform rounded-full bg-white transition-transform",
+                "inline-block h-4 w-4 transform rounded-full bg-white transition-transform shadow-sm",
                 isPublic ? "translate-x-6" : "translate-x-1"
               )} />
             </button>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-600 mb-1 block">Tags (comma-separated)</label>
-            <Input value={tags} onChange={e => setTags(e.target.value)} placeholder="engine, startup, safety" className="border-slate-200" />
+            <label className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 block">Tags (comma-separated)</label>
+            <Input value={tags} onChange={e => setTags(e.target.value)} placeholder="engine, startup, safety" className="bg-slate-50 border-slate-200 focus:bg-white transition-all" />
           </div>
         </div>
 
-        <div className="flex gap-2 pt-2">
-          <Button variant="outline" onClick={onClose} className="flex-1 border-slate-200">Cancel</Button>
-          <Button onClick={handleSubmit} disabled={uploading} className="flex-1 bg-af-blue hover:bg-af-navy text-white">
-            {uploading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Uploading…</> : <><Upload className="w-4 h-4 mr-2" />Upload</>}
+        <div className="flex gap-3 pt-4">
+          <Button variant="outline" onClick={onClose} className="flex-1 border-slate-200 text-slate-600 font-bold uppercase tracking-widest text-[10px]">Cancel</Button>
+          <Button onClick={handleSubmit} disabled={uploading} className="flex-1 bg-af-blue hover:bg-af-navy text-white font-bold uppercase tracking-widest text-[10px] shadow-lg shadow-af-blue/20">
+            {uploading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Uploading…</> : <><Upload className="w-4 h-4 mr-2" />Upload Video</>}
           </Button>
         </div>
       </div>
@@ -235,11 +238,11 @@ function AssignModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4 max-h-[80vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4 max-h-[80vh] flex flex-col border border-slate-200">
         <div className="flex items-center justify-between shrink-0">
           <h2 className="text-lg font-bold text-slate-900">Assign: <span className="text-af-blue">{video.title}</span></h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-700"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-700 transition-colors"><X className="w-5 h-5" /></button>
         </div>
 
         {error && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-lg border border-red-200">{error}</p>}
@@ -247,13 +250,13 @@ function AssignModal({
         {/* Currently assigned */}
         {video.assignedTo.length > 0 && (
           <div className="shrink-0">
-            <p className="text-xs font-semibold text-slate-500 mb-2">Currently Assigned</p>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Currently Assigned</p>
             <div className="flex flex-wrap gap-2">
               {video.assignedTo.map(a => (
-                <div key={a.traineeId} className="flex items-center gap-1.5 px-2 py-1 bg-af-green/10 border border-af-green/30 rounded-full text-xs font-medium text-af-green">
+                <div key={a.traineeId} className="flex items-center gap-1.5 px-2.5 py-1 bg-af-green/5 border border-af-green/20 rounded-full text-[10px] font-black text-af-green">
                   <UserCheck className="w-3 h-3" />
                   {a.traineeName || a.traineeId}
-                  <button onClick={() => handleUnassign(a.traineeId)} className="hover:text-red-500 transition-colors">
+                  <button onClick={() => handleUnassign(a.traineeId)} className="ml-1 hover:text-red-500 transition-colors">
                     <X className="w-3 h-3" />
                   </button>
                 </div>
@@ -269,13 +272,13 @@ function AssignModal({
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search trainees by name or rank..."
-            className="pl-9 bg-slate-50 border-slate-200 text-sm focus:bg-white"
+            className="pl-9 bg-slate-50 border-slate-200 text-sm focus:bg-white focus:ring-af-blue/10 transition-all"
           />
         </div>
 
         {/* Trainee list */}
-        <div className="flex-1 overflow-y-auto space-y-2 min-h-0 pt-1">
-          <p className="text-xs font-semibold text-slate-500 mb-1">Select trainees to assign</p>
+        <div className="flex-1 overflow-y-auto space-y-2 min-h-0 pt-1 scrollbar-thin scrollbar-thumb-slate-200">
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Select trainees to assign</p>
           {trainees
             .filter(t => !alreadyAssigned.has(t.id))
             .filter(t => {
@@ -293,46 +296,55 @@ function AssignModal({
                   'flex items-center gap-3 p-3 rounded-xl cursor-pointer border transition-all',
                   isSelected
                     ? 'bg-af-blue/5 border-af-blue/30 ring-1 ring-af-blue/20'
-                    : 'bg-slate-50 border-slate-100 hover:border-slate-300'
+                    : 'bg-slate-50/50 border-slate-100 hover:border-slate-200 hover:bg-slate-50'
                 )}
               >
                 <div className={cn(
-                  'w-5 h-5 rounded border-2 flex items-center justify-center shrink-0',
-                  isSelected ? 'bg-af-blue border-af-blue' : 'bg-white border-slate-300'
+                  'w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-all',
+                  isSelected ? 'bg-af-blue border-af-blue shadow-sm' : 'bg-white border-slate-300'
                 )}>
                   {isSelected && <Check className="w-3 h-3 text-white" />}
                 </div>
-                {t.avatar && <img src={t.avatar} alt={t.name} className="w-8 h-8 rounded-full object-cover" />}
-                <div>
-                  <p className="text-sm font-bold text-slate-900">{t.name}</p>
-                  {t.rank && <p className="text-xs text-slate-500">{t.rank}</p>}
+                {t.avatar ? (
+                  <img src={t.avatar} alt={t.name} className="w-9 h-9 rounded-full object-cover border border-slate-100 shadow-sm" />
+                ) : (
+                  <div className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 border border-slate-200">
+                    <Users className="w-4 h-4" />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-slate-900 truncate">{t.name}</p>
+                  {t.rank && <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">{t.rank}</p>}
                 </div>
               </div>
             );
           })}
           {(trainees.filter(t => !alreadyAssigned.has(t.id)).length === 0) ? (
-            <p className="text-sm text-slate-400 text-center py-6">All trainees are already assigned.</p>
+            <div className="text-center py-10">
+              <UserCheck className="w-12 h-12 text-slate-100 mx-auto mb-2" />
+              <p className="text-sm text-slate-400 font-medium">All trainees are already assigned.</p>
+            </div>
           ) : trainees.filter(t => !alreadyAssigned.has(t.id)).filter(t => {
               if (!searchQuery.trim()) return true;
               const q = searchQuery.toLowerCase();
               return t.name.toLowerCase().includes(q) || (t.rank && t.rank.toLowerCase().includes(q));
             }).length === 0 ? (
             <div className="py-10 text-center space-y-2">
-              <Search className="w-8 h-8 text-slate-200 mx-auto" />
-              <p className="text-sm text-slate-400">No trainees match "{searchQuery}"</p>
+              <Search className="w-10 h-10 text-slate-100 mx-auto" />
+              <p className="text-sm text-slate-400 font-medium">No trainees match "{searchQuery}"</p>
             </div>
           ) : null}
         </div>
 
-        <div className="flex gap-2 pt-2 shrink-0">
-          <Button variant="outline" onClick={onClose} className="flex-1 border-slate-200">Close</Button>
+        <div className="flex gap-3 pt-4 shrink-0">
+          <Button variant="outline" onClick={onClose} className="flex-1 border-slate-200 text-slate-600 font-bold uppercase tracking-widest text-[10px]">Close</Button>
           <Button
             onClick={handleAssign}
             disabled={selected.size === 0 || assigning}
-            className="flex-1 bg-af-blue hover:bg-af-navy text-white"
+            className="flex-1 bg-af-blue hover:bg-af-navy text-white font-bold uppercase tracking-widest text-[10px] shadow-lg shadow-af-blue/20"
           >
             {assigning ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <UserCheck className="w-4 h-4 mr-2" />}
-            Assign {selected.size > 0 ? `(${selected.size})` : ''}
+            Confirm {selected.size > 0 ? `(${selected.size})` : ''}
           </Button>
         </div>
       </div>
@@ -356,7 +368,10 @@ export default function InstructorVideoLibraryPage() {
       apiFetch<TraineeSummary[]>('/instructor/trainees'),
     ])
       .then(([vids, trs]) => { setVideos(vids); setTrainees(trs); })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        // Smooth skeleton transition
+        setTimeout(() => setLoading(false), 800);
+      });
   }, []);
 
   const handleUploaded = (v: InstructorVideo) => {
@@ -381,162 +396,221 @@ export default function InstructorVideoLibraryPage() {
   };
 
   if (loading) {
-    return (
-      <div className="p-6 flex items-center justify-center min-h-64">
-        <Loader2 className="w-6 h-6 text-af-blue animate-spin mr-2" />
-        <span className="text-slate-500">Loading library…</span>
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
-  return (
-    <div className="p-6 space-y-6">
-      <PageHeader
-        title="My Video Library"
-        subtitle="Videos you've uploaded — assign any of them to trainees at any time"
-        icon={Library}
-      />
+  const traineesReachedCount = new Set(videos.flatMap(v => v.assignedTo.map(a => a.traineeId))).size;
+  const assignmentsMadeCount = videos.reduce((n, v) => n + v.assignedTo.length, 0);
 
-      {/* Stats bar */}
-      <div className="grid grid-cols-3 gap-4">
-        {[
-          { label: 'Total Videos', value: videos.length, color: 'text-af-blue' },
-          { label: 'Trainees Reached', value: new Set(videos.flatMap(v => v.assignedTo.map(a => a.traineeId))).size, color: 'text-af-green' },
-          { label: 'Assignments Made', value: videos.reduce((n, v) => n + v.assignedTo.length, 0), color: 'text-af-orange' },
-        ].map(s => (
-          <Card key={s.label} className="bg-white border-slate-200 shadow-sm">
-            <CardContent className="p-4 text-center">
-              <p className={`text-3xl font-bold ${s.color}`}>{s.value}</p>
-              <p className="text-xs text-slate-500 font-medium mt-1">{s.label}</p>
+  return (
+    <PageTransition>
+      <div className="p-6 space-y-6">
+        <PageHeader
+          title="My Video Library"
+          subtitle="Manage your training media library and assign content to specific personnel"
+          icon={Library}
+        />
+
+        {/* Stats bar */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Card className="bg-white border-slate-200 shadow-sm overflow-hidden group">
+            <div className="h-1 bg-af-blue/50" />
+            <CardContent className="p-5 flex items-center justify-between">
+              <div>
+                <p className="text-3xl font-black text-af-blue"><CountUp value={videos.length} /></p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Total Videos</p>
+              </div>
+              <div className="w-12 h-12 rounded-xl bg-af-blue/5 border border-af-blue/10 flex items-center justify-center group-hover:bg-af-blue/10 transition-colors">
+                <Library className="w-6 h-6 text-af-blue" />
+              </div>
             </CardContent>
           </Card>
-        ))}
-      </div>
 
-      {/* Upload button */}
-      <div className="flex justify-end">
-        <Button onClick={() => setShowUpload(true)} className="bg-af-blue hover:bg-af-navy text-white shadow-sm">
-          <Upload className="w-4 h-4 mr-2" />
-          Upload New Video
-        </Button>
-      </div>
-
-      {/* Video grid */}
-      {videos.length === 0 ? (
-        <Card className="bg-white border-slate-200 shadow-sm">
-          <CardContent className="py-20 flex flex-col items-center gap-4 text-center">
-            <Library className="w-12 h-12 text-slate-300" />
-            <div>
-              <p className="text-slate-600 font-bold">Your library is empty</p>
-              <p className="text-sm text-slate-400 mt-1">Upload your first training video to get started.</p>
-            </div>
-            <Button onClick={() => setShowUpload(true)} className="bg-af-blue hover:bg-af-navy text-white">
-              <Upload className="w-4 h-4 mr-2" />Upload Video
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          {videos.map(v => (
-            <Card key={v.id} className="bg-white border-slate-200 shadow-sm overflow-hidden group">
-              {/* Video thumbnail / preview */}
-              <div
-                className="relative aspect-video bg-slate-900 cursor-pointer"
-                onClick={() => setPreviewUrl(v.videoUrl)}
-              >
-                <video src={v.videoUrl} className="w-full h-full object-cover opacity-80" preload="metadata" />
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/30">
-                  <div className="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center shadow-lg">
-                    <Play className="w-5 h-5 text-af-blue ml-0.5" />
-                  </div>
-                </div>
+          <Card className="bg-white border-slate-200 shadow-sm overflow-hidden group">
+            <div className="h-1 bg-af-green/50" />
+            <CardContent className="p-5 flex items-center justify-between">
+              <div>
+                <p className="text-3xl font-black text-af-green"><CountUp value={traineesReachedCount} /></p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Trainees Reached</p>
               </div>
+              <div className="w-12 h-12 rounded-xl bg-af-green/5 border border-af-green/10 flex items-center justify-center group-hover:bg-af-green/10 transition-colors">
+                <UserCheck className="w-6 h-6 text-af-green" />
+              </div>
+            </CardContent>
+          </Card>
 
-              <CardContent className="p-4 space-y-3">
-                {/* Title + category */}
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 line-clamp-1">{v.title}</h3>
-                  {v.description && <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{v.description}</p>}
-                </div>
-
-                {/* Tags */}
-                {v.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    <Tag className="w-3 h-3 text-slate-400 mt-0.5" />
-                    {v.tags.map(tag => (
-                      <span key={tag} className="text-[10px] px-1.5 py-0.5 bg-af-blue/10 text-af-blue border border-af-blue/20 rounded-full font-medium">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {/* Assigned trainees */}
-                <div className="flex items-center gap-2">
-                  <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  {v.assignedTo.length === 0 ? (
-                    <span className="text-xs text-slate-400">Not assigned yet</span>
-                  ) : (
-                    <span className="text-xs font-medium text-af-green">
-                      Assigned to {v.assignedTo.length} trainee{v.assignedTo.length !== 1 ? 's' : ''}
-                    </span>
-                  )}
-                </div>
-
-                {/* Actions */}
-                <div className="flex gap-2 pt-1">
-                  <Button
-                    size="sm"
-                    onClick={() => setAssignTarget(v)}
-                    className="flex-1 bg-af-blue hover:bg-af-navy text-white text-xs"
-                  >
-                    <UserCheck className="w-3.5 h-3.5 mr-1.5" />
-                    {v.assignedTo.length > 0 ? 'Manage Trainees' : 'Assign'}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleDelete(v)}
-                    disabled={deletingId === v.id}
-                    className="border-red-200 text-red-500 hover:bg-red-50"
-                  >
-                    {deletingId === v.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+          <Card className="bg-white border-slate-200 shadow-sm overflow-hidden group">
+            <div className="h-1 bg-af-orange/50" />
+            <CardContent className="p-5 flex items-center justify-between">
+              <div>
+                <p className="text-3xl font-black text-af-orange"><CountUp value={assignmentsMadeCount} /></p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Assignments Made</p>
+              </div>
+              <div className="w-12 h-12 rounded-xl bg-af-orange/5 border border-af-orange/10 flex items-center justify-center group-hover:bg-af-orange/10 transition-colors">
+                <Users className="w-6 h-6 text-af-orange" />
+              </div>
+            </CardContent>
+          </Card>
         </div>
-      )}
 
-      {/* Modals */}
-      {showUpload && <UploadModal onClose={() => setShowUpload(false)} onUploaded={handleUploaded} />}
-      {assignTarget && (
-        <AssignModal
-          video={assignTarget}
-          trainees={trainees}
-          onClose={() => setAssignTarget(null)}
-          onAssigned={handleAssigned}
-        />
-      )}
-
-      {/* Video preview lightbox */}
-      {previewUrl && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80"
-          onClick={() => setPreviewUrl(null)}
-        >
-          <div className="relative w-full max-w-4xl px-4" onClick={e => e.stopPropagation()}>
-            <button
-              onClick={() => setPreviewUrl(null)}
-              className="absolute -top-10 right-4 text-white/70 hover:text-white"
-            >
-              <X className="w-6 h-6" />
-            </button>
-            <video src={previewUrl} controls autoPlay className="w-full rounded-xl shadow-2xl" />
+        {/* Upload and Search bar */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="relative w-full sm:max-w-xs">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Input
+              placeholder="Search library..."
+              className="pl-9 bg-white border-slate-200 focus:ring-af-blue/10 transition-all"
+            />
           </div>
+          <Button onClick={() => setShowUpload(true)} className="w-full sm:w-auto bg-af-blue hover:bg-af-navy text-white shadow-lg shadow-af-blue/20 font-bold uppercase tracking-widest text-[10px] h-10 px-6">
+            <Upload className="w-4 h-4 mr-2" />
+            Upload New Video
+          </Button>
         </div>
-      )}
-    </div>
+
+        {/* Video grid */}
+        {videos.length === 0 ? (
+          <Card className="bg-white border-slate-200 shadow-sm">
+            <CardContent className="py-24 flex flex-col items-center gap-4 text-center">
+              <div className="w-20 h-20 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100 shadow-inner">
+                <Library className="w-10 h-10 text-slate-200" />
+              </div>
+              <div>
+                <p className="text-slate-900 font-black uppercase tracking-tight text-lg">Your library is empty</p>
+                <p className="text-sm text-slate-400 mt-1 font-medium max-w-xs mx-auto">Upload your first technical training video to begin assigning it to personnel.</p>
+              </div>
+              <Button onClick={() => setShowUpload(true)} className="bg-af-blue hover:bg-af-navy text-white font-bold uppercase tracking-widest text-[10px] h-11 px-8 mt-2 shadow-xl shadow-af-blue/10">
+                <Upload className="w-4 h-4 mr-2" />Upload Video
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {videos.map(v => (
+              <Card key={v.id} className="bg-white border-slate-200 shadow-sm overflow-hidden group hover:border-af-blue/30 transition-all duration-300">
+                {/* Video thumbnail / preview */}
+                <div
+                  className="relative aspect-video bg-slate-900 cursor-pointer overflow-hidden"
+                  onClick={() => setPreviewUrl(v.videoUrl)}
+                >
+                  <video src={v.videoUrl} className="w-full h-full object-cover opacity-80 group-hover:scale-110 transition-transform duration-700" preload="metadata" />
+                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 bg-slate-900/40 backdrop-blur-[1px]">
+                    <div className="w-14 h-14 rounded-full bg-white/95 flex items-center justify-center shadow-2xl scale-75 group-hover:scale-100 transition-transform duration-500">
+                      <Play className="w-6 h-6 text-af-blue ml-1 fill-af-blue/20" />
+                    </div>
+                  </div>
+                  {/* Category overlay */}
+                  <div className="absolute top-3 left-3">
+                    <span className="text-[9px] font-black uppercase tracking-widest text-white bg-slate-900/60 backdrop-blur-md px-2.5 py-1 rounded border border-white/10 shadow-lg">
+                      {v.category}
+                    </span>
+                  </div>
+                </div>
+
+                <CardContent className="p-5 space-y-4">
+                  {/* Title + category */}
+                  <div>
+                    <h3 className="text-sm font-black text-slate-900 line-clamp-1 group-hover:text-af-blue transition-colors uppercase tracking-tight">{v.title}</h3>
+                    {v.description && <p className="text-xs text-slate-500 mt-1.5 line-clamp-2 leading-relaxed italic">{v.description}</p>}
+                  </div>
+
+                  {/* Tags */}
+                  {v.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {v.tags.map(tag => (
+                        <span key={tag} className="text-[9px] px-2 py-0.5 bg-slate-100 text-slate-600 border border-slate-200 rounded-full font-bold uppercase tracking-tighter">
+                          #{tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="pt-2 flex items-center justify-between border-t border-slate-50">
+                    {/* Assigned trainees */}
+                    <div className="flex items-center gap-2">
+                      <div className={cn(
+                        "w-7 h-7 rounded-lg flex items-center justify-center transition-colors",
+                        v.assignedTo.length === 0 ? "bg-slate-50 border border-slate-100" : "bg-af-green/5 border border-af-green/20"
+                      )}>
+                        <Users className={cn("w-3.5 h-3.5", v.assignedTo.length === 0 ? "text-slate-300" : "text-af-green")} />
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Personnel</span>
+                        <span className={cn("text-xs font-black", v.assignedTo.length === 0 ? "text-slate-400" : "text-af-green")}>
+                          {v.assignedTo.length} {v.assignedTo.length === 1 ? 'Trainee' : 'Trainees'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <Badge variant="outline" className={cn(
+                      "text-[9px] font-black uppercase tracking-widest border-0",
+                      v.difficulty === 'advanced' ? 'bg-red-50 text-red-600' :
+                      v.difficulty === 'intermediate' ? 'bg-af-orange/5 text-af-orange' : 'bg-af-green/5 text-af-green'
+                    )}>
+                      {v.difficulty}
+                    </Badge>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex gap-2 pt-1">
+                    <Button
+                      size="sm"
+                      onClick={() => setAssignTarget(v)}
+                      className="flex-1 bg-af-blue hover:bg-af-navy text-white text-[10px] font-bold uppercase tracking-widest h-9 shadow-md shadow-af-blue/10"
+                    >
+                      <UserCheck className="w-3.5 h-3.5 mr-2" />
+                      Assign
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleDelete(v)}
+                      disabled={deletingId === v.id}
+                      className="border-slate-200 text-slate-400 hover:text-red-500 hover:bg-red-50 hover:border-red-200 transition-all w-10 px-0"
+                    >
+                      {deletingId === v.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {/* Modals */}
+        {showUpload && <UploadModal onClose={() => setShowUpload(false)} onUploaded={handleUploaded} />}
+        {assignTarget && (
+          <AssignModal
+            video={assignTarget}
+            trainees={trainees}
+            onClose={() => setAssignTarget(null)}
+            onAssigned={handleAssigned}
+          />
+        )}
+
+        {/* Video preview lightbox */}
+        {previewUrl && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/90 backdrop-blur-md transition-all duration-300"
+            onClick={() => setPreviewUrl(null)}
+          >
+            <div className="relative w-full max-w-4xl px-4 animate-in zoom-in-95 duration-300" onClick={e => e.stopPropagation()}>
+              <button
+                onClick={() => setPreviewUrl(null)}
+                className="absolute -top-12 right-4 text-white/50 hover:text-white transition-colors"
+              >
+                <X className="w-8 h-8" />
+              </button>
+              <div className="bg-black rounded-2xl overflow-hidden shadow-2xl border border-white/10">
+                <video src={previewUrl} controls autoPlay className="w-full" />
+              </div>
+              <div className="mt-4 text-center">
+                <p className="text-white font-bold uppercase tracking-widest text-sm">Now Playing: Library Asset</p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </PageTransition>
   );
 }

@@ -7,7 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
-import { Bot, Send, User, Sparkles, BookOpen, BarChart3, ClipboardList, FileText, Lightbulb } from 'lucide-react';
+import { PageTransition } from '@/components/ui/PageTransition';
+import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
+import { Bot, Send, User, Sparkles, BookOpen, BarChart3, ClipboardList, FileText, Lightbulb, RotateCcw } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -31,6 +33,7 @@ const mockResponses: Record<string, string> = {
 };
 
 export default function InstructorAIChatPage() {
+  const [isLoading, setIsLoading] = useState(true);
   const [messages, setMessages] = useState<Message[]>([
     { id: '1', role: 'assistant', content: 'Welcome, Instructor. I\'m your AI Training Assistant. I can help you generate lesson plans, create assessments, analyze trainee performance, and prepare debrief summaries. How can I assist you today?', timestamp: new Date() },
   ]);
@@ -39,10 +42,17 @@ export default function InstructorAIChatPage() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages]);
+  }, [messages, isTyping]);
 
   const generateResponse = (query: string): string => {
     const lower = query.toLowerCase();
@@ -70,108 +80,152 @@ export default function InstructorAIChatPage() {
     }, 1500);
   };
 
+  const clearChat = () => {
+    setMessages([{ id: '1', role: 'assistant', content: 'Welcome, Instructor. I\'m your AI Training Assistant. How can I assist you today?', timestamp: new Date() }]);
+  };
+
+  if (isLoading) {
+    return <DashboardSkeleton />;
+  }
+
   return (
-    <div className="p-6 space-y-6">
-      <PageHeader title="AI Training Assistant" subtitle="Instructor-grade AI tools for lesson planning, assessment, and analysis" icon={Bot} />
+    <PageTransition>
+      <div className="p-6 space-y-6 flex flex-col h-[calc(100vh-4rem)]">
+        <PageHeader 
+          title="AI Instructor Assistant" 
+          subtitle="Instructor-grade AI tools for lesson planning, assessment, and squadron analysis" 
+          icon={Bot} 
+          actions={
+            <Button variant="outline" size="sm" onClick={clearChat} className="border-slate-200 text-slate-500 hover:bg-slate-50">
+              <RotateCcw className="w-4 h-4 mr-2" />
+              Clear
+            </Button>
+          }
+        />
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        {/* Chat Area */}
-        <div className="lg:col-span-3">
-          <Card className="bg-white border-slate-200 shadow-sm h-[calc(100vh-220px)] flex flex-col">
-            {/* Messages */}
-            <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4">
-              {messages.map((msg) => (
-                <div key={msg.id} className={cn('flex gap-3', msg.role === 'user' && 'flex-row-reverse')}>
-                  <div className={cn('w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0', msg.role === 'assistant' ? 'bg-af-orange/10' : 'bg-af-blue/10')}>
-                    {msg.role === 'assistant' ? <Bot className="w-4 h-4 text-af-orange" /> : <User className="w-4 h-4 text-af-blue" />}
-                  </div>
-                  <div className={cn('max-w-[80%] rounded-2xl px-4 py-3', msg.role === 'assistant' ? 'bg-slate-50 border border-slate-100' : 'bg-af-blue text-white')}>
-                    <div className={cn('text-sm whitespace-pre-wrap', msg.role === 'assistant' ? 'text-slate-700' : 'text-white')}>
-                      {msg.content}
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 flex-1 min-h-0">
+          {/* Chat Area */}
+          <div className="lg:col-span-3 flex flex-col min-h-0">
+            <Card className="bg-white border-slate-200 shadow-md flex-1 flex flex-col min-h-0 rounded-2xl overflow-hidden">
+              {/* Messages */}
+              <ScrollArea className="flex-1 p-4">
+                <div className="space-y-4 pb-2">
+                  {messages.map((msg) => (
+                    <div key={msg.id} className={cn('flex gap-3', msg.role === 'user' && 'flex-row-reverse')}>
+                      <div className={cn(
+                        'w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm border', 
+                        msg.role === 'assistant' ? 'bg-af-orange/10 border-af-orange/20' : 'bg-af-blue/10 border-af-blue/20'
+                      )}>
+                        {msg.role === 'assistant' ? <Bot className="w-5 h-5 text-af-orange" /> : <User className="w-5 h-5 text-af-blue" />}
+                      </div>
+                      <div className={cn(
+                        'max-w-[80%] rounded-2xl px-5 py-3 shadow-sm border', 
+                        msg.role === 'assistant' ? 'bg-slate-50 border-slate-100 text-slate-800' : 'bg-af-blue text-white border-af-blue/20'
+                      )}>
+                        <div className={cn('text-sm whitespace-pre-wrap leading-relaxed font-medium', msg.role === 'assistant' ? 'text-slate-700' : 'text-white')}>
+                          {msg.content}
+                        </div>
+                        <div className={cn('text-[10px] mt-2 opacity-40 font-bold', msg.role === 'user' ? 'text-right' : 'text-left')}>
+                          {msg.timestamp.toLocaleTimeString()}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  {isTyping && (
+                    <div className="flex gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                      <div className="w-9 h-9 rounded-xl bg-af-orange/10 border border-af-orange/20 flex items-center justify-center flex-shrink-0">
+                        <Bot className="w-5 h-5 text-af-orange" />
+                      </div>
+                      <div className="bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 flex items-center gap-1.5 shadow-sm">
+                        <div className="w-1.5 h-1.5 bg-af-orange/40 rounded-full animate-bounce" />
+                        <div className="w-1.5 h-1.5 bg-af-orange/40 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                        <div className="w-1.5 h-1.5 bg-af-orange/40 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </ScrollArea>
+
+              {/* Quick Actions */}
+              <div className="px-4 py-3 bg-slate-50/50 border-t border-slate-100 flex gap-2 flex-wrap shrink-0">
+                {quickActions.map((action) => (
+                  <button 
+                    key={action.label} 
+                    onClick={() => handleSend(action.prompt)} 
+                    className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-slate-600 text-[10px] font-black uppercase tracking-widest border border-slate-200 hover:border-af-orange/40 hover:text-af-orange transition-all shadow-sm active:scale-95"
+                  >
+                    <action.icon className="w-3.5 h-3.5" />
+                    {action.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Input */}
+              <div className="p-4 border-t border-slate-100 shrink-0 bg-white shadow-inner">
+                <form onSubmit={(e) => { e.preventDefault(); handleSend(); }} className="flex gap-3">
+                  <Input 
+                    value={input} 
+                    onChange={(e) => setInput(e.target.value)} 
+                    placeholder="Describe a lesson, assessment or cohort analysis query..." 
+                    className="flex-1 bg-slate-50 border-slate-200 focus:bg-white rounded-xl h-12" 
+                  />
+                  <Button 
+                    type="submit" 
+                    className="bg-af-blue hover:bg-af-navy text-white rounded-xl px-6 shadow-lg shadow-af-blue/20" 
+                    disabled={!input.trim() || isTyping}
+                  >
+                    <Send className="w-4 h-4" />
+                  </Button>
+                </form>
+              </div>
+            </Card>
+          </div>
+
+          {/* Capabilities Sidebar */}
+          <div className="space-y-4 shrink-0 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-200">
+            <Card className="bg-white border-slate-200 shadow-sm overflow-hidden">
+              <CardHeader className="pb-3 bg-slate-50/50 border-b border-slate-100">
+                <CardTitle className="text-[10px] font-black text-af-navy uppercase tracking-[0.2em] flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-af-orange" />
+                  AI Protocol
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4 pt-4">
+                {[
+                  { icon: BookOpen, label: 'Curriculum Gen', desc: 'Structured plans with objectives' },
+                  { icon: BarChart3, label: 'Performance Analytics', desc: 'Squadron progress and trends' },
+                  { icon: ClipboardList, label: 'Technical Assessment', desc: 'Recommended quizzes and drills' },
+                  { icon: FileText, label: 'Debrief Automation', desc: 'Intelligent post-session summaries' },
+                ].map((cap) => (
+                  <div key={cap.label} className="flex items-start gap-3 group">
+                    <div className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center flex-shrink-0 group-hover:bg-af-orange/10 group-hover:border-af-orange/20 transition-all">
+                      <cap.icon className="w-4.5 h-4.5 text-slate-400 group-hover:text-af-orange" />
+                    </div>
+                    <div>
+                      <p className="text-[11px] font-bold text-slate-900 group-hover:text-af-orange transition-colors">{cap.label}</p>
+                      <p className="text-[10px] text-slate-500 font-medium leading-tight">{cap.desc}</p>
                     </div>
                   </div>
-                </div>
-              ))}
-              {isTyping && (
-                <div className="flex gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-af-orange/10 flex items-center justify-center">
-                    <Bot className="w-4 h-4 text-af-orange" />
-                  </div>
-                  <div className="bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3">
-                    <div className="flex gap-1">
-                      <div className="w-2 h-2 bg-af-orange/40 rounded-full animate-bounce" />
-                      <div className="w-2 h-2 bg-af-orange/40 rounded-full animate-bounce" style={{ animationDelay: '0.15s' }} />
-                      <div className="w-2 h-2 bg-af-orange/40 rounded-full animate-bounce" style={{ animationDelay: '0.3s' }} />
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
+                ))}
+              </CardContent>
+            </Card>
 
-            {/* Quick Actions */}
-            <div className="px-4 pb-2 flex gap-2 flex-wrap">
-              {quickActions.map((action) => (
-                <button key={action.label} onClick={() => handleSend(action.prompt)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-af-orange/10 text-af-orange text-xs font-medium border border-af-orange/20 hover:bg-af-orange/20 transition-colors">
-                  <action.icon className="w-3.5 h-3.5" />
-                  {action.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Input */}
-            <div className="p-4 border-t border-slate-100">
-              <form onSubmit={(e) => { e.preventDefault(); handleSend(); }} className="flex gap-3">
-                <Input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about lesson plans, assessments, performance..." className="flex-1" />
-                <Button type="submit" className="bg-af-orange text-white hover:bg-af-orange/90" disabled={!input.trim() || isTyping}>
-                  <Send className="w-4 h-4" />
-                </Button>
-              </form>
-            </div>
-          </Card>
-        </div>
-
-        {/* Capabilities Sidebar */}
-        <div className="space-y-4">
-          <Card className="bg-white border-slate-200 shadow-sm">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-af-orange" />
-                AI Capabilities
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {[
-                { icon: BookOpen, label: 'Lesson Plan Generation', desc: 'Structured training plans with objectives' },
-                { icon: BarChart3, label: 'Performance Analysis', desc: 'Trainee progress and trend insights' },
-                { icon: ClipboardList, label: 'Content Suggestions', desc: 'Recommended modules and materials' },
-                { icon: FileText, label: 'Debrief Preparation', desc: 'Auto-generated session summaries' },
-              ].map((cap) => (
-                <div key={cap.label} className="flex items-start gap-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
-                  <div className="w-8 h-8 rounded-lg bg-af-orange/10 flex items-center justify-center flex-shrink-0">
-                    <cap.icon className="w-4 h-4 text-af-orange" />
+            <Card className="bg-af-orange/5 border-af-orange/20 shadow-sm shadow-af-orange/5">
+              <CardContent className="p-4">
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-full bg-af-orange/20 flex items-center justify-center shrink-0">
+                    <Lightbulb className="w-4 h-4 text-af-orange" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-slate-900">{cap.label}</p>
-                    <p className="text-[10px] text-slate-400">{cap.desc}</p>
+                    <p className="text-[10px] font-black text-af-orange uppercase tracking-widest">Efficiency Tip</p>
+                    <p className="text-[10px] text-slate-600 font-medium mt-1 leading-relaxed italic">"Analyze training trends for Batch 2024-A" provides deep insights into cohort bottlenecks.</p>
                   </div>
                 </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          <Card className="bg-af-orange/5 border-af-orange/20">
-            <CardContent className="p-4">
-              <div className="flex items-start gap-2">
-                <Lightbulb className="w-4 h-4 text-af-orange mt-0.5" />
-                <div>
-                  <p className="text-xs font-bold text-af-orange">Pro Tip</p>
-                  <p className="text-[10px] text-slate-500 mt-1">Use specific trainee names and topics for more targeted responses.</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
-    </div>
+    </PageTransition>
   );
 }

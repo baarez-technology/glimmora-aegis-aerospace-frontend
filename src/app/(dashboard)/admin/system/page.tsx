@@ -6,6 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { getSystemStatus, updateSystemStatus } from '@/lib/admin';
 import { Settings, Server, Activity, RefreshCw, Cpu, Database, HardDrive, CheckCircle, AlertTriangle, XCircle } from 'lucide-react';
+import { PageTransition } from '@/components/ui/PageTransition';
+import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
 import type { SystemStatus } from '@/types';
 
 export default function AdminSystemPage() {
@@ -17,6 +19,8 @@ export default function AdminSystemPage() {
       try {
         const data = await getSystemStatus();
         setServices(data);
+        // Add slight delay for skeleton effect
+        await new Promise(r => setTimeout(r, 600));
       } catch (error) {
         console.error('Failed to fetch system status:', error);
       } finally {
@@ -35,29 +39,27 @@ export default function AdminSystemPage() {
     }
   };
 
-  return (
-    <div className="p-6 space-y-6">
-      <PageHeader
-        title="System Configuration"
-        subtitle="Monitor system health, service availability, and hardware status"
-        icon={Settings}
-        actions={
-          <Button className="bg-af-blue text-white hover:bg-af-blue/90 shadow-md">
-            <RefreshCw className="w-4 h-4 mr-2" />
-            Refresh Services
-          </Button>
-        }
-      />
+  if (isLoading) {
+    return <DashboardSkeleton />;
+  }
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {isLoading ? (
-          Array.from({ length: 6 }).map((_, i) => (
-             <Card key={i} className="bg-white border-slate-200 animate-pulse">
-                <CardContent className="h-40" />
-             </Card>
-          ))
-        ) : (
-          services.map((service) => (
+  return (
+    <PageTransition>
+      <div className="p-6 space-y-6">
+        <PageHeader
+          title="System Configuration"
+          subtitle="Monitor system health, service availability, and hardware status"
+          icon={Settings}
+          actions={
+            <Button className="bg-af-blue text-white hover:bg-af-blue/90 shadow-md">
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Refresh Services
+            </Button>
+          }
+        />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {services.map((service) => (
              <Card key={service.service} className="bg-white border-slate-200 hover:border-af-blue transition-colors shadow-sm">
                 <CardHeader className="flex flex-row items-center justify-between">
                    <div className="flex items-center gap-3">
@@ -111,59 +113,59 @@ export default function AdminSystemPage() {
                     </div>
                 </CardContent>
              </Card>
-          ))
-        )}
+          ))}
+        </div>
+
+         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4">
+            <Card className="bg-white border-slate-200 shadow-sm">
+              <CardHeader className="flex flex-row items-center gap-2">
+                  <Cpu className="w-5 h-5 text-af-blue" />
+                  <CardTitle className="text-lg text-slate-900 uppercase tracking-widest font-bold">Hardware Load</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                  <div className="space-y-2">
+                      <div className="flex items-center justify-between text-xs text-slate-700 uppercase font-bold tracking-tighter">
+                          <span>CPU Core Optimization</span>
+                          <span className="text-af-blue font-bold">42.8%</span>
+                      </div>
+                      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                          <div className="h-full bg-af-blue" style={{ width: '42.8%' }} />
+                      </div>
+                  </div>
+                  <div className="space-y-2">
+                      <div className="flex items-center justify-between text-xs text-slate-700 uppercase font-bold tracking-tighter">
+                          <span>RAM Memory Allocation</span>
+                          <span className="text-slate-600 font-bold">68.2%</span>
+                      </div>
+                      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                          <div className="h-full bg-slate-400" style={{ width: '68.2%' }} />
+                      </div>
+                  </div>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-white border-slate-200 shadow-sm">
+              <CardHeader className="flex flex-row items-center gap-2">
+                  <Database className="w-5 h-5 text-af-green" />
+                  <CardTitle className="text-lg text-slate-900 uppercase tracking-widest font-bold">Infrastructure Hub</CardTitle>
+              </CardHeader>
+               <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                      <div className="p-4 rounded-lg bg-slate-50 border border-slate-100 flex flex-col items-center justify-center gap-2 text-center">
+                          <HardDrive className="w-6 h-6 text-slate-400" />
+                          <p className="text-[10px] text-slate-500 uppercase tracking-widest">Storage Status</p>
+                          <p className="text-sm font-bold text-slate-900">8.2 TB / 12 TB</p>
+                      </div>
+                       <div className="p-4 rounded-lg bg-slate-50 border border-slate-100 flex flex-col items-center justify-center gap-2 text-center">
+                          <Activity className="w-6 h-6 text-af-green" />
+                          <p className="text-[10px] text-slate-500 uppercase tracking-widest">Network Latency</p>
+                          <p className="text-sm font-bold text-slate-900">12ms (HQ Link)</p>
+                      </div>
+                  </div>
+               </CardContent>
+            </Card>
+         </div>
       </div>
-
-       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4">
-          <Card className="bg-white border-slate-200 shadow-sm">
-            <CardHeader className="flex flex-row items-center gap-2">
-                <Cpu className="w-5 h-5 text-af-blue" />
-                <CardTitle className="text-lg text-slate-900 uppercase tracking-widest font-bold">Hardware Load</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-                <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs text-slate-700 uppercase font-bold tracking-tighter">
-                        <span>CPU Core Optimization</span>
-                        <span className="text-af-blue font-bold">42.8%</span>
-                    </div>
-                    <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
-                        <div className="h-full bg-af-blue" style={{ width: '42.8%' }} />
-                    </div>
-                </div>
-                <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs text-white uppercase font-mono tracking-tighter">
-                        <span>RAM Memory Allocation</span>
-                        <span className="text-slate-600 font-bold">68.2%</span>
-                    </div>
-                    <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
-                        <div className="h-full bg-slate-300" style={{ width: '68.2%' }} />
-                    </div>
-                </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-af-navy border-af-navy/20">
-            <CardHeader className="flex flex-row items-center gap-2">
-                <Database className="w-5 h-5 text-af-green" />
-                <CardTitle className="text-lg text-slate-900 uppercase tracking-widest font-bold">Infrastructure Hub</CardTitle>
-            </CardHeader>
-             <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                    <div className="p-4 rounded-lg bg-slate-50 border border-slate-100 flex flex-col items-center justify-center gap-2 text-center">
-                        <HardDrive className="w-6 h-6 text-slate-400" />
-                        <p className="text-[10px] text-slate-500 uppercase tracking-widest">Storage Status</p>
-                        <p className="text-sm font-bold text-slate-900">8.2 TB / 12 TB</p>
-                    </div>
-                     <div className="p-4 rounded-lg bg-slate-50 border border-slate-100 flex flex-col items-center justify-center gap-2 text-center">
-                        <Activity className="w-6 h-6 text-af-green" />
-                        <p className="text-[10px] text-slate-500 uppercase tracking-widest">Network Latency</p>
-                        <p className="text-sm font-bold text-slate-900">12ms (HQ Link)</p>
-                    </div>
-                </div>
-             </CardContent>
-          </Card>
-       </div>
-    </div>
+    </PageTransition>
   );
 }

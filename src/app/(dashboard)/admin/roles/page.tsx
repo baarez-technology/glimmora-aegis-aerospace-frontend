@@ -28,6 +28,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { Checkbox } from '@/components/ui/checkbox';
+import { PageTransition } from '@/components/ui/PageTransition';
+import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
 import type { Role, Permission } from '@/types';
 
 // Mock available permissions based on system modules
@@ -67,6 +69,8 @@ export default function AdminRolesPage() {
     try {
       const data = await getRoles();
       setRoles(data);
+      // Add slight delay for skeleton effect
+      await new Promise(r => setTimeout(r, 600));
     } catch (error) {
       console.error('Failed to fetch roles:', error);
       toast.error('Failed to link with Authorization Database.');
@@ -153,31 +157,31 @@ export default function AdminRolesPage() {
     return acc;
   }, {} as Record<string, Permission[]>);
 
-  return (
-    <div className="p-6 space-y-6">
-      <PageHeader
-        title="Access Control Matrix"
-        subtitle="Define tactical authorization levels and module-specific operational permissions"
-        icon={Shield}
-        actions={
-          <Button
-            className="bg-af-blue text-white hover:bg-af-midnight"
-            onClick={() => handleOpenModal()}
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Initialize Role
-          </Button>
-        }
-      />
+  if (isLoading) {
+    return <DashboardSkeleton />;
+  }
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {isLoading ? (
-          Array.from({ length: 3 }).map((_, i) => (
-            <Card key={i} className="bg-af-navy border-af-navy/20 animate-pulse h-64" />
-          ))
-        ) : (
-          roles.map((role) => (
-            <Card key={role.id} className="bg-af-navy border-af-navy/20 hover:shadow-lg hover:shadow-af-blue/10 transition-all duration-300 group overflow-hidden relative">
+  return (
+    <PageTransition>
+      <div className="p-6 space-y-6">
+        <PageHeader
+          title="Access Control Matrix"
+          subtitle="Define tactical authorization levels and module-specific operational permissions"
+          icon={Shield}
+          actions={
+            <Button
+              className="bg-af-blue text-white hover:bg-af-midnight"
+              onClick={() => handleOpenModal()}
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Initialize Role
+            </Button>
+          }
+        />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {roles.map((role) => (
+            <Card key={role.id} className="bg-white border-slate-200 hover:shadow-lg hover:shadow-af-blue/10 transition-all duration-300 group overflow-hidden relative">
               <div className="absolute top-0 right-0 p-4 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-10">
                 <Button
                   variant="ghost"
@@ -204,13 +208,13 @@ export default function AdminRolesPage() {
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center border-2 ${
                   role.name === 'Administrator' ? 'bg-iaf-gold/10 border-iaf-gold/30 text-iaf-gold' :
                   role.name === 'Instructor' ? 'bg-iaf-cyan/10 border-iaf-cyan/30 text-iaf-cyan' :
-                  'bg-iaf-success/10 border-iaf-success/30 text-iaf-success'
+                  'bg-af-green/10 border-af-green/30 text-af-green'
                 }`}>
                   <Shield className="w-7 h-7" />
                 </div>
                 <div>
-                  <CardTitle className="text-xl text-white font-bold tracking-tight">{role.name}</CardTitle>
-                  <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-1 font-mono uppercase tracking-widest">
+                  <CardTitle className="text-xl text-slate-900 font-bold tracking-tight">{role.name}</CardTitle>
+                  <p className="text-xs text-slate-500 flex items-center gap-1.5 mt-1 font-mono uppercase tracking-widest">
                     <Users className="w-3 h-3 text-af-blue" />
                     {role.userCount} Assigned
                   </p>
@@ -221,13 +225,13 @@ export default function AdminRolesPage() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Privilege Matrix</p>
-                    <span className="text-[10px] bg-af-midnight/40 border border-af-midnight/30 px-1.5 py-0.5 rounded text-slate-400">
+                    <span className="text-[10px] bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded text-slate-500">
                       {role.permissions.length} Enabled
                     </span>
                   </div>
-                  <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-iaf-navy-light">
+                  <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-200">
                     {role.permissions.map((perm: any) => (
-                      <span key={perm.id} className="text-[9px] px-2 py-0.5 rounded-full bg-af-midnight/40 text-slate-300 border border-af-midnight/30 hover:border-af-blue/40 transition-colors">
+                      <span key={perm.id} className="text-[9px] px-2 py-0.5 rounded-full bg-slate-50 text-slate-600 border border-slate-200 hover:border-af-blue/40 transition-colors">
                         {perm.name}
                       </span>
                     ))}
@@ -237,145 +241,145 @@ export default function AdminRolesPage() {
 
               <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-transparent via-af-blue/20 to-transparent" />
             </Card>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
 
-      {/* Initialize/Modify Role Modal */}
-      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="bg-iaf-navy-dark border-iaf-navy-light/30 text-iaf-sky max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0">
-          <DialogHeader className="p-6 border-b border-iaf-navy-light/10">
-            <DialogTitle className="flex items-center gap-3 text-2xl font-bold tracking-tight text-iaf-cyan">
-              {selectedRole ? <Edit2 className="w-6 h-6" /> : <Plus className="w-6 h-6 text-iaf-gold" />}
-              {selectedRole ? 'Modify Authorization Level' : 'Initialize Command Role'}
-            </DialogTitle>
-            <DialogDescription className="text-iaf-sky/40 italic font-mono text-[10px] uppercase tracking-[0.1em]">
-              Establishing security protocols for system operational access
-            </DialogDescription>
-          </DialogHeader>
+        {/* Initialize/Modify Role Modal */}
+        <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+          <DialogContent className="bg-white border-slate-200 text-slate-900 max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0">
+            <DialogHeader className="p-6 border-b border-slate-100">
+              <DialogTitle className="flex items-center gap-3 text-2xl font-bold tracking-tight text-af-blue">
+                {selectedRole ? <Edit2 className="w-6 h-6" /> : <Plus className="w-6 h-6 text-iaf-gold" />}
+                {selectedRole ? 'Modify Authorization Level' : 'Initialize Command Role'}
+              </DialogTitle>
+              <DialogDescription className="text-slate-500 italic font-mono text-[10px] uppercase tracking-[0.1em]">
+                Establishing security protocols for system operational access
+              </DialogDescription>
+            </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto p-6 space-y-8 scrollbar-thin scrollbar-thumb-iaf-navy-light">
-            <div className="space-y-4 bg-iaf-navy/40 p-4 rounded-lg border border-iaf-navy-light/10">
-              <Label htmlFor="roleName" className="text-xs uppercase tracking-[0.2em] text-iaf-sky/60 font-bold">Role Intelligence ID (Name)</Label>
-              <div className="relative">
-                <Shield className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-iaf-gold/50" />
-                <Input
-                  id="roleName"
-                  value={formData.name}
-                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                  required
-                  className="bg-iaf-navy border-iaf-navy-light/30 pl-10 focus:border-iaf-cyan/50 transition-all font-bold tracking-wide"
-                  placeholder="e.g. MISSION_CONTROL_DIRECTOR"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-6">
-              <div className="flex items-center justify-between border-b border-iaf-navy-light/10 pb-2">
-                <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-iaf-gold flex items-center gap-2">
-                  <Lock className="w-3.5 h-3.5" />
-                  Privilege Allocation
-                </h4>
-                <p className="text-[10px] text-iaf-sky/40 italic">Select individual module authorizations</p>
+            <div className="flex-1 overflow-y-auto p-6 space-y-8 scrollbar-thin scrollbar-thumb-slate-200">
+              <div className="space-y-4 bg-slate-50 p-4 rounded-lg border border-slate-200">
+                <Label htmlFor="roleName" className="text-xs uppercase tracking-[0.2em] text-slate-500 font-bold">Role Intelligence ID (Name)</Label>
+                <div className="relative">
+                  <Shield className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-iaf-gold/50" />
+                  <Input
+                    id="roleName"
+                    value={formData.name}
+                    onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                    required
+                    className="bg-white border-slate-200 pl-10 focus:border-af-blue/50 transition-all font-bold tracking-wide"
+                    placeholder="e.g. MISSION_CONTROL_DIRECTOR"
+                  />
+                </div>
               </div>
 
-              <div className="space-y-8">
-                {Object.entries(groupedPermissions).map(([module, perms]) => (
-                  <div key={module} className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      <ChevronRight className="w-3 h-3 text-iaf-cyan" />
-                      <h5 className="text-[10px] font-bold uppercase tracking-widest text-iaf-sky/80">{module} Module</h5>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pl-5">
-                      {perms.map((perm) => (
-                        <div
-                          key={perm.id}
-                          className={`flex items-center space-x-3 p-3 rounded-lg border transition-all cursor-pointer hover:border-iaf-gold/30 ${
-                            formData.selectedPermissionIds.includes(perm.id)
-                              ? 'bg-iaf-cyan/10 border-iaf-cyan/40 shadow-[inset_0_0_10px_rgba(34,211,238,0.1)]'
-                              : 'bg-iaf-navy-dark/40 border-iaf-navy-light/20 grayscale hover:grayscale-0'
-                          }`}
-                          onClick={() => handleTogglePermission(perm.id)}
-                        >
-                          <Checkbox
-                            id={perm.id}
-                            checked={formData.selectedPermissionIds.includes(perm.id)}
-                            className="border-iaf-sky/30 data-[state=checked]:bg-iaf-gold data-[state=checked]:border-iaf-gold"
-                            onCheckedChange={() => handleTogglePermission(perm.id)}
-                          />
-                          <div className="flex flex-col">
-                            <Label
-                              htmlFor={perm.id}
-                              className="text-[11px] font-bold cursor-pointer text-iaf-sky leading-none"
-                            >
-                              {perm.name}
-                            </Label>
-                            <span className="text-[9px] text-iaf-sky/40 mt-1 leading-tight">{perm.description}</span>
+              <div className="space-y-6">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-af-orange flex items-center gap-2">
+                    <Lock className="w-3.5 h-3.5" />
+                    Privilege Allocation
+                  </h4>
+                  <p className="text-[10px] text-slate-400 italic">Select individual module authorizations</p>
+                </div>
+
+                <div className="space-y-8">
+                  {Object.entries(groupedPermissions).map(([module, perms]) => (
+                    <div key={module} className="space-y-3">
+                      <div className="flex items-center gap-2">
+                        <ChevronRight className="w-3 h-3 text-af-blue" />
+                        <h5 className="text-[10px] font-bold uppercase tracking-widest text-slate-600">{module} Module</h5>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pl-5">
+                        {perms.map((perm) => (
+                          <div
+                            key={perm.id}
+                            className={`flex items-center space-x-3 p-3 rounded-lg border transition-all cursor-pointer hover:border-af-blue/30 ${
+                              formData.selectedPermissionIds.includes(perm.id)
+                                ? 'bg-af-blue/5 border-af-blue/40 shadow-[inset_0_0_10px_rgba(0,48,143,0.05)]'
+                                : 'bg-white border-slate-200'
+                            }`}
+                            onClick={() => handleTogglePermission(perm.id)}
+                          >
+                            <Checkbox
+                              id={perm.id}
+                              checked={formData.selectedPermissionIds.includes(perm.id)}
+                              className="border-slate-300 data-[state=checked]:bg-af-blue data-[state=checked]:border-af-blue"
+                              onCheckedChange={() => handleTogglePermission(perm.id)}
+                            />
+                            <div className="flex flex-col">
+                              <Label
+                                htmlFor={perm.id}
+                                className="text-[11px] font-bold cursor-pointer text-slate-900 leading-none"
+                              >
+                                {perm.name}
+                              </Label>
+                              <span className="text-[9px] text-slate-500 mt-1 leading-tight">{perm.description}</span>
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
 
-          <DialogFooter className="p-6 border-t border-iaf-navy-light/20 bg-iaf-navy-dark/80 backdrop-blur-md">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setIsModalOpen(false)}
-              className="text-iaf-sky/60 hover:text-iaf-sky hover:bg-iaf-navy-light/20"
-            >
-              Abort Mission
-            </Button>
-            <Button
-              onClick={handleSubmit}
-              className="bg-iaf-cyan text-iaf-navy hover:bg-iaf-cyan-light font-bold px-8 shadow-[0_0_20px_rgba(34,211,238,0.3)]"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Shield className="w-4 h-4 mr-2" />}
-              Deploy Protocol
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+            <DialogFooter className="p-6 border-t border-slate-100 bg-slate-50/80 backdrop-blur-md">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setIsModalOpen(false)}
+                className="text-slate-500 hover:text-slate-900 hover:bg-slate-200"
+              >
+                Abort Mission
+              </Button>
+              <Button
+                onClick={handleSubmit}
+                className="bg-af-blue text-white hover:bg-af-navy font-bold px-8 shadow-[0_0_20px_rgba(0,48,143,0.1)]"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Shield className="w-4 h-4 mr-2" />}
+                Deploy Protocol
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
-      {/* Role Nullification Modal */}
-      <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
-        <DialogContent className="bg-iaf-navy-dark border-iaf-alert/30 text-iaf-sky max-w-md p-6">
-          <DialogHeader className="space-y-4">
-            <div className="w-16 h-16 rounded-full bg-iaf-alert/10 border border-iaf-alert/30 flex items-center justify-center mx-auto mb-2 animate-pulse">
-              <AlertTriangle className="w-8 h-8 text-iaf-alert" />
+        {/* Role Nullification Modal */}
+        <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
+          <DialogContent className="bg-white border-red-200 text-slate-900 max-w-md p-6 shadow-2xl">
+            <DialogHeader className="space-y-4">
+              <div className="w-16 h-16 rounded-full bg-red-50 border border-red-200 flex items-center justify-center mx-auto mb-2 animate-pulse">
+                <AlertTriangle className="w-8 h-8 text-red-600" />
+              </div>
+              <DialogTitle className="text-2xl font-bold tracking-tight text-center text-red-600">
+                TERMINAL ACTION: Nullify Role
+              </DialogTitle>
+              <DialogDescription className="text-slate-600 text-center leading-relaxed">
+                Are you certain you wish to purge authorization role <span className="text-af-orange font-black uppercase">{selectedRole?.name}</span>?
+                This will immediately revoke access for all <span className="text-af-blue font-bold">{selectedRole?.userCount}</span> assigned personnel.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="mt-8 flex flex-col sm:flex-row gap-3">
+              <Button
+                variant="ghost"
+                onClick={() => setIsDeleteModalOpen(false)}
+                className="flex-1 text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+              >
+                Cancel Operation
+              </Button>
+              <Button
+                className="flex-1 bg-red-600 text-white hover:bg-red-700 shadow-[0_0_15px_rgba(239,68,68,0.3)] font-bold tracking-wider"
+                disabled={isSubmitting}
+                onClick={handleDelete}
+              >
+                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Trash2 className="w-4 h-4 mr-2" />}
+                Confirm Purge
+              </Button>
             </div>
-            <DialogTitle className="text-2xl font-bold tracking-tight text-center text-iaf-alert">
-              TERMINAL ACTION: Nullify Role
-            </DialogTitle>
-            <DialogDescription className="text-iaf-sky/70 text-center leading-relaxed">
-              Are you certain you wish to purge authorization role <span className="text-iaf-gold font-black uppercase">{selectedRole?.name}</span>?
-              This will immediately revoke access for all <span className="text-iaf-cyan font-bold">{selectedRole?.userCount}</span> assigned personnel.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="mt-8 flex flex-col sm:flex-row gap-3">
-            <Button
-              variant="ghost"
-              onClick={() => setIsDeleteModalOpen(false)}
-              className="flex-1 text-iaf-sky/60 hover:text-iaf-sky hover:bg-iaf-navy-light/10"
-            >
-              Cancel Operation
-            </Button>
-            <Button
-              className="flex-1 bg-iaf-alert text-white hover:bg-iaf-alert/80 shadow-[0_0_15px_rgba(239,68,68,0.3)] font-bold tracking-wider"
-              disabled={isSubmitting}
-              onClick={handleDelete}
-            >
-              {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Trash2 className="w-4 h-4 mr-2" />}
-              Confirm Purge
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </PageTransition>
   );
 }

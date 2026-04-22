@@ -35,6 +35,7 @@ import {
   RefreshCw,
   Image as ImageIcon,
 } from 'lucide-react';
+import { PageTransition } from '@/components/ui/PageTransition';
 
 // Groq config (reuse from AI assistant)
 // ─── AI API Config ──────────────────────────────────────────────────────────
@@ -566,7 +567,8 @@ Generate 4-6 procedures. caution and warning are optional — only include if ge
   const stepIdx = getStepIndex(currentStep);
 
   return (
-    <div className="p-6 space-y-6">
+    <PageTransition>
+      <div className="p-6 space-y-6">
       <PageHeader
         title="Content Upload & Assign"
         subtitle="Upload training documents, extract topics with AI, and assign video content to trainees"
@@ -1542,6 +1544,7 @@ Generate 4-6 procedures. caution and warning are optional — only include if ge
           </CardContent>
         </Card>
       )}
-    </div>
+      </div>
+    </PageTransition>
   );
 }

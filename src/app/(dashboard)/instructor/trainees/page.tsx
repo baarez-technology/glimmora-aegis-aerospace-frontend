@@ -1,353 +1,253 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { DashboardCard } from '@/components/ui/DashboardCard';
+import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ProgressBar } from '@/components/ui/ProgressBar';
+import { PageTransition } from '@/components/ui/PageTransition';
+import { CountUp } from '@/components/ui/CountUp';
+import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
 import { traineeOverviews } from '@/data/mockData';
+import type { TraineeOverview } from '@/types';
 import {
   Users,
   Search,
   Filter,
-  ChevronDown,
   TrendingUp,
-  TrendingDown,
-  Clock,
   Target,
-  Activity,
-  Eye,
+  Clock,
+  BookOpen,
+  Mail,
+  MoreVertical,
+  ChevronRight,
+  AlertTriangle,
 } from 'lucide-react';
-
-type SortKey = 'name' | 'readinessScore' | 'progress' | 'simulationHours';
 
 function cn(...classes: (string | boolean | undefined)[]) {
   return classes.filter(Boolean).join(' ');
 }
 
 export default function InstructorTraineesPage() {
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
-  const [sortKey, setSortKey] = useState<SortKey>('readinessScore');
-  const [sortAsc, setSortAsc] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  const [selected, setSelected] = useState<TraineeOverview | null>(null);
 
-  const filtered = traineeOverviews
-    .filter((t) => {
-      const matchesSearch =
-        t.name.toLowerCase().includes(search.toLowerCase()) ||
-        t.rank.toLowerCase().includes(search.toLowerCase());
-      const matchesStatus = statusFilter === 'all' || t.status === statusFilter;
-      return matchesSearch && matchesStatus;
-    })
-    .sort((a, b) => {
-      const av = a[sortKey];
-      const bv = b[sortKey];
-      if (typeof av === 'string' && typeof bv === 'string') {
-        return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
-      }
-      return sortAsc ? (av as number) - (bv as number) : (bv as number) - (av as number);
-    });
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+      if (traineeOverviews.length > 0) setSelected(traineeOverviews[0]);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, []);
 
-  const handleSort = (key: SortKey) => {
-    if (sortKey === key) {
-      setSortAsc(!sortAsc);
-    } else {
-      setSortKey(key);
-      setSortAsc(false);
-    }
-  };
+  if (isLoading) {
+    return <DashboardSkeleton />;
+  }
 
-  const selected = traineeOverviews.find((t) => t.id === selectedId);
+  const filtered = traineeOverviews.filter((t) => {
+    const matchesSearch = t.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          t.rank.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesStatus = selectedStatus === 'all' || t.status === selectedStatus;
+    return matchesSearch && matchesStatus;
+  });
 
   const avgReadiness = Math.round(
     traineeOverviews.reduce((acc, t) => acc + t.readinessScore, 0) / traineeOverviews.length
   );
-  const activeCount = traineeOverviews.filter((t) => t.status === 'active').length;
-  const atRisk = traineeOverviews.filter((t) => t.readinessScore < 60).length;
 
   return (
-    <div className="p-6 space-y-6">
-      <PageHeader
-        title="Trainee Management"
-        subtitle="Monitor and manage individual trainee progress and readiness"
-        icon={Users}
-      />
+    <PageTransition>
+      <div className="p-6 space-y-6">
+        <PageHeader
+          title="Trainee Management"
+          subtitle="Monitor performance, track progress, and manage squadron members"
+          icon={Users}
+        />
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="bg-white border-slate-200 shadow-sm">
-          <CardContent className="pt-4 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-af-orange/10">
-                <Users className="w-5 h-5 text-af-orange" />
-              </div>
-              <div>
-                <p className="text-xs text-slate-500 uppercase tracking-wider">Total Trainees</p>
-                <p className="text-2xl font-bold text-slate-900">{traineeOverviews.length}</p>
-                <p className="text-xs text-af-green mt-0.5">{activeCount} active</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-white border-slate-200 shadow-sm">
-          <CardContent className="pt-4 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-af-blue/10">
-                <Target className="w-5 h-5 text-af-blue" />
-              </div>
-              <div>
-                <p className="text-xs text-slate-500 uppercase tracking-wider">Avg. Readiness</p>
-                <p className="text-2xl font-bold text-slate-900">{avgReadiness}</p>
-                <p className="text-xs text-slate-400 mt-0.5">Squadron score</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-white border-slate-200 shadow-sm">
-          <CardContent className="pt-4 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-red-100">
-                <TrendingDown className="w-5 h-5 text-af-orange" />
-              </div>
-              <div>
-                <p className="text-xs text-slate-500 uppercase tracking-wider">At Risk</p>
-                <p className="text-2xl font-bold text-slate-900">{atRisk}</p>
-                <p className="text-xs text-af-orange mt-0.5">Below 60 readiness</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="flex flex-col lg:flex-row gap-6">
-        {/* Table */}
-        <div className="flex-1 space-y-4">
-          {/* Filters */}
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <input
-                type="text"
-                placeholder="Search by name or rank..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-af-orange/30"
-              />
-            </div>
-            <div className="flex gap-2">
-              {(['all', 'active', 'inactive'] as const).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => setStatusFilter(s)}
-                  className={cn(
-                    'px-3 py-2 rounded-lg text-xs font-medium border capitalize transition-colors',
-                    statusFilter === s
-                      ? 'bg-af-orange/10 border-af-orange/50 text-af-orange'
-                      : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
-                  )}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Table */}
-          <Card className="bg-white border-slate-200 shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200">
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                      Trainee
-                    </th>
-                    {(
-                      [
-                        { key: 'readinessScore', label: 'Readiness' },
-                        { key: 'progress', label: 'Progress' },
-                        { key: 'simulationHours', label: 'Sim Hours' },
-                      ] as { key: SortKey; label: string }[]
-                    ).map(({ key, label }) => (
-                      <th
-                        key={key}
-                        className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider cursor-pointer hover:text-af-orange transition-colors"
-                        onClick={() => handleSort(key)}
-                      >
-                        <span className="flex items-center gap-1">
-                          {label}
-                          <ChevronDown
-                            className={cn(
-                              'w-3 h-3 transition-transform',
-                              sortKey === key && sortAsc ? 'rotate-180' : '',
-                              sortKey === key ? 'text-af-orange' : 'text-slate-300'
-                            )}
-                          />
-                        </span>
-                      </th>
-                    ))}
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                      Status
-                    </th>
-                    <th className="px-4 py-3" />
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filtered.map((trainee) => (
-                    <tr
-                      key={trainee.id}
-                      className={cn(
-                        'hover:bg-af-orange/5 transition-colors cursor-pointer',
-                        selectedId === trainee.id ? 'bg-af-orange/5' : ''
-                      )}
-                      onClick={() => setSelectedId(selectedId === trainee.id ? null : trainee.id)}
-                    >
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <img
-                            src={trainee.avatar}
-                            alt={trainee.name}
-                            className="w-9 h-9 rounded-full bg-slate-100"
-                          />
-                          <div>
-                            <p className="text-sm font-medium text-slate-900">{trainee.name}</p>
-                            <p className="text-xs text-slate-400">{trainee.rank}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={cn(
-                            'text-sm font-bold',
-                            trainee.readinessScore >= 80
-                              ? 'text-af-green'
-                              : trainee.readinessScore >= 60
-                              ? 'text-af-yellow'
-                              : 'text-af-orange'
-                          )}
-                        >
-                          {trainee.readinessScore}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="w-24">
-                          <ProgressBar value={trainee.progress} size="sm" showLabel={false} />
-                          <p className="text-xs text-slate-500 mt-1">{trainee.progress}%</p>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-1">
-                          <Activity className="w-3 h-3 text-slate-400" />
-                          <span className="text-sm text-slate-700">{trainee.simulationHours}h</span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <StatusBadge status={trainee.status} size="sm" showDot />
-                      </td>
-                      <td className="px-4 py-3">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-slate-400 hover:text-af-orange"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedId(selectedId === trainee.id ? null : trainee.id);
-                          }}
-                        >
-                          <Eye className="w-4 h-4" />
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                  {filtered.length === 0 && (
-                    <tr>
-                      <td colSpan={6} className="px-4 py-8 text-center text-slate-400 text-sm">
-                        No trainees match your filters.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </Card>
+        {/* Top Stats */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <DashboardCard
+            title="Total Squadron"
+            value={traineeOverviews.length}
+            subtitle="Personnel assigned"
+            icon={Users}
+          />
+          <DashboardCard
+            title="Squadron Readiness"
+            value={avgReadiness}
+            subtitle="Avg. performance score"
+            icon={Target}
+            variant="glow"
+          />
+          <DashboardCard
+            title="Active Modules"
+            value={14}
+            subtitle="Currently in progress"
+            icon={BookOpen}
+          />
         </div>
 
-        {/* Detail Panel */}
-        {selected && (
-          <div className="w-full lg:w-72 space-y-4">
-            <Card className="bg-white border-slate-200 shadow-sm">
-              <CardHeader className="pb-3">
-                <div className="flex flex-col items-center text-center gap-2">
-                  <img
-                    src={selected.avatar}
-                    alt={selected.name}
-                    className="w-16 h-16 rounded-full bg-slate-100"
-                  />
-                  <div>
-                    <h3 className="font-bold text-slate-900">{selected.name}</h3>
-                    <p className="text-xs text-slate-400">{selected.rank}</p>
-                  </div>
-                  <StatusBadge status={selected.status} size="sm" showDot />
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-100 text-center">
-                    <p className="text-xs text-slate-400">Readiness</p>
-                    <p
-                      className={cn(
-                        'text-lg font-bold',
-                        selected.readinessScore >= 80
-                          ? 'text-af-green'
-                          : selected.readinessScore >= 60
-                          ? 'text-af-yellow'
-                          : 'text-af-orange'
-                      )}
-                    >
-                      {selected.readinessScore}
-                    </p>
-                  </div>
-                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-100 text-center">
-                    <p className="text-xs text-slate-400">Sim Hours</p>
-                    <p className="text-lg font-bold text-slate-900">{selected.simulationHours}h</p>
-                  </div>
-                </div>
+        <div className="flex flex-col lg:flex-row gap-6">
+          {/* Trainee List */}
+          <div className="flex-1 space-y-4">
+            <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
+              <div className="relative w-full sm:w-72">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <input
+                  type="text"
+                  placeholder="Search trainees..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-af-orange/20"
+                />
+              </div>
+              <div className="flex gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+                {['all', 'active', 'on-leave', 'inactive'].map((s) => (
+                  <button
+                    key={s}
+                    onClick={() => setSelectedStatus(s)}
+                    className={cn(
+                      'px-3 py-1.5 rounded-lg text-xs font-medium border capitalize transition-colors whitespace-nowrap',
+                      selectedStatus === s
+                        ? 'bg-af-orange/10 border-af-orange/50 text-af-orange'
+                        : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
+                    )}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-                <div>
-                  <div className="flex justify-between items-center mb-1">
-                    <p className="text-xs text-slate-500">Course Progress</p>
-                    <p className="text-xs font-medium text-slate-700">{selected.progress}%</p>
-                  </div>
-                  <ProgressBar value={selected.progress} size="sm" showLabel={false} />
-                </div>
-
-                <div className="flex items-center gap-2 text-xs text-slate-400">
-                  <Clock className="w-3 h-3" />
-                  Last active:{' '}
-                  {new Date(selected.lastActive).toLocaleDateString('en-IN', {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric',
-                  })}
-                </div>
-
-                {selected.readinessScore < 60 && (
-                  <div className="p-3 rounded-lg bg-red-50 border border-red-100">
-                    <div className="flex items-center gap-2">
-                      <TrendingDown className="w-4 h-4 text-af-orange" />
-                      <p className="text-xs font-semibold text-af-orange">Intervention Needed</p>
-                    </div>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Readiness below threshold. Consider additional session assignment.
-                    </p>
-                  </div>
-                )}
-              </CardContent>
+            <Card className="bg-white border-slate-200 shadow-sm overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead>
+                    <tr className="border-b border-slate-100">
+                      <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Member</th>
+                      <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Status</th>
+                      <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Readiness</th>
+                      <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Progress</th>
+                      <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider"></th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-50">
+                    {filtered.map((trainee) => (
+                      <tr
+                        key={trainee.id}
+                        onClick={() => setSelected(trainee)}
+                        className={cn(
+                          'hover:bg-slate-50 transition-colors cursor-pointer',
+                          selected?.id === trainee.id && 'bg-af-orange/5'
+                        )}
+                      >
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3">
+                            <img src={trainee.avatar} alt={trainee.name} className="w-9 h-9 rounded-full bg-slate-100" />
+                            <div>
+                              <p className="text-sm font-bold text-slate-900">{trainee.name}</p>
+                              <p className="text-xs text-slate-500">{trainee.rank}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <StatusBadge status={trainee.status} size="sm" showDot={false} />
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className={cn(
+                            'text-sm font-black',
+                            trainee.readinessScore >= 80 ? 'text-af-green' :
+                            trainee.readinessScore >= 60 ? 'text-af-yellow' : 'text-af-orange'
+                          )}>
+                            <CountUp value={trainee.readinessScore} />
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="w-32">
+                            <ProgressBar value={trainee.progress} size="sm" showLabel={false} />
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                            <MoreVertical className="w-4 h-4 text-slate-400" />
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </Card>
           </div>
-        )}
+
+          {/* Details Sidebar */}
+          {selected && (
+            <div className="w-full lg:w-72 space-y-4">
+              <Card className="bg-white border-slate-200 shadow-sm overflow-hidden">
+                <div className="h-24 bg-gradient-to-br from-af-blue to-af-midnight relative">
+                  <div className="absolute -bottom-8 left-6">
+                    <img src={selected.avatar} alt={selected.name} className="w-16 h-16 rounded-full border-4 border-white bg-slate-100" />
+                  </div>
+                </div>
+                <CardContent className="pt-10 pb-6 px-6">
+                  <h3 className="text-lg font-black text-slate-900">{selected.name}</h3>
+                  <p className="text-xs text-slate-500 font-bold uppercase">{selected.rank}</p>
+                  
+                  <div className="mt-6 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-xs text-slate-500">
+                        <TrendingUp className="w-3.5 h-3.5" />
+                        <span>Completion</span>
+                      </div>
+                      <span className="text-xs font-bold text-slate-900">{selected.progress}%</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-xs text-slate-500">
+                        <Clock className="w-3.5 h-3.5" />
+                        <span>Sim Hours</span>
+                      </div>
+                      <span className="text-xs font-bold text-slate-900">{selected.simulationHours}h</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-xs text-slate-500">
+                        <Target className="w-3.5 h-3.5" />
+                        <span>Readiness</span>
+                      </div>
+                      <span className="text-xs font-bold text-af-blue">{selected.readinessScore}</span>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 space-y-2">
+                    <Button className="w-full bg-af-orange text-white hover:bg-af-orange/90 h-9 text-xs font-bold">
+                      <Mail className="w-3.5 h-3.5 mr-2" /> Message Trainee
+                    </Button>
+                    <Button variant="outline" className="w-full border-slate-200 text-slate-600 h-9 text-xs font-bold">
+                      View Full Profile
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Warnings if any */}
+              {selected.readinessScore < 70 && (
+                <div className="p-4 bg-af-orange/5 border border-af-orange/20 rounded-xl">
+                  <div className="flex items-center gap-2 text-af-orange mb-2">
+                    <AlertTriangle className="w-4 h-4" />
+                    <span className="text-xs font-bold uppercase">Critical Readiness</span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Readiness below threshold. Consider additional session assignment.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </PageTransition>
   );
 }

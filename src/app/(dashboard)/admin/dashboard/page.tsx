@@ -7,9 +7,12 @@ import { DashboardCard } from '@/components/ui/DashboardCard';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
+import { PageTransition } from '@/components/ui/PageTransition';
 import { getAdminDashboard, getSystemStatus, type AdminDashboardData } from '@/lib/admin';
 import { getRoles } from '@/lib/admin';
 import { formatRelativeTime } from '@/lib/utils';
+import { CountUp } from '@/components/ui/CountUp';
 import type { Role, SystemStatus } from '@/types';
 import {
   LayoutDashboard,
@@ -24,7 +27,6 @@ import {
   Clock,
   ChevronRight,
   Terminal,
-  Loader2,
 } from 'lucide-react';
 
 export default function AdminDashboardPage() {
@@ -48,247 +50,255 @@ export default function AdminDashboardPage() {
       } catch (error) {
         console.error('Failed to fetch admin data:', error);
       } finally {
-        setIsLoading(false);
+        setTimeout(() => setIsLoading(false), 800);
       }
     };
     fetchData();
   }, []);
 
   if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-slate-500">
-        <Loader2 className="w-12 h-12 animate-spin text-af-blue mb-4" />
-        <p className="text-lg font-medium">Loading Security Console...</p>
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   const activeServices = systemStatus.filter(s => s.status === 'operational').length;
   const degradedServices = systemStatus.filter(s => s.status === 'degraded').length;
 
   return (
-    <div className="p-6 space-y-6">
-      <PageHeader
-        title="Admin Control Center"
-        subtitle="System administration and security management"
-        icon={LayoutDashboard}
-      />
+    <PageTransition>
+      <div className="p-6 space-y-6">
+        <PageHeader
+          title="Admin Control Center"
+          subtitle="System administration and security management"
+          icon={LayoutDashboard}
+        />
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <DashboardCard
-          title="Total Users"
-          value={dashboardData?.totalUsers ?? 0}
-          subtitle="Active platform users"
-          icon={Users}
-        />
-        <DashboardCard
-          title="Roles Configured"
-          value={roles.length}
-          subtitle="Access control roles"
-          icon={Shield}
-        />
-        <DashboardCard
-          title="System Status"
-          value={`${activeServices}/${systemStatus.length}`}
-          subtitle="Services operational"
-          icon={Server}
-          variant={degradedServices > 0 ? 'warning' : 'success'}
-        />
-        <DashboardCard
-          title="Security Score"
-          value="98%"
-          subtitle="Platform security rating"
-          icon={Lock}
-          variant="glow"
-        />
-      </div>
-
-      {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* System Status */}
-          <Card className="bg-white border-slate-200 shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
-                <Server className="w-5 h-5 text-af-blue" />
-                System Services
-              </CardTitle>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => router.push('/admin/system')}
-                className="text-af-blue hover:text-af-blue/80 hover:bg-af-blue/10"
-              >
-                Manage <ChevronRight className="w-4 h-4 ml-1" />
-              </Button>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {systemStatus.map((service) => (
-                  <div
-                    key={service.service}
-                    className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className={cn(
-                        'w-2 h-2 rounded-full',
-                        service.status === 'operational' && 'bg-af-green',
-                        service.status === 'degraded' && 'bg-af-yellow',
-                        service.status === 'down' && 'bg-af-orange'
-                      )} />
-                      <span className="text-sm text-slate-900">{service.service}</span>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <span className="text-xs text-slate-400">{service.uptime} uptime</span>
-                      <StatusBadge status={service.status} size="sm" showDot={false} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Recent Audit Logs */}
-          <Card className="bg-white border-slate-200 shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
-                <Terminal className="w-5 h-5 text-af-blue" />
-                Recent Activity Logs
-              </CardTitle>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => router.push('/admin/audit')}
-                className="text-af-blue hover:text-af-blue/80 hover:bg-af-blue/10"
-              >
-                View All <ChevronRight className="w-4 h-4 ml-1" />
-              </Button>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                {dashboardData?.recentAuditLogs.slice(0, 5).map((log) => (
-                  <div
-                    key={log.id}
-                    className="flex items-center gap-4 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors"
-                  >
-                    <div className="w-8 h-8 rounded-full bg-slate-200 border border-slate-300 flex items-center justify-center flex-shrink-0">
-                      <Activity className="w-4 h-4 text-slate-500" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-slate-900">{log.action}</span>
-                        <span className="text-xs text-slate-400">• {log.module}</span>
-                      </div>
-                      <p className="text-xs text-slate-400 truncate">{log.details}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-xs text-slate-600 font-medium">{log.userName}</p>
-                      <p className="text-xs text-slate-500">{formatRelativeTime(log.timestamp)}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <DashboardCard
+            title="Total Users"
+            value={dashboardData?.totalUsers ?? 0}
+            subtitle="Active platform users"
+            icon={Users}
+          />
+          <DashboardCard
+            title="Roles Configured"
+            value={roles.length}
+            subtitle="Access control roles"
+            icon={Shield}
+          />
+          <DashboardCard
+            title="System Status"
+            value={`${activeServices}/${systemStatus.length}`}
+            subtitle="Services operational"
+            icon={Server}
+            variant={degradedServices > 0 ? 'warning' : 'success'}
+          />
+          <DashboardCard
+            title="Security Score"
+            value="98%"
+            subtitle="Platform security rating"
+            icon={Lock}
+            variant="glow"
+          />
         </div>
 
-        {/* Right Column */}
-        <div className="space-y-6">
-          {/* Quick Actions */}
-          <Card className="bg-white border-slate-200 shadow-sm">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg text-slate-900">Quick Actions</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <Button
-                variant="outline"
-                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-blue/10 hover:border-af-blue/50 hover:text-af-blue transition-all duration-200"
-                onClick={() => router.push('/admin/users')}
-              >
-                <Users className="w-4 h-4 text-af-blue" />
-                Manage Users
-              </Button>
-              <Button
-                variant="outline"
-                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-blue/10 hover:border-af-blue/50 hover:text-af-blue transition-all duration-200"
-                onClick={() => router.push('/admin/roles')}
-              >
-                <Shield className="w-4 h-4 text-af-blue" />
-                Configure Roles
-              </Button>
-              <Button
-                variant="outline"
-                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-green/10 hover:border-af-green/50 hover:text-af-green transition-all duration-200"
-                onClick={() => router.push('/admin/security')}
-              >
-                <Lock className="w-4 h-4 text-af-green" />
-                Security Settings
-              </Button>
-              <Button
-                variant="outline"
-                className="w-full justify-start gap-3 border-slate-200 text-slate-700 hover:bg-af-yellow/10 hover:border-af-yellow/50 hover:text-slate-600 transition-all duration-200"
-                onClick={() => router.push('/admin/system')}
-              >
-                <Settings className="w-4 h-4 text-slate-500" />
-                System Config
-              </Button>
-            </CardContent>
-          </Card>
-
-          {/* Role Summary */}
-          <Card className="bg-white border-slate-200 shadow-sm">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg text-slate-900">Role Distribution</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {roles.map((role) => (
-                <div
-                  key={role.id}
-                  className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100"
+        {/* Main Content */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left Column */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* System Status */}
+            <Card className="bg-white border-slate-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+              <CardHeader className="flex flex-row items-center justify-between pb-2 bg-slate-50/50 border-b border-slate-100">
+                <CardTitle className="text-lg text-slate-900 flex items-center gap-2 font-bold uppercase tracking-tight">
+                  <Server className="w-5 h-5 text-af-blue" />
+                  System Services
+                </CardTitle>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => router.push('/admin/system')}
+                  className="text-af-blue hover:text-af-blue/80 hover:bg-af-blue/10 font-bold uppercase tracking-widest text-[10px]"
                 >
-                  <div>
-                    <p className="text-sm font-semibold text-slate-900">{role.name}</p>
-                    <p className="text-xs text-slate-400">{role.permissions.length} permissions</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Users className="w-4 h-4 text-slate-500" />
-                    <span className="text-sm font-bold text-slate-900">{role.userCount}</span>
-                  </div>
+                  Manage <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+              </CardHeader>
+              <CardContent className="pt-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {systemStatus.map((service) => (
+                    <div
+                      key={service.service}
+                      className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100 hover:bg-slate-100 transition-colors cursor-pointer group"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className={cn(
+                          'w-2 h-2 rounded-full animate-pulse',
+                          service.status === 'operational' && 'bg-af-green shadow-[0_0_8px_rgba(34,197,94,0.5)]',
+                          service.status === 'degraded' && 'bg-af-yellow shadow-[0_0_8px_rgba(234,179,8,0.5)]',
+                          service.status === 'down' && 'bg-af-orange shadow-[0_0_8px_rgba(249,115,22,0.5)]'
+                        )} />
+                        <span className="text-sm font-bold text-slate-900 group-hover:text-af-blue transition-colors">{service.service}</span>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <span className="text-[10px] uppercase font-bold text-slate-400 font-mono tracking-tighter">{service.uptime} uptime</span>
+                        <StatusBadge status={service.status} size="sm" showDot={false} />
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
 
-          {/* Security Alerts */}
-          <Card className="bg-white border-slate-200 shadow-sm">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-af-orange" />
-                Security Status
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-af-green/10 border border-af-green/30">
-                <CheckCircle className="w-5 h-5 text-af-green" />
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">All Systems Secure</p>
-                  <p className="text-xs text-slate-500">No security threats detected</p>
+            {/* Recent Audit Logs */}
+            <Card className="bg-white border-slate-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+              <CardHeader className="flex flex-row items-center justify-between pb-2 bg-slate-50/50 border-b border-slate-100">
+                <CardTitle className="text-lg text-slate-900 flex items-center gap-2 font-bold uppercase tracking-tight">
+                  <Terminal className="w-5 h-5 text-af-blue" />
+                  Recent Activity Logs
+                </CardTitle>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => router.push('/admin/audit')}
+                  className="text-af-blue hover:text-af-blue/80 hover:bg-af-blue/10 font-bold uppercase tracking-widest text-[10px]"
+                >
+                  View All <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+              </CardHeader>
+              <CardContent className="pt-4 p-0">
+                <div className="divide-y divide-slate-100">
+                  {dashboardData?.recentAuditLogs.slice(0, 5).map((log) => (
+                    <div
+                      key={log.id}
+                      className="flex items-center gap-4 p-4 hover:bg-slate-50 transition-colors group cursor-pointer border-l-2 border-transparent hover:border-af-blue"
+                    >
+                      <div className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center flex-shrink-0 group-hover:bg-af-blue/5 group-hover:border-af-blue/20 transition-all">
+                        <Activity className="w-4 h-4 text-slate-400 group-hover:text-af-blue" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-0.5">
+                          <span className="text-sm font-bold text-slate-900 group-hover:text-af-blue transition-colors truncate">{log.action}</span>
+                          <span className="text-[10px] uppercase font-black text-slate-300 tracking-widest">• {log.module}</span>
+                        </div>
+                        <p className="text-xs text-slate-500 truncate italic">{log.details}</p>
+                      </div>
+                      <div className="text-right flex-shrink-0">
+                        <p className="text-xs text-slate-900 font-bold">{log.userName.split(' ').pop()}</p>
+                        <p className="text-[10px] text-slate-400 font-medium font-mono">{formatRelativeTime(log.timestamp)}</p>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              </div>
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-af-yellow/10 border border-af-yellow/30">
-                <Clock className="w-5 h-5 text-slate-400" />
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">Session Timeout</p>
-                  <p className="text-xs text-slate-500">Auto-logout in 15 minutes</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Right Column */}
+          <div className="space-y-6">
+            {/* Quick Actions */}
+            <Card className="bg-white border-slate-200 shadow-sm overflow-hidden">
+              <CardHeader className="pb-2 border-b border-slate-100 bg-slate-50/50">
+                <CardTitle className="text-sm font-black text-af-navy uppercase tracking-widest">Command Center</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2 pt-4">
+                <Button
+                  variant="outline"
+                  className="w-full justify-start gap-4 border-slate-100 bg-slate-50/50 text-slate-700 hover:bg-af-blue/10 hover:border-af-blue/30 hover:text-af-blue transition-all duration-300 group h-12 rounded-xl"
+                  onClick={() => router.push('/admin/users')}
+                >
+                  <div className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center group-hover:shadow-af-blue/20">
+                    <Users className="w-4 h-4 text-af-blue group-hover:scale-110 transition-transform" />
+                  </div>
+                  <span className="font-bold text-xs uppercase tracking-widest">Personnel Registry</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start gap-4 border-slate-100 bg-slate-50/50 text-slate-700 hover:bg-af-blue/10 hover:border-af-blue/30 hover:text-af-blue transition-all duration-300 group h-12 rounded-xl"
+                  onClick={() => router.push('/admin/roles')}
+                >
+                  <div className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center group-hover:shadow-af-blue/20">
+                    <Shield className="w-4 h-4 text-af-blue group-hover:scale-110 transition-transform" />
+                  </div>
+                  <span className="font-bold text-xs uppercase tracking-widest">Access Protocol</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start gap-4 border-slate-100 bg-slate-50/50 text-slate-700 hover:bg-af-green/10 hover:border-af-green/30 hover:text-af-green transition-all duration-300 group h-12 rounded-xl"
+                  onClick={() => router.push('/admin/security')}
+                >
+                  <div className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center group-hover:shadow-af-green/20">
+                    <Lock className="w-4 h-4 text-af-green group-hover:scale-110 transition-transform" />
+                  </div>
+                  <span className="font-bold text-xs uppercase tracking-widest">Security Firewall</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start gap-4 border-slate-100 bg-slate-50/50 text-slate-700 hover:bg-af-orange/10 hover:border-af-orange/30 hover:text-slate-900 transition-all duration-300 group h-12 rounded-xl"
+                  onClick={() => router.push('/admin/system')}
+                >
+                  <div className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center group-hover:shadow-af-orange/20">
+                    <Settings className="w-4 h-4 text-slate-500 group-hover:rotate-90 transition-transform duration-500" />
+                  </div>
+                  <span className="font-bold text-xs uppercase tracking-widest">Infrastructure Hub</span>
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Role Summary */}
+            <Card className="bg-white border-slate-200 shadow-sm overflow-hidden">
+              <CardHeader className="pb-2 border-b border-slate-100 bg-slate-50/50">
+                <CardTitle className="text-sm font-black text-af-navy uppercase tracking-widest">Role Allocation</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3 pt-4">
+                {roles.map((role) => (
+                  <div
+                    key={role.id}
+                    className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100 hover:bg-af-blue/5 hover:border-af-blue/20 transition-all cursor-pointer group"
+                  >
+                    <div>
+                      <p className="text-sm font-black text-slate-900 group-hover:text-af-blue transition-colors uppercase tracking-tight">{role.name}</p>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">{role.permissions.length} privilege nodes</p>
+                    </div>
+                    <div className="flex flex-col items-end">
+                      <div className="flex items-center gap-1.5 mb-0.5">
+                        <Users className="w-3.5 h-3.5 text-slate-300 group-hover:text-af-blue transition-colors" />
+                        <span className="text-sm font-black text-slate-900"><CountUp value={role.userCount} /></span>
+                      </div>
+                      <span className="text-[9px] font-bold text-slate-400 uppercase">Personnel</span>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+
+            {/* Security Alerts */}
+            <Card className="bg-white border-slate-200 shadow-sm overflow-hidden">
+              <CardHeader className="pb-2 border-b border-slate-100 bg-slate-50/50">
+                <CardTitle className="text-sm font-black text-af-navy uppercase tracking-widest flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-af-orange" />
+                  Status Integrity
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3 pt-4">
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-af-green/5 border border-af-green/20 shadow-sm shadow-af-green/5">
+                  <CheckCircle className="w-5 h-5 text-af-green" />
+                  <div>
+                    <p className="text-sm font-black text-slate-900 uppercase tracking-tighter">Secure Perimeter</p>
+                    <p className="text-[10px] text-slate-500 font-medium">No intrusion attempts detected</p>
+                  </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-af-blue/5 border border-af-blue/20">
+                  <Clock className="w-5 h-5 text-af-blue" />
+                  <div>
+                    <p className="text-sm font-black text-slate-900 uppercase tracking-tighter">System Pulse</p>
+                    <p className="text-[10px] text-slate-500 font-medium">Next maintenance in 4d 12h</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
-    </div>
+    </PageTransition>
   );
 }
 

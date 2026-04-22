@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
 import { scenarios as initialScenarios } from '@/data/mockData';
 import type { Scenario } from '@/types';
 import {
@@ -17,6 +18,8 @@ import {
   BookOpen,
   Zap,
 } from 'lucide-react';
+import { PageTransition } from '@/components/ui/PageTransition';
+import { CountUp } from '@/components/ui/CountUp';
 
 function cn(...classes: (string | boolean | undefined)[]) {
   return classes.filter(Boolean).join(' ');
@@ -55,12 +58,24 @@ const emptyForm: ScenarioFormData = {
 };
 
 export default function InstructorScenariosPage() {
+  const [isLoading, setIsLoading] = useState(true);
   const [scenarios, setScenarios] = useState<Scenario[]>(initialScenarios);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [filterType, setFilterType] = useState<'all' | 'flight-readiness' | 'maintenance' | 'mission-rehearsal'>('all');
   const [filterDifficulty, setFilterDifficulty] = useState<'all' | 'beginner' | 'intermediate' | 'advanced'>('all');
   const [form, setForm] = useState<ScenarioFormData>(emptyForm);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (isLoading) {
+    return <DashboardSkeleton />;
+  }
 
   const filtered = scenarios.filter((s) => {
     const matchType = filterType === 'all' || s.type === filterType;
@@ -115,7 +130,8 @@ export default function InstructorScenariosPage() {
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <PageTransition>
+      <div className="p-6 space-y-6">
       <PageHeader
         title="Scenario Builder"
         subtitle="Create and manage custom training scenarios for simulations"
@@ -150,7 +166,9 @@ export default function InstructorScenariosPage() {
                   </div>
                   <div>
                     <p className="text-xs text-slate-500 uppercase tracking-wider">{label}</p>
-                    <p className="text-2xl font-bold text-slate-900">{count}</p>
+                    <p className="text-2xl font-bold text-slate-900">
+                      <CountUp value={count} />
+                    </p>
                   </div>
                 </div>
               </CardContent>
@@ -388,6 +406,7 @@ export default function InstructorScenariosPage() {
           </Card>
         </div>
       )}
-    </div>
+      </div>
+    </PageTransition>
   );
 }

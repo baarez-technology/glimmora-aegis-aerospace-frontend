@@ -5,6 +5,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
 import { trainingSessions, traineeOverviews } from '@/data/mockData';
 import type { TrainingSession } from '@/types';
 import {
@@ -24,6 +25,8 @@ import {
   Square,
   RefreshCw,
 } from 'lucide-react';
+import { PageTransition } from '@/components/ui/PageTransition';
+import { CountUp } from '@/components/ui/CountUp';
 
 function cn(...classes: (string | boolean | undefined)[]) {
   return classes.filter(Boolean).join(' ');
@@ -46,115 +49,57 @@ interface SessionFormData {
   type: 'classroom' | 'simulation' | 'practical';
   date: string;
   duration: string;
-  participants: string[];
+  instructor: string;
 }
 
+const emptyForm: SessionFormData = {
+  title: '',
+  type: 'classroom',
+  date: '',
+  duration: '1h 30m',
+  instructor: 'Cmdr. James Wilson',
+};
+
 export default function InstructorSessionsPage() {
+  const [isLoading, setIsLoading] = useState(true);
   const [sessions, setSessions] = useState<TrainingSession[]>(trainingSessions);
   const [showModal, setShowModal] = useState(false);
-  const [filterStatus, setFilterStatus] = useState<string>('all');
-  const [timers, setTimers] = useState<Record<string, number>>({});
-  const [paused, setPaused] = useState<Record<string, boolean>>({});
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  const [form, setForm] = useState<SessionFormData>({
-    title: '',
-    type: 'classroom',
-    date: '',
-    duration: '2 hours',
-    participants: [],
-  });
+  const [form, setForm] = useState<SessionFormData>(emptyForm);
 
-  // Timer tick for in-progress sessions
   useEffect(() => {
-    intervalRef.current = setInterval(() => {
-      setTimers((prev) => {
-        const next = { ...prev };
-        sessions.forEach((s) => {
-          if (s.status === 'in-progress' && !paused[s.id]) {
-            next[s.id] = (next[s.id] || 0) + 1;
-          }
-        });
-        return next;
-      });
-    }, 1000);
-    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
-  }, [sessions, paused]);
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, []);
 
-  const formatElapsed = (seconds: number) => {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = seconds % 60;
-    return h > 0
-      ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
-      : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  };
+  if (isLoading) {
+    return <DashboardSkeleton />;
+  }
 
-  const handleStart = (id: string) => {
-    setSessions((prev) => prev.map((s) => s.id === id ? { ...s, status: 'in-progress' as any } : s));
-    setTimers((prev) => ({ ...prev, [id]: 0 }));
-    setPaused((prev) => ({ ...prev, [id]: false }));
-  };
-
-  const handlePause = (id: string) => {
-    setPaused((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const handleReset = (id: string) => {
-    setSessions((prev) => prev.map((s) => s.id === id ? { ...s, status: 'scheduled' as any } : s));
-    setTimers((prev) => { const n = { ...prev }; delete n[id]; return n; });
-    setPaused((prev) => { const n = { ...prev }; delete n[id]; return n; });
-  };
-
-  const handleComplete = (id: string) => {
-    setSessions((prev) => prev.map((s) => s.id === id ? { ...s, status: 'completed' as any } : s));
-    setPaused((prev) => ({ ...prev, [id]: true }));
-  };
-
-  const handleReplay = (id: string) => {
-    setSessions((prev) => prev.map((s) => s.id === id ? { ...s, status: 'scheduled' as any } : s));
-    setTimers((prev) => { const n = { ...prev }; delete n[id]; return n; });
-    setPaused((prev) => { const n = { ...prev }; delete n[id]; return n; });
-  };
-
-  const filtered = sessions.filter(
-    (s) => filterStatus === 'all' || s.status === filterStatus
-  );
-
-  const scheduled = sessions.filter((s) => s.status === 'scheduled').length;
-  const inProgress = sessions.filter((s) => s.status === 'in-progress').length;
-  const completed = sessions.filter((s) => s.status === 'completed').length;
-
-  const handleSubmit = () => {
+  const handleCreate = () => {
     if (!form.title || !form.date) return;
     const newSession: TrainingSession = {
       id: `ts-${Date.now()}`,
-      title: form.title,
-      instructorId: '2',
-      date: new Date(form.date).toISOString(),
-      duration: form.duration,
-      participants: form.participants,
-      type: form.type,
+      ...form,
+      participants: [],
       status: 'scheduled',
     };
     setSessions([newSession, ...sessions]);
     setShowModal(false);
-    setForm({ title: '', type: 'classroom', date: '', duration: '2 hours', participants: [] });
+    setForm(emptyForm);
   };
 
-  const toggleParticipant = (id: string) => {
-    setForm((f) => ({
-      ...f,
-      participants: f.participants.includes(id)
-        ? f.participants.filter((p) => p !== id)
-        : [...f.participants, id],
-    }));
-  };
+  const scheduledCount = sessions.filter(s => s.status === 'scheduled').length;
+  const inProgressCount = sessions.filter(s => s.status === 'in-progress').length;
+  const completedCount = sessions.filter(s => s.status === 'completed').length;
 
   return (
-    <div className="p-6 space-y-6">
+    <PageTransition>
+      <div className="p-6 space-y-6">
       <PageHeader
         title="Training Sessions"
-        subtitle="Schedule and manage classroom, simulation, and practical training sessions"
+        subtitle="Schedule and manage upcoming training classes and simulations"
         icon={Calendar}
         actions={
           <Button
@@ -167,58 +112,63 @@ export default function InstructorSessionsPage() {
         }
       />
 
-      {/* Stats */}
+      {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="bg-white border-slate-200 shadow-sm">
+        <Card className="bg-white border-slate-200 shadow-sm overflow-hidden group hover:shadow-md transition-shadow">
           <CardContent className="pt-4 pb-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-af-orange/10">
-                <Calendar className="w-5 h-5 text-af-orange" />
-              </div>
-              <div>
-                <p className="text-xs text-slate-500 uppercase tracking-wider">Total Sessions</p>
-                <p className="text-2xl font-bold text-slate-900">{sessions.length}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-white border-slate-200 shadow-sm">
-          <CardContent className="pt-4 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-af-blue/10">
-                <CalendarClock className="w-5 h-5 text-af-blue" />
+              <div className="p-2 rounded-lg bg-af-blue/10 group-hover:bg-af-blue/20 transition-colors text-af-blue">
+                <CalendarClock className="w-5 h-5" />
               </div>
               <div>
                 <p className="text-xs text-slate-500 uppercase tracking-wider">Scheduled</p>
-                <p className="text-2xl font-bold text-slate-900">{scheduled}</p>
+                <p className="text-2xl font-bold text-slate-900">
+                  <CountUp value={scheduledCount} />
+                </p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-white border-slate-200 shadow-sm">
+        <Card className="bg-white border-slate-200 shadow-sm overflow-hidden group hover:shadow-md transition-shadow">
           <CardContent className="pt-4 pb-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-af-green/10">
-                <CheckCircle className="w-5 h-5 text-af-green" />
+              <div className="p-2 rounded-lg bg-af-orange/10 group-hover:bg-af-orange/20 transition-colors text-af-orange">
+                <Play className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xs text-slate-500 uppercase tracking-wider">In Progress</p>
+                <p className="text-2xl font-bold text-slate-900">
+                  <CountUp value={inProgressCount} />
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="bg-white border-slate-200 shadow-sm overflow-hidden group hover:shadow-md transition-shadow">
+          <CardContent className="pt-4 pb-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-af-green/10 group-hover:bg-af-green/20 transition-colors text-af-green">
+                <CheckCircle className="w-5 h-5" />
               </div>
               <div>
                 <p className="text-xs text-slate-500 uppercase tracking-wider">Completed</p>
-                <p className="text-2xl font-bold text-slate-900">{completed}</p>
+                <p className="text-2xl font-bold text-slate-900">
+                  <CountUp value={completedCount} />
+                </p>
               </div>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Filter Tabs */}
+      {/* Session List */}
       <div className="flex gap-2">
         {(['all', 'scheduled', 'in-progress', 'completed'] as const).map((s) => (
           <button
             key={s}
-            onClick={() => setFilterStatus(s)}
             className={cn(
-              'px-4 py-2 rounded-lg text-sm font-medium border capitalize transition-colors',
-              filterStatus === s
+              'px-4 py-2 rounded-lg text-xs font-medium border transition-colors capitalize',
+              s === 'all'
                 ? 'bg-af-orange/10 border-af-orange/50 text-af-orange'
                 : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
             )}
@@ -228,94 +178,95 @@ export default function InstructorSessionsPage() {
         ))}
       </div>
 
-      {/* Session List */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {filtered.map((session) => (
+        {sessions.map((session) => (
           <Card
             key={session.id}
             className="bg-white border-slate-200 shadow-sm hover:border-af-orange/40 transition-colors"
           >
             <CardHeader className="pb-2">
-              <div className="flex items-start justify-between gap-2">
-                <CardTitle className="text-sm font-bold text-slate-900">{session.title}</CardTitle>
+              <div className="flex items-start justify-between">
+                <div
+                  className={cn(
+                    'p-2 rounded-lg flex-shrink-0 border',
+                    sessionTypeColors[session.type]
+                  )}
+                >
+                  {sessionTypeIcons[session.type]}
+                </div>
                 <StatusBadge status={session.status} size="sm" showDot={false} />
               </div>
-              <div
-                className={cn(
-                  'inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium border w-fit mt-1',
-                  sessionTypeColors[session.type]
-                )}
-              >
-                {sessionTypeIcons[session.type]}
-                <span className="capitalize">{session.type}</span>
-              </div>
+              <CardTitle className="text-sm font-bold text-slate-900 mt-3">
+                {session.title}
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
-              <div className="flex items-center gap-2 text-xs text-slate-500">
-                <Calendar className="w-3.5 h-3.5" />
-                <span>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex items-center gap-2 text-xs text-slate-500">
+                  <Calendar className="w-3.5 h-3.5" />
                   {new Date(session.date).toLocaleDateString('en-IN', {
-                    weekday: 'short',
                     day: 'numeric',
                     month: 'short',
-                    year: 'numeric',
                   })}
-                </span>
-              </div>
-              <div className="flex items-center gap-2 text-xs text-slate-500">
-                <Clock className="w-3.5 h-3.5" />
-                <span>{session.duration}</span>
-              </div>
-              <div className="flex items-center gap-2 text-xs text-slate-500">
-                <Users className="w-3.5 h-3.5" />
-                <span>{session.participants.length} trainee{session.participants.length !== 1 ? 's' : ''}</span>
+                </div>
+                <div className="flex items-center gap-2 text-xs text-slate-500">
+                  <Clock className="w-3.5 h-3.5" />
+                  {session.duration}
+                </div>
+                <div className="flex items-center gap-2 text-xs text-slate-500">
+                  <Users className="w-3.5 h-3.5" />
+                  {session.participants.length} Trainees
+                </div>
               </div>
 
-              {/* Session Controls */}
-              <div className="flex items-center gap-2 pt-3 mt-3 border-t border-slate-100">
-                {session.status === 'scheduled' && (
-                  <Button size="sm" className="flex-1 bg-af-green text-white hover:bg-af-green/90 h-8 text-xs" onClick={() => handleStart(session.id)}>
-                    <Play className="w-3.5 h-3.5 mr-1" /> Start
+              {/* Trainee Avatars */}
+              <div className="flex -space-x-2">
+                {traineeOverviews.slice(0, 4).map((t, i) => (
+                  <img
+                    key={i}
+                    src={t.avatar}
+                    alt={t.name}
+                    className="w-7 h-7 rounded-full border-2 border-white bg-slate-100"
+                    title={t.name}
+                  />
+                ))}
+                {session.participants.length > 4 && (
+                  <div className="w-7 h-7 rounded-full border-2 border-white bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-500">
+                    +{session.participants.length - 4}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex-1 text-xs border-slate-200 h-8"
+                >
+                  Edit
+                </Button>
+                {session.status === 'scheduled' ? (
+                  <Button
+                    size="sm"
+                    className="flex-1 text-xs bg-af-blue text-white hover:bg-af-blue/90 h-8"
+                  >
+                    Start Session
                   </Button>
-                )}
-                {session.status === 'in-progress' && (
-                  <>
-                    <span className="text-xs font-mono font-bold text-af-blue bg-af-blue/10 px-2 py-1 rounded">
-                      {formatElapsed(timers[session.id] || 0)}
-                    </span>
-                    <Button size="sm" variant="outline" className={cn('h-8 w-8 p-0', paused[session.id] ? 'border-af-green text-af-green' : 'border-af-yellow text-af-yellow')} onClick={() => handlePause(session.id)}>
-                      {paused[session.id] ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-                    </Button>
-                    <Button size="sm" variant="outline" className="h-8 w-8 p-0 border-red-300 text-red-500 hover:bg-red-50" onClick={() => handleReset(session.id)}>
-                      <RotateCcw className="w-3.5 h-3.5" />
-                    </Button>
-                    <Button size="sm" className="flex-1 bg-af-blue text-white hover:bg-af-blue/90 h-8 text-xs" onClick={() => handleComplete(session.id)}>
-                      <Square className="w-3.5 h-3.5 mr-1" /> Complete
-                    </Button>
-                  </>
-                )}
-                {session.status === 'completed' && (
-                  <>
-                    {timers[session.id] != null && (
-                      <span className="text-xs font-mono text-slate-400">{formatElapsed(timers[session.id])}</span>
-                    )}
-                    <Button size="sm" variant="outline" className="flex-1 border-af-blue text-af-blue hover:bg-af-blue/10 h-8 text-xs" onClick={() => handleReplay(session.id)}>
-                      <RefreshCw className="w-3.5 h-3.5 mr-1" /> Replay
-                    </Button>
-                  </>
+                ) : (
+                  <Button
+                    size="sm"
+                    className="flex-1 text-xs bg-slate-900 text-white hover:bg-slate-800 h-8"
+                  >
+                    View Details
+                  </Button>
                 )}
               </div>
             </CardContent>
           </Card>
         ))}
-        {filtered.length === 0 && (
-          <div className="col-span-full text-center py-12 text-slate-400 text-sm">
-            No sessions found.
-          </div>
-        )}
       </div>
 
-      {/* Schedule Session Modal */}
+      {/* Schedule Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
@@ -324,93 +275,46 @@ export default function InstructorSessionsPage() {
           />
           <Card className="relative z-10 w-full max-w-md bg-white border-slate-200 shadow-xl">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-lg text-slate-900">Schedule New Session</CardTitle>
+              <CardTitle className="text-lg text-slate-900">Schedule Session</CardTitle>
               <Button variant="ghost" size="sm" onClick={() => setShowModal(false)}>
                 <X className="w-4 h-4" />
               </Button>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-500 uppercase">Session Title</label>
+                <label className="text-xs font-medium text-slate-500 uppercase">Title</label>
                 <input
                   type="text"
-                  placeholder="e.g. Avionics Systems Review"
+                  placeholder="e.g. Engine Systems Practical"
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-af-orange/30"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-500 uppercase">Type</label>
-                <div className="flex gap-2">
-                  {(['classroom', 'simulation', 'practical'] as const).map((type) => (
-                    <button
-                      key={type}
-                      onClick={() => setForm({ ...form, type })}
-                      className={cn(
-                        'flex-1 py-2 rounded-lg text-xs font-medium border capitalize transition-colors',
-                        form.type === type
-                          ? sessionTypeColors[type]
-                          : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
-                      )}
-                    >
-                      {type}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-500 uppercase">Date & Time</label>
+                  <label className="text-xs font-medium text-slate-500 uppercase">Date</label>
                   <input
-                    type="datetime-local"
+                    type="date"
                     value={form.date}
                     onChange={(e) => setForm({ ...form, date: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-af-orange/30"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-500 uppercase">Duration</label>
+                  <label className="text-xs font-medium text-slate-500 uppercase">Type</label>
                   <select
-                    value={form.duration}
-                    onChange={(e) => setForm({ ...form, duration: e.target.value })}
+                    value={form.type}
+                    onChange={(e) =>
+                      setForm({ ...form, type: e.target.value as any })
+                    }
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-af-orange/30"
                   >
-                    {['1 hour', '2 hours', '3 hours', '4 hours', '6 hours'].map((d) => (
-                      <option key={d} value={d}>{d}</option>
-                    ))}
+                    <option value="classroom">Classroom</option>
+                    <option value="simulation">Simulation</option>
+                    <option value="practical">Practical</option>
                   </select>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-500 uppercase">Participants</label>
-                <div className="space-y-2">
-                  {traineeOverviews.map((t) => (
-                    <label
-                      key={t.id}
-                      className={cn(
-                        'flex items-center gap-3 p-2 rounded-lg border cursor-pointer transition-colors',
-                        form.participants.includes(t.id)
-                          ? 'bg-af-orange/5 border-af-orange/30'
-                          : 'bg-slate-50 border-slate-100 hover:border-slate-200'
-                      )}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={form.participants.includes(t.id)}
-                        onChange={() => toggleParticipant(t.id)}
-                        className="accent-af-orange"
-                      />
-                      <img src={t.avatar} alt={t.name} className="w-7 h-7 rounded-full bg-slate-200" />
-                      <div>
-                        <p className="text-xs font-medium text-slate-900">{t.name}</p>
-                        <p className="text-[10px] text-slate-400">{t.rank}</p>
-                      </div>
-                    </label>
-                  ))}
                 </div>
               </div>
 
@@ -424,16 +328,17 @@ export default function InstructorSessionsPage() {
                 </Button>
                 <Button
                   className="flex-1 bg-af-orange text-white hover:bg-af-orange/90"
-                  onClick={handleSubmit}
+                  onClick={handleCreate}
                   disabled={!form.title || !form.date}
                 >
-                  Schedule
+                  Create Session
                 </Button>
               </div>
             </CardContent>
           </Card>
         </div>
       )}
-    </div>
+      </div>
+    </PageTransition>
   );
 }

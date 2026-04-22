@@ -8,18 +8,21 @@ import { Badge } from '@/components/ui/badge';
 import { listModules, uploadModuleVideo, generateModuleVideo } from '@/lib/modules';
 import { getCourses } from '@/lib/courses';
 import type { Module, Course } from '@/types';
-import { Upload, Sparkles, Video, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { PageTransition } from '@/components/ui/PageTransition';
+import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
+import { Upload, Sparkles, Video, Loader2, CheckCircle2, AlertTriangle, ExternalLink } from 'lucide-react';
 
 type UploadState = 'idle' | 'uploading' | 'done' | 'error';
 
 function VideoStatusBadge({ status }: { status?: string }) {
   if (status === 'ready')
-    return <Badge className="bg-green-100 text-green-700 border-green-200 gap-1"><CheckCircle2 className="w-3 h-3" />Ready</Badge>;
+    return <Badge className="bg-af-green/10 text-af-green border-af-green/20 gap-1 font-bold uppercase tracking-widest text-[9px]"><CheckCircle2 className="w-3 h-3" />Ready</Badge>;
   if (status === 'processing')
-    return <Badge className="bg-blue-100 text-blue-700 border-blue-200 gap-1"><Loader2 className="w-3 h-3 animate-spin" />Generating</Badge>;
+    return <Badge className="bg-af-blue/10 text-af-blue border-af-blue/20 gap-1 font-bold uppercase tracking-widest text-[9px]"><Loader2 className="w-3 h-3 animate-spin" />Generating</Badge>;
   if (status === 'error')
-    return <Badge className="bg-red-100 text-red-700 border-red-200 gap-1"><AlertTriangle className="w-3 h-3" />Error</Badge>;
-  return <Badge className="bg-slate-100 text-slate-600 border-slate-200">No Video</Badge>;
+    return <Badge className="bg-red-50 text-red-600 border-red-100 gap-1 font-bold uppercase tracking-widest text-[9px]"><AlertTriangle className="w-3 h-3" />Error</Badge>;
+  return <Badge className="bg-slate-100 text-slate-400 border-slate-200 font-bold uppercase tracking-widest text-[9px]">No Video</Badge>;
 }
 
 export default function InstructorModuleVideosPage() {
@@ -43,7 +46,9 @@ export default function InstructorModuleVideosPage() {
         setModules(mods);
         setCourses(crses);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        setTimeout(() => setLoading(false), 800);
+      });
   }, []);
 
   // Poll every 5s while any module is processing
@@ -95,98 +100,116 @@ export default function InstructorModuleVideosPage() {
   };
 
   if (loading) {
-    return (
-      <div className="p-6 flex items-center justify-center min-h-64">
-        <Loader2 className="w-6 h-6 text-af-blue animate-spin mr-2" />
-        <span className="text-slate-500">Loading modules...</span>
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   return (
-    <div className="p-6 space-y-6">
-      <PageHeader
-        title="Module Video Management"
-        subtitle="Upload or AI-generate training videos for each module"
-        icon={Video}
-      />
+    <PageTransition>
+      <div className="p-6 space-y-6">
+        <PageHeader
+          title="Module Video Hub"
+          subtitle="Upload or AI-generate technical training videos for every module in the curriculum"
+          icon={Video}
+        />
 
-      <div className="space-y-3">
-        {modules.length === 0 && (
-          <p className="text-slate-500 text-sm text-center py-10">No modules found.</p>
-        )}
-        {modules.map(mod => (
-          <Card key={mod.id} className="bg-white border-slate-200 shadow-sm">
-            <CardContent className="p-4">
-              <div className="flex items-start justify-between gap-4 flex-wrap">
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs text-slate-400 font-medium mb-0.5">{courseTitle(mod.courseId)}</p>
-                  <h3 className="text-sm font-bold text-slate-900 truncate">{mod.title}</h3>
-                  <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{mod.description}</p>
+        <div className="space-y-4">
+          {modules.length === 0 && (
+            <Card className="bg-white border-slate-200 border-dashed">
+              <CardContent className="py-20 flex flex-col items-center gap-3 text-center">
+                <Video className="w-12 h-12 text-slate-100" />
+                <div>
+                  <p className="text-slate-900 font-black uppercase tracking-tight">No active modules</p>
+                  <p className="text-sm text-slate-400 font-medium">Create modules in the Course Manager to see them here.</p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+          {modules.map(mod => (
+            <Card key={mod.id} className="bg-white border-slate-200 shadow-sm group hover:border-af-blue/30 transition-all duration-300">
+              <CardContent className="p-5">
+                <div className="flex items-center justify-between gap-6 flex-wrap">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-3 mb-1.5">
+                      <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0">
+                        <Video className="w-5 h-5 text-slate-300 group-hover:text-af-blue transition-colors" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[10px] text-af-blue font-black uppercase tracking-[0.2em] mb-0.5">{courseTitle(mod.courseId)}</p>
+                        <h3 className="text-sm font-black text-slate-900 truncate group-hover:text-af-blue transition-colors">{mod.title}</h3>
+                      </div>
+                    </div>
+                    <p className="text-xs text-slate-500 line-clamp-1 leading-relaxed font-medium pl-[52px]">{mod.description}</p>
+                  </div>
+
+                  <div className="flex items-center gap-3 flex-shrink-0 ml-auto pl-[52px] md:pl-0">
+                    <VideoStatusBadge status={mod.videoStatus} />
+
+                    <input
+                      type="file"
+                      accept="video/mp4,video/webm"
+                      className="hidden"
+                      ref={el => { fileInputRefs.current[mod.id] = el; }}
+                      onChange={e => {
+                        const file = e.target.files?.[0];
+                        if (file) handleFileSelect(mod, file);
+                        e.target.value = '';
+                      }}
+                    />
+
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={uploadStates[mod.id] === 'uploading'}
+                        onClick={() => fileInputRefs.current[mod.id]?.click()}
+                        className="border-slate-200 text-slate-600 hover:bg-slate-50 font-bold uppercase tracking-widest text-[9px] h-9"
+                      >
+                        {uploadStates[mod.id] === 'uploading' ? (
+                          <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                        ) : (
+                          <Upload className="w-4 h-4 mr-1.5" />
+                        )}
+                        {uploadStates[mod.id] === 'uploading' ? 'Uploading…' : 'Upload Video'}
+                      </Button>
+
+                      <Button
+                        size="sm"
+                        disabled={mod.videoStatus === 'processing' || generatingIds.has(mod.id)}
+                        onClick={() => handleGenerate(mod)}
+                        className="bg-af-blue hover:bg-af-navy text-white shadow-lg shadow-af-blue/20 font-bold uppercase tracking-widest text-[9px] h-9"
+                      >
+                        {mod.videoStatus === 'processing' || generatingIds.has(mod.id) ? (
+                          <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                        ) : (
+                          <Sparkles className="w-4 h-4 mr-1.5" />
+                        )}
+                        {mod.videoStatus === 'processing' || generatingIds.has(mod.id) ? 'Generating…' : 'AI Generate'}
+                      </Button>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <VideoStatusBadge status={mod.videoStatus} />
-
-                  <input
-                    type="file"
-                    accept="video/mp4,video/webm"
-                    className="hidden"
-                    ref={el => { fileInputRefs.current[mod.id] = el; }}
-                    onChange={e => {
-                      const file = e.target.files?.[0];
-                      if (file) handleFileSelect(mod, file);
-                      e.target.value = '';
-                    }}
-                  />
-
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={uploadStates[mod.id] === 'uploading'}
-                    onClick={() => fileInputRefs.current[mod.id]?.click()}
-                    className="border-slate-200 text-slate-700 hover:bg-slate-50"
-                  >
-                    {uploadStates[mod.id] === 'uploading' ? (
-                      <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
-                    ) : (
-                      <Upload className="w-4 h-4 mr-1.5" />
-                    )}
-                    {uploadStates[mod.id] === 'uploading' ? 'Uploading…' : 'Upload'}
-                  </Button>
-
-                  <Button
-                    size="sm"
-                    disabled={mod.videoStatus === 'processing' || generatingIds.has(mod.id)}
-                    onClick={() => handleGenerate(mod)}
-                    className="bg-af-blue hover:bg-af-navy text-white shadow-sm"
-                  >
-                    {mod.videoStatus === 'processing' || generatingIds.has(mod.id) ? (
-                      <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
-                    ) : (
-                      <Sparkles className="w-4 h-4 mr-1.5" />
-                    )}
-                    {mod.videoStatus === 'processing' || generatingIds.has(mod.id) ? 'Generating…' : 'AI Generate'}
-                  </Button>
-                </div>
-              </div>
-
-              {mod.videoStatus === 'ready' && mod.videoUrl && (
-                <div className="mt-3 pt-3 border-t border-slate-100">
-                  <a
-                    href={mod.videoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs text-af-blue hover:underline font-medium"
-                  >
-                    Preview video on Cloudinary ↗
-                  </a>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        ))}
+                {mod.videoStatus === 'ready' && mod.videoUrl && (
+                  <div className="mt-4 pt-4 border-t border-slate-50 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-af-green" />
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Video Asset Locked & Ready</span>
+                    </div>
+                    <a
+                      href={mod.videoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[10px] text-af-blue hover:text-af-navy font-black uppercase tracking-widest flex items-center gap-1.5 transition-colors"
+                    >
+                      Stream Asset <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       </div>
-    </div>
+    </PageTransition>
   );
 }
