@@ -27,7 +27,6 @@ export async function uploadInstructorVideo(
     tags?: string 
   }
 ): Promise<InstructorVideo> {
-  const token = getToken();
   const formData = new FormData();
   formData.append('video', file);
   formData.append('title', meta.title);
@@ -37,17 +36,10 @@ export async function uploadInstructorVideo(
   if (meta.isPublic !== undefined) formData.append('isPublic', String(meta.isPublic));
   if (meta.tags) formData.append('tags', meta.tags);
 
-  const response = await fetch(`${BASE_URL}/instructor-videos/upload`, {
+  return apiFetch<InstructorVideo>('/instructor-videos/upload', {
     method: 'POST',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: formData,
   });
-
-  if (!response.ok) {
-    const err = await response.json().catch(() => ({ message: 'Upload failed' }));
-    throw new Error(err.message || err.error || `HTTP ${response.status}`);
-  }
-  return response.json();
 }
 
 export async function assignVideoToTrainees(

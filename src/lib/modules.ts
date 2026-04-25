@@ -36,24 +36,13 @@ export async function uploadModuleVideo(
   id: string,
   file: File
 ): Promise<{ videoUrl: string; module: Module }> {
-  const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api';
-  const session = localStorage.getItem('iaf_training_session');
-  const token = session ? JSON.parse(session).token : null;
-
   const formData = new FormData();
   formData.append('video', file);
 
-  const response = await fetch(`${BASE_URL}/modules/${id}/video/upload`, {
+  return apiFetch<{ videoUrl: string; module: Module }>(`/modules/${id}/video/upload`, {
     method: 'POST',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: formData,
   });
-
-  if (!response.ok) {
-    const err = await response.json().catch(() => ({ message: 'Upload failed' }));
-    throw new Error(err.message || err.error || `HTTP ${response.status}`);
-  }
-  return response.json();
 }
 
 export async function generateModuleVideo(

@@ -16,10 +16,11 @@ export async function login(credentials: LoginCredentials): Promise<{ success: b
     });
 
     if (response && response.token) {
-      const session: Session & { token: string } = {
+      const session: Session & { token: string; refresh_token?: string } = {
         user: response.user,
         isAuthenticated: true,
         token: response.token,
+        refresh_token: (response as any).refresh_token,
       };
 
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -32,7 +33,18 @@ export async function login(credentials: LoginCredentials): Promise<{ success: b
   }
 }
 
-export function logout(): void {
+export async function logout(): Promise<void> {
+  const session = getSession();
+  if (session && (session as any).refresh_token) {
+    try {
+      await apiFetch('/auth/logout', {
+        method: 'POST',
+        body: JSON.stringify({ refresh_token: (session as any).refresh_token }),
+      });
+    } catch {
+      // best-effort — clear local state regardless
+    }
+  }
   if (typeof window !== 'undefined') {
     localStorage.removeItem(SESSION_KEY);
   }
