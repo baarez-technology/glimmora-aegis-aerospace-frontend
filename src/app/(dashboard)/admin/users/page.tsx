@@ -101,9 +101,9 @@ export default function AdminUsersPage() {
 
   const filteredUsers = users.filter(user => {
     const matchesSearch =
-      user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.rank?.toLowerCase().includes(searchQuery.toLowerCase());
+      (user.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (user.email || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (user.rank || '').toLowerCase().includes(searchQuery.toLowerCase());
 
     const matchesRole = roleFilter === 'all' || user.role === roleFilter;
 
@@ -189,11 +189,9 @@ export default function AdminUsersPage() {
                         <td className="py-4 px-6">
                           <div className="flex items-center gap-4">
                             <div className="relative">
-                              <img
-                                src={user.avatar}
-                                alt={user.name}
-                                className="w-12 h-12 rounded-full bg-slate-100 border-2 border-slate-200 shadow-sm group-hover:border-af-blue transition-colors"
-                              />
+                              <div className="w-12 h-12 rounded-full bg-af-blue/10 border-2 border-af-blue/20 flex items-center justify-center text-af-blue font-bold text-lg shadow-sm group-hover:bg-af-blue group-hover:text-white transition-all duration-300">
+                                {user.email?.[0]?.toUpperCase() || '?'}
+                              </div>
                               <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-af-green border-2 border-white shadow-sm" title="Synchronized" />
                             </div>
                             <div>

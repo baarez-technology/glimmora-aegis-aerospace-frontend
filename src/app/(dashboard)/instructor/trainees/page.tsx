@@ -147,7 +147,9 @@ export default function InstructorTraineesPage() {
                       >
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-3">
-                            <img src={trainee.avatar} alt={trainee.name} className="w-9 h-9 rounded-full bg-slate-100" />
+                            <div className="w-9 h-9 rounded-full bg-af-blue/10 border border-af-blue/20 flex items-center justify-center text-af-blue font-bold text-sm shadow-sm group-hover:bg-af-blue group-hover:text-white transition-all duration-300">
+                              {trainee.name?.[0]?.toUpperCase() || '?'}
+                            </div>
                             <div>
                               <p className="text-sm font-bold text-slate-900">{trainee.name}</p>
                               <p className="text-xs text-slate-500">{trainee.rank}</p>
@@ -190,7 +192,9 @@ export default function InstructorTraineesPage() {
               <Card className="bg-white border-slate-200 shadow-sm overflow-hidden">
                 <div className="h-24 bg-gradient-to-br from-af-blue to-af-midnight relative">
                   <div className="absolute -bottom-8 left-6">
-                    <img src={selected.avatar} alt={selected.name} className="w-16 h-16 rounded-full border-4 border-white bg-slate-100" />
+                    <div className="w-16 h-16 rounded-full border-4 border-white bg-white flex items-center justify-center text-af-blue font-bold text-2xl shadow-md">
+                      {selected.name?.[0]?.toUpperCase() || '?'}
+                    </div>
                   </div>
                 </div>
                 <CardContent className="pt-10 pb-6 px-6">

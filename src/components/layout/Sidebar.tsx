@@ -245,11 +245,9 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         {user && !isCollapsed && (
           <div className="flex items-center gap-3 px-2 py-2 rounded-xl bg-slate-50/50 border border-slate-100/50 transition-colors">
             <div className="relative flex-shrink-0">
-              <img
-                src={user.avatar}
-                alt={user.name}
-                className="w-9 h-9 rounded-full object-cover ring-2 ring-white shadow-sm"
-              />
+              <div className="w-9 h-9 rounded-full bg-af-blue/10 border-2 border-af-blue/20 flex items-center justify-center text-af-blue font-bold text-sm shadow-sm">
+                {user.email?.[0]?.toUpperCase() || user.name?.[0]?.toUpperCase() || '?'}
+              </div>
               <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-af-green rounded-full border-2 border-white" />
             </div>
             <div className="flex-1 min-w-0">
@@ -268,12 +266,9 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         {user && isCollapsed && (
           <div className="flex justify-center">
             <div className="relative">
-              <img
-                src={user.avatar}
-                alt={user.name}
-                className="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-sm"
-                title={user.name}
-              />
+              <div className="w-10 h-10 rounded-full bg-af-blue/10 border-2 border-af-blue/20 flex items-center justify-center text-af-blue font-bold text-base shadow-sm" title={user.name}>
+                {user.email?.[0]?.toUpperCase() || user.name?.[0]?.toUpperCase() || '?'}
+              </div>
               <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-af-green rounded-full border-2 border-white" />
             </div>
           </div>

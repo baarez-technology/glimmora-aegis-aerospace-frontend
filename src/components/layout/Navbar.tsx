@@ -229,11 +229,9 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
               <DropdownMenuTrigger asChild>
                 <button className="flex items-center gap-3 p-1.5 pr-3 rounded-full hover:bg-slate-50 border border-transparent hover:border-slate-100 transition-all group">
                   <div className="relative">
-                    <img
-                      src={user.avatar}
-                      alt={user.name}
-                      className="w-8 h-8 rounded-full bg-slate-100 ring-2 ring-white shadow-sm"
-                    />
+                    <div className="w-8 h-8 rounded-full bg-af-blue/10 border-2 border-af-blue/20 flex items-center justify-center text-af-blue font-bold text-xs shadow-sm group-hover:bg-af-blue group-hover:text-white transition-all duration-300">
+                      {user.email?.[0]?.toUpperCase() || user.name?.[0]?.toUpperCase() || '?'}
+                    </div>
                     <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-af-green rounded-full border-2 border-white" />
                   </div>
                   <div className="hidden sm:block text-left">
@@ -245,7 +243,9 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
               <DropdownMenuContent align="end" className="w-64 bg-white border-slate-200 shadow-2xl rounded-2xl p-2 mt-2">
                 <div className="px-4 py-4 border-b border-slate-50 mb-2">
                   <div className="flex items-center gap-3 mb-3">
-                     <img src={user.avatar} className="w-12 h-12 rounded-2xl object-cover shadow-md" alt={user.name} />
+                     <div className="w-12 h-12 rounded-xl bg-af-blue/10 border-2 border-af-blue/20 flex items-center justify-center text-af-blue font-bold text-lg shadow-md">
+                        {user.email?.[0]?.toUpperCase() || user.name?.[0]?.toUpperCase() || '?'}
+                     </div>
                      <div>
                         <p className="text-sm font-black text-slate-900 leading-tight">{user.name}</p>
                         <p className="text-[10px] font-bold text-slate-400 mt-0.5">{user.email}</p>

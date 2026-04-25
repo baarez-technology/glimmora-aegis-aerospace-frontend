@@ -256,7 +256,7 @@ export default function AdminDashboardPage() {
                   >
                     <div>
                       <p className="text-sm font-black text-slate-900 group-hover:text-af-blue transition-colors uppercase tracking-tight">{role.name}</p>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">{role.permissions.length} privilege nodes</p>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">{role.permissions?.length ?? 0} privilege nodes</p>
                     </div>
                     <div className="flex flex-col items-end">
                       <div className="flex items-center gap-1.5 mb-0.5">
