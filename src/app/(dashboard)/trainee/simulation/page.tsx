@@ -239,7 +239,7 @@ export default function SimulationPage() {
                          Mission Objectives
                       </h4>
                       <ul className="space-y-2.5">
-                        {selectedSimulation.objectives.map((objective, index) => (
+                        {(selectedSimulation.objectives || []).map((objective, index) => (
                           <li key={index} className="flex items-start gap-2.5">
                             <CheckCircle className="w-4 h-4 text-af-green mt-0.5 flex-shrink-0" />
                             <span className="text-sm text-slate-600 font-medium">{objective}</span>

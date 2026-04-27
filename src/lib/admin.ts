@@ -25,16 +25,6 @@ export async function createRole(data: { name: string; permissions?: any[] }): P
   });
 }
 
-export async function updateRole(id: string, data: Partial<Role>): Promise<Role> {
-  return apiFetch<Role>(`/admin/roles/${id}`, {
-    method: 'PATCH',
-    body: JSON.stringify(data),
-  });
-}
-
-export async function deleteRole(id: string): Promise<{ message: string }> {
-  return apiFetch<{ message: string }>(`/admin/roles/${id}`, { method: 'DELETE' });
-}
 
 export async function getAuditLogs(params?: { module?: string; userId?: string; limit?: number; offset?: number }): Promise<{ total: number; logs: AuditLog[] }> {
   const query = new URLSearchParams(params as any).toString();
@@ -45,12 +35,6 @@ export async function getSystemStatus(): Promise<SystemStatus[]> {
   return apiFetch<SystemStatus[]>('/admin/system-status');
 }
 
-export async function updateSystemStatus(service: string, data: Partial<SystemStatus>): Promise<SystemStatus> {
-  return apiFetch<SystemStatus>(`/admin/system-status/${encodeURIComponent(service)}`, {
-    method: 'PATCH',
-    body: JSON.stringify(data),
-  });
-}
 
 export async function getAdminAnalytics(): Promise<AnalyticsData> {
   return apiFetch<AnalyticsData>('/admin/analytics');
@@ -82,9 +66,3 @@ export async function getSecuritySettings(): Promise<any> {
   return apiFetch<any>('/admin/security-settings');
 }
 
-export async function updateSecuritySettings(data: any): Promise<any> {
-  return apiFetch<any>('/admin/security-settings', {
-    method: 'PATCH',
-    body: JSON.stringify(data),
-  });
-}

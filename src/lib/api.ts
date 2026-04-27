@@ -1,5 +1,7 @@
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1';
 
+let refreshPromise: Promise<string | null> | null = null;
+
 export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const session = typeof window !== 'undefined' ? localStorage.getItem('iaf_training_session') : null;
   const token = session ? JSON.parse(session).token : null;
@@ -23,41 +25,60 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
         const session = sessionStr ? JSON.parse(sessionStr) : null;
         const refreshToken = session?.refresh_token;
 
+        // Avoid infinite loops and handle missing refresh tokens
         if (refreshToken && endpoint !== '/auth/refresh') {
           try {
-            // Try to refresh the token
-            const refreshResponse = await fetch(`${BASE_URL}/auth/refresh`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ refresh_token: refreshToken }),
-            });
+            // Use a shared promise for concurrent 401s
+            if (!refreshPromise) {
+              refreshPromise = (async () => {
+                try {
+                  const refreshResponse = await fetch(`${BASE_URL}/auth/refresh`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ refresh_token: refreshToken }),
+                  });
 
-            if (refreshResponse.ok) {
-              const refreshResult = await refreshResponse.json();
-              const newData = refreshResult.data;
-              
-              // Map compatibility
-              if (newData.access_token && !newData.token) newData.token = newData.access_token;
-              
-              // Update session
-              const newSession = {
-                ...session,
-                token: newData.token,
-                refresh_token: newData.refresh_token || refreshToken,
-              };
-              localStorage.setItem('iaf_training_session', JSON.stringify(newSession));
+                  if (refreshResponse.ok) {
+                    const refreshResult = await refreshResponse.json();
+                    const newData = refreshResult.data;
+                    const newToken = newData.access_token || newData.token;
+                    
+                    const newSession = {
+                      ...session,
+                      token: newToken,
+                      refresh_token: newData.refresh_token || refreshToken,
+                    };
+                    localStorage.setItem('iaf_training_session', JSON.stringify(newSession));
+                    return newToken;
+                  }
+                } catch (e) {
+                  console.error('Refresh call failed', e);
+                } finally {
+                  refreshPromise = null;
+                }
+                return null;
+              })();
+            }
 
-              // Retry the original request
+            const newToken = await refreshPromise;
+            if (newToken) {
+              // Retry with new token
               return apiFetch<T>(endpoint, options);
             }
           } catch (refreshError) {
-            console.error('Token refresh failed:', refreshError);
+            console.error('Token refresh logic failed:', refreshError);
           }
         }
 
-        // If refresh failed or no refresh token, logout
-        localStorage.removeItem('iaf_training_session');
-        window.location.href = '/?expired=true';
+        // If we reach here, refresh failed or was not possible
+        // Don't redirect if we're already on the login page or in a redirect loop
+        const currentPath = window.location.pathname;
+        if (currentPath !== '/' && !currentPath.includes('login')) {
+          localStorage.removeItem('iaf_training_session');
+          window.location.href = '/?expired=true';
+          // Return a promise that never resolves to stop execution of the current chain
+          return new Promise(() => {});
+        }
       }
     }
     const errorData = await response.json().catch(() => ({ message: 'An error occurred' }));
