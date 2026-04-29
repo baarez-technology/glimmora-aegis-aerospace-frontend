@@ -1,10 +1,12 @@
-import { useNavigate } from 'react-router-dom';
+'use client';
+
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ShieldAlert, Lock, ArrowLeft, Home } from 'lucide-react';
 
 export default function UnauthorizedPage() {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   return (
     <div className="min-h-screen bg-background iaf-grid-pattern flex items-center justify-center p-4">
@@ -63,14 +65,14 @@ export default function UnauthorizedPage() {
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button
               variant="outline"
-              onClick={() => navigate(-1)}
+              onClick={() => router.back()}
               className="border-slate-200 text-slate-600 hover:bg-slate-50"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Go Back
             </Button>
             <Button
-              onClick={() => navigate('/trainee/dashboard')}
+              onClick={() => router.push('/trainee/dashboard')}
               className="bg-af-orange hover:bg-af-orange/80 text-white"
             >
               <Home className="w-4 h-4 mr-2" />

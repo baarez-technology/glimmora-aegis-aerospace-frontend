@@ -1,5 +1,8 @@
+"use client"
+
 import { cn } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { CountUp } from './CountUp';
 
 interface DashboardCardProps {
   title: string;
@@ -77,7 +80,21 @@ export function DashboardCard({
             variant === 'warning' && 'text-af-yellow',
             variant === 'default' && 'text-slate-900'
           )}>
-            {value}
+            {(() => {
+              if (typeof value === 'number') return <CountUp value={value} />;
+              if (typeof value === 'string') {
+                const numericValue = parseFloat(value);
+                if (!isNaN(numericValue)) {
+                  const suffix = value.includes('%') ? '%' : '';
+                  const prefix = value.startsWith('$') ? '$' : '';
+                  // Only animate if it looks like a simple number or percentage
+                  if (value.replace(/[0-9.%$]/g, '').length === 0 || (suffix && value.endsWith('%')) || (prefix && value.startsWith('$'))) {
+                    return <CountUp value={numericValue} prefix={prefix} suffix={suffix} />;
+                  }
+                }
+              }
+              return value;
+            })()}
           </span>
           {trend && (
             <span className={cn(

@@ -1,4 +1,7 @@
+"use client"
+
 import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
 
 interface ProgressBarProps {
   value: number;
@@ -58,19 +61,26 @@ export function ProgressBar({
         'w-full bg-af-gray-light rounded-full overflow-hidden',
         sizeClasses[size]
       )}>
-        <div
+        <motion.div
           className={cn(
-            'h-full rounded-full transition-all duration-500 ease-out',
+            'h-full rounded-full',
             variantClasses[finalVariant]
           )}
-          style={{ width: `${percentage}%` }}
+          initial={{ width: 0 }}
+          animate={{ width: `${percentage}%` }}
+          transition={{ duration: 1, ease: "easeOut" }}
         >
           {showLabel && labelPosition === 'inside' && size === 'lg' && (
-            <span className="text-xs font-medium text-white px-2">
+            <motion.span 
+              className="text-xs font-medium text-white px-2"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+            >
               {Math.round(percentage)}%
-            </span>
+            </motion.span>
           )}
-        </div>
+        </motion.div>
       </div>
     </div>
   );

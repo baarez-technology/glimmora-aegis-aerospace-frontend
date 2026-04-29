@@ -1,5 +1,8 @@
+'use client';
+
 import { useState, useEffect } from 'react';
-import { useLocation, Link } from 'react-router-dom';
+import { usePathname } from 'next/navigation';
+import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { getCurrentUser } from '@/lib/auth';
 import type { User } from '@/types';
@@ -26,6 +29,10 @@ import {
   Brain,
   FileQuestion,
   Video,
+  GitBranch,
+  MessageSquare,
+  Coins,
+  ClipboardCheck,
 } from 'lucide-react';
 
 interface NavItem {
@@ -42,11 +49,13 @@ const navItems: NavItem[] = [
   { label: 'My Progress', href: '/trainee/progress', icon: GraduationCap, roles: ['trainee'] },
   { label: 'Digital Twin', href: '/trainee/digital-twin', icon: Cpu, roles: ['trainee'] },
   { label: 'Simulation', href: '/trainee/simulation', icon: Plane, roles: ['trainee'] },
+  { label: 'Procedures', href: '/trainee/procedures', icon: GitBranch, roles: ['trainee'] },
   { label: 'Document Library', href: '/trainee/documents', icon: Library, roles: ['trainee'] },
   { label: 'Knowledge Base', href: '/trainee/knowledge', icon: Brain, roles: ['trainee'] },
   { label: 'Assessment Center', href: '/trainee/quiz', icon: FileQuestion, roles: ['trainee'] },
   { label: 'AI Assistant', href: '/trainee/ai-assistant', icon: Bot, roles: ['trainee'] },
   { label: 'Assignments', href: '/trainee/assignments', icon: ClipboardList, roles: ['trainee'] },
+  { label: 'Feedback', href: '/trainee/feedback', icon: MessageSquare, roles: ['trainee'] },
 
   // Instructor Navigation
   { label: 'Dashboard', href: '/instructor/dashboard', icon: LayoutDashboard, roles: ['instructor'] },
@@ -55,6 +64,8 @@ const navItems: NavItem[] = [
   { label: 'Sessions', href: '/instructor/sessions', icon: Calendar, roles: ['instructor'] },
   { label: 'Scenarios', href: '/instructor/scenarios', icon: Target, roles: ['instructor'] },
   { label: 'Analytics', href: '/instructor/analytics', icon: BarChart3, roles: ['instructor'] },
+  { label: 'AI Chat', href: '/instructor/ai-chat', icon: Bot, roles: ['instructor'] },
+  { label: 'Grading', href: '/instructor/grading', icon: ClipboardCheck, roles: ['instructor'] },
   { label: 'Module Videos', href: '/instructor/modules', icon: Video, roles: ['instructor', 'admin'] },
   { label: 'Video Library', href: '/instructor/video-library', icon: Library, roles: ['instructor', 'admin'] },
 
@@ -65,6 +76,8 @@ const navItems: NavItem[] = [
   { label: 'Security', href: '/admin/security', icon: Lock, roles: ['admin'] },
   { label: 'System', href: '/admin/system', icon: Settings, roles: ['admin'] },
   { label: 'Audit Logs', href: '/admin/audit', icon: ClipboardList, roles: ['admin'] },
+  { label: 'AI Analytics', href: '/admin/ai-analytics', icon: Brain, roles: ['admin'] },
+  { label: 'Token Usage', href: '/admin/token-usage', icon: Coins, roles: ['admin'] },
 ];
 
 interface SidebarProps {
@@ -109,7 +122,7 @@ const roleConfig: Record<string, RoleAccent> = {
 };
 
 export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
-  const location = useLocation();
+  const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
@@ -131,7 +144,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         isCollapsed ? 'w-20' : 'w-64'
       )}
     >
-      {/* ── Header ── */}
+      {/* Header */}
       <div className={cn(
         'flex items-center h-16 px-5 border-b border-slate-100 flex-shrink-0',
         isCollapsed ? 'justify-center' : 'justify-between'
@@ -182,7 +195,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         </button>
       )}
 
-      {/* ── Navigation ── */}
+      {/* Navigation */}
       <nav className="flex-1 overflow-y-auto py-6 px-3 space-y-1">
         {!isCollapsed && (
           <p className="px-3 pb-3 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 opacity-80">
@@ -191,12 +204,12 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         )}
 
         {filteredNavItems.map((item) => {
-          const isActive = location.pathname === item.href || location.pathname.startsWith(item.href + '/');
+          const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
 
           return (
             <Link
               key={item.href}
-              to={item.href}
+              href={item.href}
               title={isCollapsed ? item.label : undefined}
               className={cn(
                 'flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group relative',
@@ -227,16 +240,14 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         })}
       </nav>
 
-      {/* ── Footer ── */}
+      {/* Footer */}
       <div className="flex-shrink-0 border-t border-slate-100 p-4 space-y-3">
         {user && !isCollapsed && (
           <div className="flex items-center gap-3 px-2 py-2 rounded-xl bg-slate-50/50 border border-slate-100/50 transition-colors">
             <div className="relative flex-shrink-0">
-              <img
-                src={user.avatar}
-                alt={user.name}
-                className="w-9 h-9 rounded-full object-cover ring-2 ring-white shadow-sm"
-              />
+              <div className="w-9 h-9 rounded-full bg-af-blue/10 border-2 border-af-blue/20 flex items-center justify-center text-af-blue font-bold text-sm shadow-sm">
+                {user.email?.[0]?.toUpperCase() || user.name?.[0]?.toUpperCase() || '?'}
+              </div>
               <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-af-green rounded-full border-2 border-white" />
             </div>
             <div className="flex-1 min-w-0">
@@ -255,12 +266,9 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         {user && isCollapsed && (
           <div className="flex justify-center">
             <div className="relative">
-              <img
-                src={user.avatar}
-                alt={user.name}
-                className="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-sm"
-                title={user.name}
-              />
+              <div className="w-10 h-10 rounded-full bg-af-blue/10 border-2 border-af-blue/20 flex items-center justify-center text-af-blue font-bold text-base shadow-sm" title={user.name}>
+                {user.email?.[0]?.toUpperCase() || user.name?.[0]?.toUpperCase() || '?'}
+              </div>
               <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-af-green rounded-full border-2 border-white" />
             </div>
           </div>
@@ -270,7 +278,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
           onClick={() => {
             import('@/lib/auth').then(({ logout }) => {
               logout();
-              window.location.href = '/login';
+              window.location.href = '/';
             });
           }}
           className={cn(

@@ -55,8 +55,8 @@ export interface Module {
   diagrams: Diagram[];
   duration: string;
   order: number;
-  category: CourseCategory | 'General';
-  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  category?: CourseCategory | 'General';
+  difficulty?: 'beginner' | 'intermediate' | 'advanced';
   isCompleted: boolean;
 }
 

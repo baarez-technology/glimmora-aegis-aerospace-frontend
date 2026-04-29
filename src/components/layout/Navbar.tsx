@@ -1,5 +1,7 @@
+'use client';
+
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { getCurrentUser } from '@/lib/auth';
 import type { User, Alert } from '@/types';
@@ -43,12 +45,11 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
       console.error('Failed to clear alerts:', err);
     }
   };
-  
+
   useEffect(() => {
     setUser(getCurrentUser());
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
-    
-    // Fetch user-specific alerts from API
+
     getAlerts().then(data => setAlerts(Array.isArray(data) ? data : [])).catch(console.error);
     const alertTimer = setInterval(() => {
       getAlerts().then(data => setAlerts(Array.isArray(data) ? data : [])).catch(console.error);
@@ -59,9 +60,9 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
       clearInterval(alertTimer);
     };
   }, []);
-  
+
   const unreadAlerts = alerts.filter(a => !a.isRead);
-  
+
   const getRoleBadge = (role: string) => {
     switch (role) {
       case 'trainee':
@@ -88,15 +89,15 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
               <Menu className="w-5 h-5" />
             </button>
           )}
-          
+
           {/* Logo - visible on mobile */}
-          <Link to="/" className="flex items-center gap-2 lg:hidden">
+          <Link href="/" className="flex items-center gap-2 lg:hidden">
             <div className="w-9 h-9 rounded-xl bg-af-blue flex items-center justify-center shadow-lg shadow-af-blue/20">
               <Plane className="w-5 h-5 text-white" />
             </div>
             <span className="text-sm font-black text-slate-900 tracking-tighter">IAF TRAINING</span>
           </Link>
-          
+
           {/* Desktop Search Bar */}
           <div className={cn(
             'hidden md:flex items-center gap-3 bg-slate-50 border border-slate-100 rounded-xl px-4 py-2 transition-all hover:bg-white hover:border-af-blue/30 hover:shadow-sm focus-within:bg-white focus-within:border-af-blue/50 focus-within:shadow-md group ml-4',
@@ -126,35 +127,35 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
             <Search className="w-5 h-5" />
           </button>
         </div>
-        
-        
+
+
         {/* Right Section */}
         <div className="flex items-center justify-end gap-3 lg:gap-6 flex-1">
           {/* Date/Time */}
           <div className="hidden lg:flex flex-col items-end">
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-              {currentTime.toLocaleDateString('en-IN', { 
-                day: '2-digit', 
-                month: 'short', 
-                year: 'numeric' 
+              {currentTime.toLocaleDateString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
               })}
             </span>
             <span className="text-sm font-black text-slate-900 tracking-tight">
-              {currentTime.toLocaleTimeString('en-IN', { 
-                hour: '2-digit', 
+              {currentTime.toLocaleTimeString('en-IN', {
+                hour: '2-digit',
                 minute: '2-digit',
                 second: '2-digit',
-                hour12: false 
+                hour12: false
               })}
             </span>
           </div>
-          
+
           {/* Security Badge */}
           <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-af-green/10 border border-af-green/10 rounded-full shadow-sm">
             <Shield className="w-3.5 h-3.5 text-af-green" />
             <span className="text-[10px] font-black text-af-green tracking-widest">SECURE</span>
           </div>
-          
+
           {/* Notifications */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -172,7 +173,7 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
                 <span className="text-xs font-black uppercase tracking-widest text-slate-900">Intelligence Feed</span>
                 <div className="flex items-center gap-2">
                   {alerts.length > 0 && (
-                    <button 
+                    <button
                       onClick={handleClear}
                       className="text-[10px] font-bold text-af-blue hover:text-af-blue/80 transition-colors px-2 py-1 rounded hover:bg-af-blue/5"
                     >
@@ -221,18 +222,16 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
               </div>
             </DropdownMenuContent>
           </DropdownMenu>
-          
+
           {/* User Menu */}
           {user && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button className="flex items-center gap-3 p-1.5 pr-3 rounded-full hover:bg-slate-50 border border-transparent hover:border-slate-100 transition-all group">
                   <div className="relative">
-                    <img
-                      src={user.avatar}
-                      alt={user.name}
-                      className="w-8 h-8 rounded-full bg-slate-100 ring-2 ring-white shadow-sm"
-                    />
+                    <div className="w-8 h-8 rounded-full bg-af-blue/10 border-2 border-af-blue/20 flex items-center justify-center text-af-blue font-bold text-xs shadow-sm group-hover:bg-af-blue group-hover:text-white transition-all duration-300">
+                      {user.email?.[0]?.toUpperCase() || user.name?.[0]?.toUpperCase() || '?'}
+                    </div>
                     <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-af-green rounded-full border-2 border-white" />
                   </div>
                   <div className="hidden sm:block text-left">
@@ -244,7 +243,9 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
               <DropdownMenuContent align="end" className="w-64 bg-white border-slate-200 shadow-2xl rounded-2xl p-2 mt-2">
                 <div className="px-4 py-4 border-b border-slate-50 mb-2">
                   <div className="flex items-center gap-3 mb-3">
-                     <img src={user.avatar} className="w-12 h-12 rounded-2xl object-cover shadow-md" />
+                     <div className="w-12 h-12 rounded-xl bg-af-blue/10 border-2 border-af-blue/20 flex items-center justify-center text-af-blue font-bold text-lg shadow-md">
+                        {user.email?.[0]?.toUpperCase() || user.name?.[0]?.toUpperCase() || '?'}
+                     </div>
                      <div>
                         <p className="text-sm font-black text-slate-900 leading-tight">{user.name}</p>
                         <p className="text-[10px] font-bold text-slate-400 mt-0.5">{user.email}</p>
@@ -267,7 +268,7 @@ export function Navbar({ onMenuToggle, showMenuButton = false }: NavbarProps) {
                   onClick={() => {
                     import('@/lib/auth').then(({ logout }) => {
                       logout();
-                      window.location.href = '/login';
+                      window.location.href = '/';
                     });
                   }}
                   className="p-3 text-af-orange hover:text-white hover:bg-af-orange rounded-xl cursor-pointer font-black text-xs gap-3 transition-all"

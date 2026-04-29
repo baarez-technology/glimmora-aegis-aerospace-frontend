@@ -1,7 +1,9 @@
+'use client';
+
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 
 interface PageHeaderProps {
   title: string;
@@ -20,7 +22,7 @@ export function PageHeader({
   showBackButton = false,
   className,
 }: PageHeaderProps) {
-  const navigate = useNavigate();
+  const router = useRouter();
   
   return (
     <div className={cn('mb-8', className)}>
@@ -30,7 +32,7 @@ export function PageHeader({
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => navigate(-1)}
+              onClick={() => router.back()}
               className="text-slate-400 hover:text-af-blue hover:bg-slate-50 border border-transparent hover:border-slate-100 rounded-xl transition-all"
             >
               <ChevronLeft className="w-5 h-5" />
