@@ -32,7 +32,7 @@ export default function AdminSystemPage() {
 
   const handleStatusChange = async (service: string, status: 'operational' | 'degraded' | 'down') => {
     try {
-      const updated = await updateSystemStatus(service, { status });
+      const updated = await updateSystemStatus({ service, status });
       setServices(services.map(s => s.service === service ? updated : s));
     } catch (error) {
       console.error('Failed to update system status:', error);

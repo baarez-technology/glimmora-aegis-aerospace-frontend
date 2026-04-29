@@ -66,3 +66,28 @@ export async function getSecuritySettings(): Promise<any> {
   return apiFetch<any>('/admin/security-settings');
 }
 
+export async function updateRole(id: string, data: any): Promise<Role> {
+  return apiFetch<Role>(`/admin/roles/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteRole(id: string): Promise<{ message: string }> {
+  return apiFetch<{ message: string }>(`/admin/roles/${id}`, { method: 'DELETE' });
+}
+
+export async function updateSecuritySettings(data: any): Promise<any> {
+  return apiFetch<any>('/admin/security-settings', {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function updateSystemStatus(data: any): Promise<any> {
+  return apiFetch<any>('/admin/system-status', {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  });
+}
+

@@ -81,7 +81,11 @@ export default function InstructorSessionsPage() {
     if (!form.title || !form.date) return;
     const newSession: TrainingSession = {
       id: `ts-${Date.now()}`,
-      ...form,
+      instructorId: 'instructor-1',
+      title: form.title,
+      type: form.type,
+      date: form.date,
+      duration: form.duration,
       participants: [],
       status: 'scheduled',
     };

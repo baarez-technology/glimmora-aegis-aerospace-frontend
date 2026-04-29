@@ -1,5 +1,7 @@
+"use client";
+
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { login } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,7 +12,7 @@ import { Plane, Shield, Lock, Eye, EyeOff, AlertTriangle } from 'lucide-react';
 
 
 export default function LoginPage() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -29,16 +31,16 @@ export default function LoginPage() {
         // Redirect based on role
         switch (result.user.role) {
           case 'trainee':
-            navigate('/trainee/dashboard');
+            router.push('/trainee/dashboard');
             break;
           case 'instructor':
-            navigate('/instructor/dashboard');
+            router.push('/instructor/dashboard');
             break;
           case 'admin':
-            navigate('/admin/dashboard');
+            router.push('/admin/dashboard');
             break;
           default:
-            navigate('/trainee/dashboard');
+            router.push('/trainee/dashboard');
         }
       } else {
         setError(result.error || 'Login failed');
